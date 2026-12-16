@@ -285,8 +285,15 @@ describe("o título e o número têm o peso escrito", () => {
       regra.declaracoes.filter(([propriedade]) => nomes.includes(propriedade));
 
     const titulos = comFonte("--co-font-display");
-    expect(titulos.map(lugar)).toEqual(['.co-text[data-variant="title-lg"]', ".co-recipe-card__title"]);
-    for (const regra of titulos) {
+    expect(titulos.map(lugar)).toEqual(['.co-text[data-variant="title-lg"]', ".co-recipe-card__title", ".co-brand__name"]);
+    // A marca é o nome da casa, não um título: a Bricolage 800 e 85% do
+    // protótipo (ADR-027), dentro do intervalo do arquivo (200 a 800, 75% a 100%).
+    const marca = titulos.find((regra) => lugar(regra) === ".co-brand__name");
+    expect(marca && leitura(marca, ["font-weight", "font-stretch"])).toEqual([
+      ["font-weight", "800"],
+      ["font-stretch", "85%"],
+    ]);
+    for (const regra of titulos.filter((r) => r !== marca)) {
       expect(leitura(regra, ["font-weight", "font-stretch"]), lugar(regra)).toEqual([
         ["font-weight", "700"],
         ["font-stretch", "88%"],

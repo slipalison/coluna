@@ -706,3 +706,127 @@ describe.each(TEMAS)("o prato, no tema %s: a célula vazia se vê", (_nome, tema
     expect(razao(valor("surface-3"), valor("bg"))).toBeLessThan(PISO_DESENHO);
   });
 });
+
+// ------------------------------------------- a cara do protótipo (ADR-027) --
+
+/** Do sRGB linear ao sRGB com gama, e de volta: o navegador compõe a opacidade no espaço com gama. */
+const comGama = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+/** `frente` a `alfa` de opacidade sobre `fundo`, como o navegador compõe. */
+function composta(frente: Rgb, alfa: number, fundo: Rgb): Rgb {
+  return frente.map((canal, i) => linear(comGama(canal) * alfa + comGama(fundo[i] ?? 0) * (1 - alfa))) as Rgb;
+}
+
+/** O valor de uma propriedade numa regra da folha (o último, como a cascata). */
+const declarado = (seletor: string, propriedade: string) =>
+  bloco(seletor).filter(([p]) => p === propriedade).at(-1)?.[1] ?? "";
+/** `var(--co-ink-2)` → `ink-2`. */
+const tokenDe = (valor: string) => {
+  const nome = /^var\(--co-([\w-]+)\)$/.exec(valor)?.[1];
+  if (!nome) throw new Error(`esperava var(--co-…), veio ${valor}`);
+  return nome;
+};
+
+describe.each(TEMAS)("a cara do protótipo no tema %s", (_nome, tema) => {
+  const valor = (token: string) => cor(cru(tema[token]));
+  const numero = (token: string) => Number(cru(tema[token]));
+  const fundos = ["bg", "surface", "surface-2"] as const;
+
+  describe("a malha de hexágonos", () => {
+    const opacidade = Number(declarado(".co-hexmesh::before", "opacity"));
+    const traco = tokenDe(declarado(".co-hexmesh::before", "background"));
+
+    it("é a tinta do tema, a 5%, numa máscara em data: (só por classe)", () => {
+      expect(traco).toBe("ink");
+      expect(opacidade).toBeCloseTo(0.05, 6);
+      expect(declarado(".co-hexmesh::before", "mask")).toMatch(/^url\("data:image\/svg\+xml,/);
+    });
+
+    // A malha é fundo de palco, no cartão (`surface`) ou na tela (`bg`); não vai
+    // no rebaixado (`surface-2`), onde a legenda (`ink-3`) mede 4,39:1 no claro.
+    const palcos = ["bg", "surface"] as const;
+
+    it.each(["ink", "ink-2", "ink-3"])("o texto %s passa em 4,5:1 sobre o traço composto em cada palco", (texto) => {
+      for (const fundo of palcos) {
+        const sob = composta(valor(traco), opacidade, valor(fundo));
+        const r = razao(valor(texto), sob);
+        expect(r, `${texto} sobre a malha em ${fundo} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_TEXTO);
+      }
+    });
+
+    it("a isca: a malha a 40% derruba a legenda (ink-3) abaixo de 4,5:1", () => {
+      const pior = Math.min(...palcos.map((fundo) => razao(valor("ink-3"), composta(valor(traco), 0.4, valor(fundo)))));
+      expect(pior).toBeLessThan(PISO_TEXTO);
+    });
+  });
+
+  describe("o ícone em hexágono", () => {
+    it("na pedra: o ícone passa em 3:1 sobre surface-3", () => {
+      const fundo = tokenDe(declarado(".co-hex-icon", "background"));
+      const icone = tokenDe(declarado(".co-hex-icon", "color"));
+      expect(fundo).toBe("surface-3");
+      const r = razao(valor(icone), valor(fundo));
+      expect(r, `${icone} sobre ${fundo} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
+    });
+
+    it("na cor da hora: o ícone passa em 3:1 sobre --co-hora a cada 15 min e em cada parada, nos dois caminhos", () => {
+      const seletor = '.co-hex-icon[data-tone="hora"]';
+      expect(declarado(seletor, "background")).toBe("var(--co-hora)");
+      const icone = valor(tokenDe(declarado(seletor, "color")));
+      const minutos = [...Array.from({ length: 96 }, (_, i) => i * 15), ...hourStops.map((p) => p.time)];
+      let menor = { r: Number.POSITIVE_INFINITY, quando: "" };
+      for (const minuto of minutos) {
+        const { h, c } = hourVars(minuto);
+        const { cortada, reduzida } = oklchNosDoisCaminhos(numero("hora-l"), c, h);
+        for (const fundo of [cortada, reduzida]) {
+          const r = razao(icone, fundo);
+          if (r < menor.r) menor = { r, quando: String(minuto) };
+        }
+      }
+      expect(menor.r, `o ícone sobre a hora em ${menor.quando} deu ${menor.r.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+        PISO_DESENHO,
+      );
+    });
+
+    it("a isca: o ícone na fissura (line) sobre surface-3, e no preenchimento da hora sobre a hora, reprovam", () => {
+      expect(razao(valor("line"), valor("surface-3"))).toBeLessThan(PISO_DESENHO);
+      const { h, c } = hourVars("12:00");
+      const hora = oklchNosDoisCaminhos(numero("hora-l"), c, h).cortada;
+      expect(razao(hora, hora)).toBeLessThan(PISO_DESENHO);
+    });
+  });
+
+  describe("o interruptor", () => {
+    const desligado = {
+      trilho: tokenDe(declarado(".co-switch__track", "border").replace(/^var\(--co-control-width\) solid /, "")),
+      fundo: declarado(".co-switch__track", "background"),
+      botao: tokenDe(declarado(".co-switch__thumb", "background")),
+    };
+    const ligado = {
+      trilho: tokenDe(declarado(".co-switch__input:checked + .co-switch__track", "background")),
+      botao: tokenDe(declarado(".co-switch__input:checked + .co-switch__track .co-switch__thumb", "background")),
+    };
+
+    it("desligado: o trilho é o contorno de controle, sem fundo, e ele e o botão passam em 3:1 sobre cada superfície", () => {
+      expect(desligado.fundo).toBe("transparent");
+      for (const fundo of fundos) {
+        for (const parte of [desligado.trilho, desligado.botao]) {
+          const r = razao(valor(parte), valor(fundo));
+          expect(r, `${parte} sobre ${fundo} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
+        }
+      }
+    });
+
+    it("ligado: o trilho cheio passa em 3:1 sobre cada superfície, e o botão em 3:1 sobre o trilho", () => {
+      for (const fundo of fundos) {
+        const r = razao(valor(ligado.trilho), valor(fundo));
+        expect(r, `${ligado.trilho} sobre ${fundo} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
+      }
+      const r = razao(valor(ligado.botao), valor(ligado.trilho));
+      expect(r, `${ligado.botao} sobre ${ligado.trilho} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
+    });
+
+    it("a isca: o botão na cor da superfície (o do protótipo) some sobre ela", () => {
+      expect(razao(valor("surface"), valor("surface"))).toBeLessThan(PISO_DESENHO);
+    });
+  });
+});

@@ -57,11 +57,14 @@ describe("a altura do botão, na folha", () => {
     expect(medida(topo, '.co-icon-button[data-size="lg"]', "width")).toBe(50);
   });
 
-  it("com ponteiro fino, 40 e 46px, e só o botão, o botão-ícone e o título mudam ali", () => {
+  it("com ponteiro fino, 40 e 46px, e só o botão, o botão-ícone, os títulos e o número grande mudam ali", () => {
     const fino = dentroDe("@media (pointer: fine)");
     expect(alturas(fino)).toEqual({ comum: 40, principal: 46, icone: 40, iconeGrande: 46 });
     expect(fino.map((regra) => regra.seletores.join(", "))).toEqual([
       '.co-text[data-variant="title-lg"]',
+      // O título do cabeçalho e o número grande do protótipo (ADR-027).
+      ".co-screen-header .co-screen-header__title",
+      '.co-stat[data-size="display"] .co-stat__number',
       ".co-button",
       '.co-button[data-size="lg"]',
       ".co-icon-button",

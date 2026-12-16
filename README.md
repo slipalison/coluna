@@ -227,14 +227,16 @@ quantidade vão sempre ao lado.
 ## O que tem dentro
 
 **Átomos** — `Text` `Stack` `Grid` `Surface` `Screen` `Divider` `Dot` `Button`
-`IconButton` `Icon` `HourChip` `Badge` `Slat` `Chip` `Input` `SearchField` `Series`
-`VisuallyHidden`
+`IconButton` `Icon` `HexIcon` `HourChip` `Brand` `Badge` `Slat` `Chip` `Input`
+`SearchField` `Series` `Switch` `VisuallyHidden`
 
 **Moléculas** — `Group` `ListRow` `Reckoning` `MacroBar` `Stat` `Notice`
 `SegmentedControl` `Stepper` `ScreenHeader` `PageHeader` `TabBar` `Rail`
 `NavList` `Pager` `Field` `Sheet` `Legend` `Ruler` `Disclosure` `EmptyState`
 `Diff` `Deck` `Tabs` `Plate` `RecipeCard` `Toast` `Skeleton` `DayLine`
-`DayDial`
+`DayDial` `StepProgress` `MacroSplit`
+
+**Classe** — `co-hexmesh`, a malha de hexágonos atrás de um palco.
 
 **Padrões** — no catálogo, `Padrões/Casca` monta a casca vazia do Basalto
 (Hoje, Livro e Você) no celular, com e sem a área segura emulada pelos tokens, e
@@ -476,6 +478,14 @@ Alguns que merecem nota:
   reordenar) e o relógio de 24 h (`role="img"`, cujo nome lista os arcos na
   ordem). Nenhuma calcula: a fatia, as kcal e os textos chegam prontos
   ([ADR-026](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)).
+- **As peças da cara do protótipo** ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md)):
+  a marca (`Brand`, o hexágono da roda do sol e o nome), a malha (`co-hexmesh`,
+  só classe), o ícone em hexágono (`HexIcon`, decorativo), os ícones do trilho
+  e dos menus e os cheios da camada de vidro, a sobrancelha, o voltar e a ação
+  da tela no `ScreenHeader` (título de 26 e 40px), o progresso em segmentos
+  (`StepProgress`, "Passo N de M"), a divisão dos macros (`MacroSplit`), a
+  seção sempre aberta no largo (`Disclosure wideOpen`), o número grande
+  (`Stat size="display"`, 64 e 80px) e o interruptor (`Switch`).
 
 ---
 
@@ -585,3 +595,4 @@ a esteira reprova o que estiver fora.
 - [ADR-024 — a hora pelo CSSOM, e a guarda da CSP](docs/adr/024-a-hora-pelo-cssom-e-a-guarda-da-csp.md)
 - [ADR-025 — o prato, o cartão de receita, o aviso com "Desfazer" e o esqueleto](docs/adr/025-o-prato-o-cartao-o-aviso-e-o-esqueleto.md)
 - [ADR-026 — o hexágono da hora, a linha do dia e o relógio do dia](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)
+- [ADR-027 — as peças da cara do protótipo, sem o vidro](docs/adr/027-as-pecas-da-cara-do-prototipo.md)

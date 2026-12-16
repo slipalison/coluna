@@ -52,3 +52,41 @@ export const DuasLinhas: Story = {
     subtitle: "Sem cadastro. Toda conta fica visível — inclusive as que o app não escolheu.",
   },
 };
+
+/**
+ * A sobrancelha diz de onde a tela vem ("Você"), e o título é 26px no toque e
+ * 40px com ponteiro fino, o título grande do protótipo (ADR-027).
+ */
+export const ComSobrancelha: Story = {
+  name: "Com sobrancelha",
+  args: { eyebrow: "Você", title: "Objetivo e perfil", subtitle: undefined },
+};
+
+/**
+ * O voltar à esquerda do título, com nome acessível; ele é o primeiro na ordem
+ * do foco.
+ */
+export const ComVoltar: Story = {
+  name: "Com voltar",
+  args: {
+    eyebrow: "Você",
+    title: "Privacidade e seus dados",
+    subtitle: undefined,
+    back: { label: "Voltar para Você", onClick: () => undefined },
+  },
+};
+
+/**
+ * No desktop não há a camada de vidro de baixo: a ação da tela vem para o
+ * cabeçalho, com o rótulo. O app passa a `screenAction` onde mostra o `Rail`.
+ */
+export const NoDesktop: Story = {
+  name: "No desktop, com a ação da tela",
+  args: {
+    eyebrow: "Você",
+    title: "Privacidade e seus dados",
+    subtitle: undefined,
+    back: { label: "Voltar para Você", onClick: () => undefined },
+    screenAction: { label: "Exportar meus dados", icon: "download", onClick: () => undefined },
+  },
+};

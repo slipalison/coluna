@@ -1397,8 +1397,21 @@ div.co-sheet-overlay {
 
 .co-stat__value {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--co-space-8);
+}
+
+/* O número grande da meta (ADR-027): 64px no toque e 80px com ponteiro fino,
+ * na folha, e não pelo CSSOM, porque muda com o ponteiro. */
+.co-stat[data-size="display"] .co-stat__number {
+  font-size: var(--co-text-64);
+}
+
+/* A unidade do número grande acompanha o número, como no protótipo. */
+.co-stat[data-size="display"] .co-stat__unit {
+  font-size: var(--co-text-26);
+  font-weight: 600;
 }
 
 /* ------------------------------------------------------------------ conta --- */
@@ -1851,8 +1864,12 @@ div.co-sheet-overlay {
 
 /* ------------------------------------------------------------ cabeçalho ---- */
 
+/* O cabeçalho quebra a linha quando falta largura: a ação da tela desce para
+ * baixo do título, e o título nunca fica sob ela (WCAG 1.4.10; revisão de UX
+ * do ADR-027, a 320px o botão cobria 188px do título). */
 .co-screen-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--co-space-12);
@@ -1861,9 +1878,24 @@ div.co-sheet-overlay {
 
 .co-screen-header__body {
   display: flex;
+  flex: 1 1 12rem;
   flex-direction: column;
-  gap: var(--co-space-2);
+  gap: var(--co-space-4);
   min-width: 0;
+}
+
+/* O voltar fica à esquerda do título, na altura da primeira linha dele, e
+ * estoura a calha como a ação da direita: o alvo continua inteiro e a seta
+ * alinha com o texto da coluna. */
+.co-screen-header__back {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-left: -10px;
+}
+
+.co-screen-header__screen-action {
+  display: flex;
+  flex-shrink: 0;
 }
 
 .co-screen-header__action {
@@ -2660,6 +2692,23 @@ button.co-chip {
   padding-bottom: var(--co-space-8);
 }
 
+/* A seção sempre aberta no largo (`wideOpen`, ADR-027). O `data-wide` é o
+ * componente que escreve, quando a consulta do largo casa e a seção já foi
+ * aberta: sem ele (sem script, sem `matchMedia`), o convite fica, e nada some
+ * sem que o texto esteja à vista. Aberta, o convite vira o título da seção. */
+.co-disclosure__wide-title {
+  display: none;
+}
+
+.co-disclosure[data-wide="true"] > .co-disclosure__summary {
+  display: none;
+}
+
+.co-disclosure[data-wide="true"] .co-disclosure__wide-title {
+  display: block;
+  margin-bottom: var(--co-space-8);
+}
+
 /* ------------------------------------------------------------------ vazio --- */
 
 .co-empty {
@@ -2675,17 +2724,10 @@ button.co-chip {
   max-width: 36ch;
 }
 
+/* O selo do vazio é o `HexIcon` (ADR-027): o hexágono é o sinal da marca
+ * (ADR-022), e não uma moldura. */
 .co-empty__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--co-target-min);
-  height: var(--co-target-min);
   margin-bottom: var(--co-space-4);
-  /* O hexágono é o sinal da marca (ADR-022): o selo do vazio, e não uma moldura. */
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: var(--co-surface-2);
-  color: var(--co-ink-2);
 }
 
 .co-empty__action {
@@ -3643,6 +3685,18 @@ fieldset.co-nav-list {
     font-size: var(--co-text-30);
   }
 
+  /* O título do cabeçalho de tela e o número grande da meta sobem no desktop
+   * (o `.scr-title` e o `num-xl` do protótipo, ADR-027): no toque, o título
+   * é o `title-lg` de 26px, e o número tem 64px. A regra do título é mais
+   * específica que a da variante, que dá a família, o peso e a largura. */
+  .co-screen-header .co-screen-header__title {
+    font-size: var(--co-text-40);
+  }
+
+  .co-stat[data-size="display"] .co-stat__number {
+    font-size: var(--co-text-80);
+  }
+
   .co-button {
     min-height: var(--co-button-height-fine);
   }
@@ -4012,6 +4066,334 @@ fieldset.co-nav-list {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--co-ink);
+}
+
+/* ------------------------------------------------------------------------
+ * As peças da cara do protótipo, sem o vidro (ADR-027): a marca, a malha, o
+ * ícone em hexágono, o progresso em segmentos, a barra de divisão dos macros
+ * e o interruptor. O título grande, o número grande e a seção sempre aberta
+ * estão nas regras do cabeçalho, do número e da revelação, acima.
+ * ---------------------------------------------------------------------- */
+
+/* A marca: o hexágono da roda do sol e o nome. Mora no cabeçalho do trilho. */
+.co-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--co-space-8);
+  min-width: 0;
+  min-height: var(--co-target-min);
+  color: var(--co-ink);
+}
+
+.co-brand__mark {
+  flex-shrink: 0;
+  width: 26px;
+  height: 30px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--co-sun-wheel);
+}
+
+.co-brand__name {
+  font-family: var(--co-font-display);
+  font-size: var(--co-text-24);
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: var(--co-leading-title);
+  letter-spacing: -0.03em;
+}
+
+/*
+ * A malha de hexágonos: o fundo de um palco (o painel do número grande), nunca
+ * atrás de texto corrido. É uma CLASSE, e não um componente nem um `style`: o
+ * SVG vem em `data:` na máscara (a CSP do app tem `img-src 'self' data:`), na
+ * tinta do tema, a 5% (`prototipo/src/css/10-base.css`). O texto do painel
+ * passa em 4,5:1 sobre o traço composto (`src/tokens/contraste.test.ts`).
+ */
+.co-hexmesh {
+  position: relative;
+  isolation: isolate;
+}
+
+.co-hexmesh::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--co-ink);
+  opacity: 0.05;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08zM14 32.33v16.17' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E") repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08zM14 32.33v16.17' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E") repeat;
+}
+
+/* O ícone em hexágono, decorativo: 40 × 44 px, a pedra ou a cor da hora. */
+.co-hex-icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--co-surface-3);
+  color: var(--co-ink);
+}
+
+.co-hex-icon[data-tone="hora"] {
+  background: var(--co-hora);
+  color: var(--co-on-hora);
+}
+
+/*
+ * O progresso em segmentos. O texto é o nome, e fica à vista; os segmentos
+ * dizem o estado também pela forma: o feito é cheio de tinta, o de agora é
+ * cheio da hora, com o contorno na tinta e mais alto, e o que falta é vazio,
+ * com o contorno de controle.
+ */
+.co-step-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--co-space-8);
+  min-width: 0;
+}
+
+.co-step-progress__text {
+  font-size: var(--co-text-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--co-ink);
+  text-align: center;
+}
+
+.co-step-progress__track {
+  display: flex;
+  align-items: center;
+  gap: var(--co-space-4);
+  min-height: 12px;
+}
+
+.co-step-progress__segment {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 8px;
+  border: var(--co-control-width) solid var(--co-control);
+  border-radius: var(--co-radius-pill);
+  background: transparent;
+}
+
+.co-step-progress__segment[data-state="done"] {
+  border-color: var(--co-ink);
+  background: var(--co-ink);
+}
+
+.co-step-progress__segment[data-state="now"] {
+  height: 12px;
+  border-color: var(--co-ink);
+  background: var(--co-hora);
+}
+
+/*
+ * A barra de divisão dos macros: uma faixa, três partes proporcionais à
+ * energia (as frações vêm pelo CSSOM, em `--co-split-*`), e a legenda em texto.
+ * Cada parte tem o padrão do grupo no prato, o mesmo da amostra.
+ */
+.co-macro-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--co-space-12);
+  min-width: 0;
+}
+
+.co-macro-split__bar {
+  display: grid;
+  grid-template-columns: var(--co-split-protein, 1fr) var(--co-split-carb, 1fr) var(--co-split-fat, 1fr);
+  gap: 3px;
+  height: 10px;
+}
+
+.co-macro-split__part {
+  min-width: 4px;
+  border-radius: var(--co-radius-pill);
+  background-color: var(--co-macro-split-color);
+}
+
+.co-macro-split__part[data-empty="true"] {
+  min-width: 0;
+}
+
+.co-macro-split__part[data-tone="protein"],
+.co-macro-split__swatch[data-tone="protein"] { --co-macro-split-color: var(--co-role-protein); }
+.co-macro-split__part[data-tone="carb"],
+.co-macro-split__swatch[data-tone="carb"] { --co-macro-split-color: var(--co-role-carb); }
+.co-macro-split__part[data-tone="fat"],
+.co-macro-split__swatch[data-tone="fat"] { --co-macro-split-color: var(--co-role-fat); }
+
+.co-macro-split__part[data-pattern="diagonal"],
+.co-macro-split__swatch[data-pattern="diagonal"] {
+  background-image: repeating-linear-gradient(45deg, var(--co-role-mark) 0 1px, transparent 1px 3px);
+}
+
+.co-macro-split__part[data-pattern="dots"],
+.co-macro-split__swatch[data-pattern="dots"] {
+  background-image: radial-gradient(circle, var(--co-role-mark) 0.9px, transparent 1.2px);
+  background-size: 4px 4px;
+}
+
+.co-macro-split__part[data-pattern="vertical"],
+.co-macro-split__swatch[data-pattern="vertical"] {
+  background-image: repeating-linear-gradient(90deg, var(--co-role-mark) 0 1px, transparent 1px 3px);
+}
+
+/* A legenda em três colunas, como no protótipo: a amostra e o nome, e os
+ * gramas embaixo. O nome comprido quebra dentro da coluna. */
+.co-macro-split__legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--co-space-12) var(--co-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-macro-split__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--co-space-2) var(--co-space-6);
+  min-width: 0;
+}
+
+.co-macro-split__swatch {
+  width: 12px;
+  height: 14px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background-color: var(--co-macro-split-color);
+}
+
+.co-macro-split__name {
+  min-width: 0;
+  font-size: var(--co-text-14);
+  font-weight: 600;
+  color: var(--co-ink-2);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.co-macro-split__grams {
+  grid-column: 1 / -1;
+  font-family: var(--co-font-num);
+  font-size: var(--co-text-24);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--co-leading-title);
+  color: var(--co-ink);
+}
+
+.co-macro-split__unit {
+  font-family: var(--co-font-body);
+  font-size: var(--co-text-14);
+  font-weight: 600;
+  color: var(--co-ink-2);
+}
+
+/*
+ * O interruptor. A linha inteira é o alvo: o `<input>` cobre o rótulo, com
+ * opacidade zero, e o anel de foco vai no trilho. Desligado, o trilho é o
+ * contorno de controle, sem fundo, e o botão fica à esquerda na tinta 2;
+ * ligado, o trilho enche de tinta e o botão vai à direita, com o visto.
+ */
+.co-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--co-space-12);
+  min-height: var(--co-target-min);
+  cursor: pointer;
+}
+
+.co-switch__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--co-space-2);
+  min-width: 0;
+}
+
+.co-switch__label {
+  font-size: var(--co-text-17);
+  font-weight: 600;
+  line-height: var(--co-leading-snug);
+  color: var(--co-ink);
+}
+
+.co-switch__hint {
+  font-size: var(--co-text-14);
+  line-height: var(--co-leading-note);
+  color: var(--co-ink-2);
+}
+
+.co-switch__state {
+  flex-shrink: 0;
+  font-size: var(--co-text-14);
+  font-weight: 600;
+  color: var(--co-ink-2);
+}
+
+.co-switch__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.co-switch__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  border: var(--co-control-width) solid var(--co-control);
+  border-radius: var(--co-radius-pill);
+  background: transparent;
+  transition: background-color var(--co-duration-quick) var(--co-ease-settle);
+}
+
+.co-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: var(--co-radius-pill);
+  background: var(--co-ink-2);
+  color: transparent;
+  transition: transform var(--co-duration-base) var(--co-ease-spring);
+}
+
+.co-switch__input:checked + .co-switch__track {
+  border-color: var(--co-ink);
+  background: var(--co-ink);
+}
+
+.co-switch__input:checked + .co-switch__track .co-switch__thumb {
+  background: var(--co-on-ink);
+  color: var(--co-ink);
+  transform: translateX(20px);
+}
+
+.co-switch__input:focus-visible + .co-switch__track {
+  outline: 2px solid var(--co-focus);
+  outline-offset: 2px;
+}
+
+/* Desligado se vê desligado, igual ao botão, e não reage. */
+.co-switch[data-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Quem pede menos movimento não recebe transição nenhuma, e a entrada que

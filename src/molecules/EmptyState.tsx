@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "../atoms/Icon";
+import { HexIcon } from "../atoms/HexIcon";
+import type { IconName } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
 
 export interface EmptyStateProps {
@@ -35,9 +36,7 @@ export function EmptyState({ icon, title, children, action, className }: EmptySt
   return (
     <div className={classe}>
       {icon ? (
-        <span className="co-empty__icon">
-          <Icon name={icon} size={22} />
-        </span>
+        <HexIcon className="co-empty__icon" icon={icon} />
       ) : null}
       <Text variant="headline" weight="semibold" style={{ textWrap: "balance" }}>
         {title}

@@ -19,6 +19,11 @@
       "$type": "other",
       "$value": "oklch(var(--co-hora-mark-l) var(--co-hora-c) var(--co-hora-h))",
       "$description": "A cor da hora como desenho que precisa se ver (o hexagono da hora, o arco e o fio do dia): 3:1 sobre bg, surface e surface-2 a todo minuto (WCAG 1.4.11; ADR-026). O preenchimento --co-hora mede 1,56:1 no claro."
+    },
+    "sun-wheel": {
+      "$type": "other",
+      "$value": "conic-gradient(from 200deg, oklch(var(--co-hora-l) 0.11 350), oklch(var(--co-hora-l) 0.14 75), oklch(var(--co-hora-l) 0.12 215), oklch(var(--co-hora-l) 0.15 40), oklch(var(--co-hora-l) 0.12 285), oklch(var(--co-hora-l) 0.11 350))",
+      "$description": "A roda do sol: as cores das horas do dia em volta, na luminosidade do preenchimento da hora do tema. So o hexagono da marca (Brand) a pinta; e desenho, nunca fundo de texto (ADR-027)."
     }
   }
 }

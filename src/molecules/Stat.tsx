@@ -17,12 +17,17 @@ export interface StatProps {
    * qual o alvo, o que ainda falta para ele ficar confiável.
    */
   caption?: ReactNode;
-  /** Tamanho do algarismo. `hero` é um por tela. */
-  size?: "hero" | "lg" | "md";
+  /**
+   * Tamanho do algarismo. `hero` é um por tela. `display` é o número grande
+   * da meta (64px no toque, 80px com ponteiro fino, e a unidade a 26px;
+   * ADR-027), e é o `hero` da tela que só existe para ele: um por tela, também.
+   */
+  size?: "display" | "hero" | "lg" | "md";
   className?: string | undefined;
 }
 
-const TAMANHO: Record<NonNullable<StatProps["size"]>, string> = {
+/** O tamanho escrito pelo CSSOM. O `display` não está aqui: ele muda com o ponteiro, e mora na folha. */
+const TAMANHO: Record<Exclude<NonNullable<StatProps["size"]>, "display">, string> = {
   hero: "var(--co-text-56)",
   lg: "var(--co-text-40)",
   md: "var(--co-text-30)",
@@ -40,7 +45,7 @@ const TAMANHO: Record<NonNullable<StatProps["size"]>, string> = {
 export function Stat({ label, value, unit, trailing, caption, size = "lg", className }: StatProps) {
   const classe = className ? `co-stat ${className}` : "co-stat";
   return (
-    <div className={classe}>
+    <div className={classe} data-size={size}>
       <div
         style={{
           display: "flex",
@@ -52,11 +57,15 @@ export function Stat({ label, value, unit, trailing, caption, size = "lg", class
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--co-space-6)" }}>
           <Text variant="label">{label}</Text>
           <div className="co-stat__value">
-            <Text variant="numeral" style={{ fontSize: TAMANHO[size] }}>
+            <Text
+              variant="numeral"
+              className="co-stat__number"
+              style={size === "display" ? undefined : { fontSize: TAMANHO[size] }}
+            >
               {value}
             </Text>
             {unit ? (
-              <Text variant="body" tone="secondary">
+              <Text variant="body" tone="secondary" className="co-stat__unit">
                 {unit}
               </Text>
             ) : null}

@@ -119,3 +119,19 @@ export const OQueMudou: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Sempre aberta no largo (`wideOpen`, ADR-027): com ponteiro fino, a seção abre
+ * sozinha e o convite vira o título dela; no toque, é a de sempre. Abra esta
+ * história no desktop e no celular (ou com a emulação de toque) para ver as
+ * duas. O layout da tela de Privacidade se prova no app (slipalison/basalto#214).
+ */
+export const SempreAbertaNoLargo: Story = {
+  name: "Sempre aberta no largo",
+  args: {
+    summary: "O que guardamos",
+    wideOpen: true,
+    children:
+      "Seu perfil, a rotina, as receitas do seu livro e o peso que você registra. Nada é vendido nem cedido, e você exporta ou apaga tudo nesta tela.",
+  },
+};

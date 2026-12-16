@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
 
@@ -8,6 +8,19 @@ export interface DisclosureProps {
   children: ReactNode;
   defaultOpen?: boolean;
   onToggle?: (open: boolean) => void;
+  /**
+   * Sempre aberta no largo (ADR-027): com ponteiro fino, o desktop, a seção
+   * abre sozinha, o convite some e o texto dele vira o título da seção, sem
+   * nada para tocar. No toque, ela é a de sempre. É a seção de Privacidade no
+   * desktop, onde há espaço para tudo à vista.
+   */
+  wideOpen?: boolean;
+  /**
+   * O elemento do título que aparece no largo (`wideOpen`): um cabeçalho, para
+   * quem navega por cabeçalhos achar a seção. Padrão `h2`, abaixo do título
+   * da tela.
+   */
+  wideTitleAs?: "h2" | "h3" | "h4";
   className?: string | undefined;
 }
 
@@ -29,18 +42,45 @@ export interface DisclosureProps {
  * impressão abrindo tudo. Reimplementar isso é assinar a manutenção de quatro
  * comportamentos para ganhar zero.
  */
+/** O largo, a mesma pergunta do título de tela e do número grande: o ponteiro fino. */
+export const DISCLOSURE_WIDE_QUERY = "(pointer: fine)";
+
+/** O largo agora, e a cada mudança; `false` onde não há `matchMedia`. */
+function useLargo(ligado: boolean): boolean {
+  const [largo, setLargo] = useState(false);
+  useEffect(() => {
+    if (!ligado || typeof globalThis.matchMedia !== "function") return undefined;
+    const consulta = globalThis.matchMedia(DISCLOSURE_WIDE_QUERY);
+    const aplicar = () => setLargo(consulta.matches);
+    aplicar();
+    consulta.addEventListener("change", aplicar);
+    return () => consulta.removeEventListener("change", aplicar);
+  }, [ligado]);
+  return ligado && largo;
+}
+
 export function Disclosure({
   summary = "por quê?",
   children,
   defaultOpen = false,
   onToggle,
+  wideOpen = false,
+  wideTitleAs = "h2",
   className,
 }: DisclosureProps) {
-  const classe = className ? `co-disclosure ${className}` : "co-disclosure";
+  const ref = useRef<HTMLDetailsElement>(null);
+  const largo = useLargo(wideOpen);
+  useEffect(() => {
+    if (largo && ref.current && !ref.current.open) ref.current.open = true;
+  }, [largo]);
+  const classe = ["co-disclosure", wideOpen ? "co-disclosure--wide-open" : null, className].filter(Boolean).join(" ");
   return (
     <details
+      ref={ref}
       className={classe}
       open={defaultOpen}
+      data-wide-open={wideOpen ? "true" : undefined}
+      data-wide={largo ? "true" : undefined}
       onToggle={(evento) => onToggle?.(evento.currentTarget.open)}
     >
       <summary className="co-disclosure__summary">
@@ -50,6 +90,11 @@ export function Disclosure({
         </Text>
       </summary>
       <div className="co-disclosure__body">
+        {wideOpen ? (
+          <Text as={wideTitleAs} variant="callout" weight="semibold" className="co-disclosure__wide-title">
+            {summary}
+          </Text>
+        ) : null}
         <Text variant="footnote" tone="muted" style={{ textWrap: "pretty" }}>
           {children}
         </Text>

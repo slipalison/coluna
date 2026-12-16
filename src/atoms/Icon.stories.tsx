@@ -20,19 +20,44 @@ type Story = StoryObj<typeof meta>;
 
 export const Um: Story = {};
 
+const deLinha = iconNames.filter((nome) => !nome.startsWith("fill-"));
+const cheios = iconNames.filter((nome) => nome.startsWith("fill-"));
+
 /**
- * O conjunto é fechado. Todos de traço, na mesma grade de 24 e com a mesma
- * espessura de 1,5 — um pictograma cheio no meio de contornos salta como erro
- * de impressão. Emoji não entra: não escala, não recolore, e muda de desenho
- * por sistema operacional.
+ * O conjunto é fechado. Os de linha são de traço, na mesma grade de 24 e com a
+ * mesma espessura de 1,5 — um pictograma cheio no meio de contornos salta como
+ * erro de impressão. Emoji não entra: não escala, não recolore, e muda de
+ * desenho por sistema operacional.
  */
 export const Todos: Story = {
   render: () => (
     <Grid columns={5} gap={8}>
-      {iconNames.map((nome) => (
+      {deLinha.map((nome) => (
         <Surface key={nome} bordered padding={12}>
           <Stack align="center" gap={8}>
             <Icon name={nome} size={22} />
+            <Text variant="caption" tone="muted" style={{ textAlign: "center" }}>
+              {nome}
+            </Text>
+          </Stack>
+        </Surface>
+      ))}
+    </Grid>
+  ),
+};
+
+/**
+ * Os cheios da camada de vidro do celular (ADR-027): a cápsula do menu e a ação
+ * ao lado dela. Sobre o fundo que passa por trás do vidro, o traço de 1,5
+ * some; lá todos são cheios, e nenhum divide a fileira com um de linha.
+ */
+export const Cheios: Story = {
+  render: () => (
+    <Grid columns={5} gap={8}>
+      {cheios.map((nome) => (
+        <Surface key={nome} bordered padding={12}>
+          <Stack align="center" gap={8}>
+            <Icon name={nome} size={24} />
             <Text variant="caption" tone="muted" style={{ textAlign: "center" }}>
               {nome}
             </Text>
