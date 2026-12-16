@@ -3662,6 +3662,358 @@ fieldset.co-nav-list {
   }
 }
 
+/* ------------------------------------------------------------------------
+ * A rotina (ADR-026): o hexágono da hora, a linha do dia e o relógio do dia.
+ * A cor de cada peça é a da hora do elemento (`--co-hora-h`, `--co-hora-c`,
+ * pela prop `style`, ADR-024). O desenho que precisa se ver — o hexágono, o
+ * arco, o fio — é `--co-hora-mark` (3:1 sobre os fundos a todo minuto); o
+ * horário é `--co-hora-ink` (4,5:1). O `--co-hora` (o preenchimento) mede
+ * 1,56:1 no claro, e não pinta nada aqui.
+ * ---------------------------------------------------------------------- */
+
+/* O hexágono da hora. O hexágono é desenho; o horário é o nome. */
+.co-hour-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--co-space-8);
+  min-width: 0;
+}
+
+.co-hour-chip__mark {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+}
+
+.co-hour-chip[data-size="md"] .co-hour-chip__mark {
+  width: 36px;
+  height: 41px;
+}
+
+.co-hour-chip__hex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A cor desliza quando o horário muda: a transição é da cor computada, que
+ * muda quando a hora do elemento muda. */
+.co-hour-chip__shape {
+  fill: var(--co-hora-mark);
+  transition: fill var(--co-duration-base) var(--co-ease-move);
+}
+
+/* O ícone do tipo, dentro do hexágono: a tinta escura fixa (3,3:1 sobre o
+ * hexágono no claro, 6,3:1 no escuro, a todo minuto). */
+.co-hour-chip__icon {
+  position: relative;
+  color: var(--co-on-hora);
+}
+
+.co-hour-chip__time {
+  font-family: var(--co-font-num);
+  font-size: var(--co-text-24);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--co-hora-ink);
+  transition: color var(--co-duration-base) var(--co-ease-move);
+}
+
+.co-hour-chip[data-size="md"] .co-hour-chip__time {
+  font-size: var(--co-text-30);
+}
+
+/* A linha do dia: o hexágono no trilho, o horário no começo do cartão, o
+ * conteúdo de quem usa ao lado, e a faixa do intervalo embaixo. O `HourChip`
+ * se desfaz na grade (`display: contents`), e as duas partes dele caem cada
+ * uma na sua coluna. */
+.co-dayline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-dayline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--co-space-12);
+  padding-bottom: var(--co-space-12);
+}
+
+.co-dayline__item[data-last="true"] {
+  padding-bottom: 0;
+}
+
+.co-dayline__chip {
+  display: contents;
+}
+
+.co-dayline__chip .co-hour-chip__mark {
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  margin-top: var(--co-space-12);
+}
+
+.co-dayline__chip .co-hour-chip__time {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  padding: var(--co-space-16) 0 var(--co-space-12) var(--co-space-12);
+}
+
+/* O cartão é desenho atrás do horário e do conteúdo: a fissura, que acende no
+ * limite de controle sob o ponteiro e com o foco dentro. */
+.co-dayline__card {
+  grid-column: 2 / -1;
+  grid-row: 1;
+  border: var(--co-border-width) solid var(--co-line);
+  border-radius: var(--co-radius-container);
+  background: var(--co-surface);
+  transition: border-color var(--co-duration-quick) var(--co-ease-settle);
+}
+
+.co-dayline__item:hover > .co-dayline__card,
+.co-dayline__item:focus-within > .co-dayline__card {
+  border-color: var(--co-control);
+}
+
+.co-dayline__content {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  padding: var(--co-space-12) var(--co-space-12) var(--co-space-12) 0;
+  overflow-wrap: anywhere;
+}
+
+/* O fio: do pé do hexágono ao topo do hexágono seguinte, da cor de um à do
+ * outro, na luminosidade do desenho. */
+.co-dayline__wire {
+  position: absolute;
+  top: calc(var(--co-space-12) + 32px);
+  bottom: calc(var(--co-space-12) * -1);
+  left: 13px;
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    var(--co-hora-mark),
+    oklch(var(--co-hora-mark-l) var(--co-dayline-next-c, var(--co-hora-c)) var(--co-dayline-next-h, var(--co-hora-h)))
+  );
+}
+
+/* A faixa do intervalo: o tempo, até onde, e o efeito em texto com ícone. */
+.co-dayline__gap {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  grid-row: 2;
+  align-items: center;
+  gap: var(--co-space-4) var(--co-space-8);
+  margin: 0;
+  padding: var(--co-space-12) var(--co-space-4) 0;
+  font-size: var(--co-text-14);
+  line-height: var(--co-leading-note);
+  color: var(--co-ink-2);
+}
+
+.co-dayline__duration {
+  font-family: var(--co-font-num);
+  font-size: var(--co-text-20);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--co-ink);
+}
+
+.co-dayline__effect {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--co-space-4);
+  min-height: 28px;
+  padding: 0 var(--co-space-12);
+  border-radius: var(--co-radius-pill);
+  background: var(--co-surface-2);
+  font-weight: var(--co-weight-semibold);
+  color: var(--co-ink);
+}
+
+/* A pílula é neutra nos três efeitos: a cor da hora é cor de lugar, e um
+ * "mais comida" verde-água ao meio-dia e salmão às 16h diria coisas
+ * diferentes. Quem diz o efeito é o texto, com o ícone. */
+.co-dayline__effect[data-effect="same"] {
+  color: var(--co-ink-2);
+}
+
+/* A compacta, para 7 e 8 refeições: o item e a faixa encurtam, e nenhum texto
+ * sai. */
+.co-dayline[data-density="compact"] > .co-dayline__item {
+  padding-bottom: var(--co-space-4);
+}
+
+.co-dayline[data-density="compact"] .co-hour-chip__time {
+  padding: var(--co-space-12) 0 var(--co-space-8) var(--co-space-12);
+  font-size: var(--co-text-20);
+}
+
+.co-dayline[data-density="compact"] .co-dayline__content {
+  padding: var(--co-space-8) var(--co-space-12) var(--co-space-8) 0;
+}
+
+.co-dayline[data-density="compact"] .co-dayline__gap {
+  padding-top: var(--co-space-4);
+}
+
+.co-dayline[data-density="compact"] .co-dayline__duration {
+  font-size: var(--co-text-17);
+}
+
+.co-dayline[data-density="compact"] .co-dayline__effect {
+  min-height: 24px;
+}
+
+/* O relógio do dia: a largura do contêiner, até 360 px, e nunca mais largo
+ * que ele (a 320 px de tela, numa aba, dá 240 px; num contêiner menor, encolhe
+ * em vez de rolar de lado). */
+.co-daydial {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: var(--co-space-24);
+}
+
+.co-daydial__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.co-daydial__tick {
+  stroke: var(--co-control);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+/* A noite: tracejada, no limite de controle (3:1), e não na cor da hora. */
+.co-daydial__night {
+  fill: none;
+  stroke: var(--co-control);
+  stroke-width: 1.5;
+  stroke-dasharray: 1.4 2.6;
+  stroke-linecap: round;
+}
+
+/* O arco gira em volta do centro do anel (o 0,0 do viewBox): é assim que ele
+ * se desenha ao abrir e desliza para o ângulo novo. */
+.co-daydial__arc {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.co-daydial__stroke {
+  fill: none;
+  stroke: var(--co-hora-mark);
+  stroke-linecap: butt;
+  transition: stroke var(--co-duration-base) var(--co-ease-move);
+}
+
+/* O destaque é forma: um contorno na tinta por trás do arco. */
+.co-daydial__halo {
+  fill: none;
+  stroke: var(--co-ink);
+  stroke-linecap: butt;
+}
+
+/* O hexágono no começo de cada arco é o separador entre um e o seguinte. */
+.co-daydial__mark {
+  fill: var(--co-hora-mark);
+  stroke: var(--co-surface);
+  stroke-width: 1.4;
+}
+
+.co-daydial__hour {
+  position: absolute;
+  font-size: var(--co-text-13);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--co-ink-2);
+}
+
+.co-daydial__hour[data-hour="0"] {
+  top: var(--co-space-4);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.co-daydial__hour[data-hour="6"] {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.co-daydial__hour[data-hour="12"] {
+  bottom: var(--co-space-4);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.co-daydial__hour[data-hour="18"] {
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.co-daydial__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--co-space-2);
+  padding: 0 25%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.co-daydial__line {
+  font-size: var(--co-text-14);
+  line-height: var(--co-leading-note);
+  color: var(--co-ink-2);
+}
+
+.co-daydial__line[data-role="eyebrow"] {
+  font-size: var(--co-text-13);
+  font-weight: var(--co-weight-semibold);
+  letter-spacing: var(--co-tracking-micro);
+  text-transform: uppercase;
+  color: var(--co-ink-3);
+}
+
+.co-daydial__line[data-role="main"] {
+  font-family: var(--co-font-num);
+  font-size: var(--co-text-30);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--co-ink);
+}
+
 /* Quem pede menos movimento não recebe transição nenhuma, e a entrada que
  * subia passa a esmaecer em 120ms (`--co-duration-reduced`, a identidade:
  * "deslocamento e escala viram esmaecer de 120 ms"). Um corte seco faria a
@@ -3726,5 +4078,14 @@ fieldset.co-nav-list {
    * meias-voltas piscarem de uma vez. */
   .co-root .co-skeleton__item {
     animation-name: none !important;
+  }
+
+  /* A cor da hora e o arco esmaecem em 120 ms, em vez do corte geral; o
+   * deslizar do arco e o flip da linha do dia já esmaecem por
+   * `element.animate()` (ADR-026). */
+  .co-root .co-hour-chip__shape,
+  .co-root .co-hour-chip__time,
+  .co-root .co-daydial__stroke {
+    transition-duration: var(--co-duration-reduced) !important;
   }
 }

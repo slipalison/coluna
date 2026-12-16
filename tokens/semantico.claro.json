@@ -120,6 +120,11 @@
       "$value": 0.04,
       "$description": "O croma do lavado de fundo da hora."
     },
+    "hora-mark-l": {
+      "$type": "number",
+      "$value": 0.56,
+      "$description": "A luminosidade da cor da hora como desenho (hexagono, arco, fio): 3:1 sobre os fundos e o icone on-hora 3:1 sobre ela, a todo minuto (ADR-026)."
+    },
     "role-protein": {
       "$type": "other",
       "$value": "oklch(0.70 0.13 25)",

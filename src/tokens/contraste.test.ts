@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { hourStops, hourVars } from "../theme/hour";
-import { bloco, type Declaracao } from "../test/folha";
+import { bloco, REGRAS, type Declaracao } from "../test/folha";
 
 /**
  * O piso de contraste do "Relógio de Sol", conferido na FONTE dos tokens, nos
@@ -479,6 +479,101 @@ describe.each(TEMAS)("a cor da hora no tema %s, o dia inteiro", (_nome, tema) =>
     // erro mais provável numa edição de token) derruba o contraste.
     const { r } = pior(composta(_nome === "claro" ? "hora-l" : "hora-soft-l"), fixa("bg"));
     expect(r).toBeLessThan(PISO_TEXTO);
+  });
+});
+
+// ------------------------------------------------------------ a rotina --
+
+/*
+ * O hexágono da hora, o relógio do dia e o horário (ADR-026, cartão
+ * slipalison/basalto#203). O horário é texto: 4,5:1. O hexágono e o arco são
+ * desenho que diz "é esta hora" (WCAG 1.4.11): 3:1 contra a superfície. E o
+ * ícone do tipo, dentro do hexágono, 3:1 contra ele. Nas cinco paradas e a cada
+ * 15 minutos entre elas (e, por garantia, todo minuto), nos dois temas, nos
+ * dois jeitos de voltar ao sRGB. O papel de cada peça é LIDO da folha: a peça
+ * que voltar para `--co-hora` (1,56:1 no claro) reprova pela conta.
+ */
+describe.each(TEMAS)("a rotina no tema %s: o horário, o hexágono e o arco, o dia inteiro", (_nome, tema) => {
+  const numero = (token: string) => Number(cru(tema[token]));
+  const pedra = (token: string) => cor(cru(tema[token]));
+  const fundos = ["bg", "surface", "surface-2"] as const;
+  const quinzeEmQuinze = Array.from({ length: 96 }, (_, i) => i * 15);
+  const todoMinuto = Array.from({ length: 24 * 60 }, (_, i) => i);
+
+  /** O papel da hora que a peça pinta, lido da folha (`var(--co-hora-mark)` → `hora-mark`). */
+  const papelDa = (seletor: string, propriedade: string) => {
+    const valor = bloco(seletor).filter(([p]) => p === propriedade).at(-1)?.[1] ?? "";
+    const papel = /^var\(--co-(hora(?:-ink|-mark)?)\)$/.exec(valor)?.[1];
+    if (!papel) throw new Error(`${seletor} { ${propriedade} } não pinta com a cor da hora: ${valor}`);
+    return papel;
+  };
+
+  /** O pior contraste de `frente` (um papel da hora) contra um fundo fixo, nos minutos dados. */
+  function piorContra(papel: string, fundo: Rgb, minutos: readonly number[]) {
+    let menor = { r: Number.POSITIVE_INFINITY, quando: "" };
+    for (const minuto of minutos) {
+      const { h, c } = hourVars(minuto);
+      const { cortada, reduzida } = oklchNosDoisCaminhos(numero(`${papel}-l`), c, h);
+      for (const frente of [cortada, reduzida]) {
+        const r = razao(frente, fundo);
+        if (r < menor.r) menor = { r, quando: `${Math.floor(minuto / 60)}h${String(minuto % 60).padStart(2, "0")}` };
+      }
+    }
+    return menor;
+  }
+
+  const PECAS = [
+    [".co-hour-chip__time", "color", PISO_TEXTO, "o horário do HourChip"],
+    [".co-hour-chip__shape", "fill", PISO_DESENHO, "o hexágono do HourChip"],
+    [".co-daydial__stroke", "stroke", PISO_DESENHO, "o arco do DayDial"],
+    [".co-daydial__mark", "fill", PISO_DESENHO, "o hexágono do DayDial, o separador dos arcos"],
+  ] as const;
+
+  it("as paradas estão nos minutos medidos", () => {
+    for (const parada of hourStops) expect(quinzeEmQuinze).toContain(Number(parada.time.slice(0, 2)) * 60);
+  });
+
+  it.each(PECAS)("%s (%s) passa no piso contra bg, surface e surface-2, a cada 15 min e todo minuto", (seletor, propriedade, piso, nome) => {
+    const papel = papelDa(seletor, propriedade);
+    for (const fundo of fundos) {
+      for (const minutos of [quinzeEmQuinze, todoMinuto]) {
+        const { r, quando } = piorContra(papel, pedra(fundo), minutos);
+        expect(r, `${nome} (--co-${papel}) sobre ${fundo} às ${quando} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(piso);
+      }
+    }
+  });
+
+  it("o ícone do tipo (on-hora) passa em 3:1 sobre o hexágono, todo minuto", () => {
+    expect(Object.fromEntries(bloco(".co-hour-chip__icon"))["color"]).toBe("var(--co-on-hora)");
+    const papel = papelDa(".co-hour-chip__shape", "fill");
+    let menor = Number.POSITIVE_INFINITY;
+    for (const minuto of todoMinuto) {
+      const { h, c } = hourVars(minuto);
+      const { cortada, reduzida } = oklchNosDoisCaminhos(numero(`${papel}-l`), c, h);
+      for (const fundo of [cortada, reduzida]) menor = Math.min(menor, razao(pedra("on-hora"), fundo));
+    }
+    expect(menor, `on-hora sobre ${papel}`).toBeGreaterThanOrEqual(PISO_DESENHO);
+  });
+
+  it("nenhum trilho atrás do arco: o arco e a noite só encostam nos fundos medidos acima", () => {
+    // Com o trilho em surface-3, o arco fino (fatia < 30%) ficava dentro dele e
+    // media 2,86:1 no claro às 12h36 (a revisão de UX do PR, ADR-026).
+    expect(REGRAS.filter((r) => r.seletores.some((x) => x.includes("co-daydial__track")))).toEqual([]);
+    if (_nome === "claro") {
+      const { r } = piorContra(papelDa(".co-daydial__stroke", "stroke"), pedra("surface-3"), quinzeEmQuinze);
+      expect(r, "a isca: o arco contra o trilho que existia").toBeLessThan(PISO_DESENHO);
+    }
+  });
+
+  it("a noite e as marcas de 6 em 6 h são o limite de controle (3:1)", () => {
+    expect(Object.fromEntries(bloco(".co-daydial__night"))["stroke"]).toBe("var(--co-control)");
+    expect(Object.fromEntries(bloco(".co-daydial__tick"))["stroke"]).toBe("var(--co-control)");
+  });
+
+  it("a isca: o hexágono no preenchimento da hora (--co-hora) reprova no claro", () => {
+    if (_nome !== "claro") return;
+    const { r } = piorContra("hora", pedra("surface"), quinzeEmQuinze);
+    expect(r).toBeLessThan(PISO_DESENHO);
   });
 });
 

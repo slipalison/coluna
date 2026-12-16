@@ -14,6 +14,11 @@
       "$type": "other",
       "$value": "oklch(var(--co-hora-soft-l) var(--co-hora-soft-c) var(--co-hora-h))",
       "$description": "O lavado de fundo da hora."
+    },
+    "hora-mark": {
+      "$type": "other",
+      "$value": "oklch(var(--co-hora-mark-l) var(--co-hora-c) var(--co-hora-h))",
+      "$description": "A cor da hora como desenho que precisa se ver (o hexagono da hora, o arco e o fio do dia): 3:1 sobre bg, surface e surface-2 a todo minuto (WCAG 1.4.11; ADR-026). O preenchimento --co-hora mede 1,56:1 no claro."
     }
   }
 }

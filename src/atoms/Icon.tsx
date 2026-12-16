@@ -1,3 +1,11 @@
+/**
+ * @license Os ícones `coffee`, `apple`, `moon`, `trending-up`, `trending-down`
+ * e `pencil` são do Lucide 0.460 (https://lucide.dev), ISC: Copyright (c)
+ * 2013-2022 Cole Bemis (Feather, MIT) e Copyright (c) 2022 os autores do
+ * Lucide. "Permission to use, copy, modify, and/or distribute this software
+ * for any purpose with or without fee is hereby granted, provided that the
+ * above copyright notice and this permission notice appear in all copies."
+ */
 import type { SVGProps } from "react";
 
 /**
@@ -36,7 +44,13 @@ export type IconName =
   | "download"
   | "star"
   | "trash"
-  | "bookmark";
+  | "bookmark"
+  | "coffee"
+  | "apple"
+  | "moon"
+  | "trending-up"
+  | "trending-down"
+  | "pencil";
 
 const CAMINHOS: Record<IconName, string> = {
   "chevron-down": "M6 9l6 6 6-6",
@@ -73,6 +87,19 @@ const CAMINHOS: Record<IconName, string> = {
   star: "M12 3.6l2.6 5.4 5.9.8-4.3 4.3 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z",
   trash: "M5 7h14M10 7V4.6h4V7M7 7l1 13h8l1-13M11 11v6M13 11v6",
   bookmark: "M6.5 4h11v16.5L12 16.4l-5.5 4.1z",
+  // Os seis da rotina (slipalison/basalto#203) são os do Lucide 0.460, sem
+  // redesenho: o café, o lanche (a maçã) e a hora de dormir (a lua) são o tipo
+  // da refeição; as duas setas e o `minus` são o efeito do intervalo; o lápis é
+  // o "Editar". O traço de 1,5 é o deste conjunto, e não o 2 do Lucide.
+  coffee:
+    "M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1",
+  apple:
+    "M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06zM10 2c1 .5 2 2 2 5",
+  moon: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z",
+  "trending-up": "M22 7l-8.5 8.5-5-5L2 17M16 7h6v6",
+  "trending-down": "M22 17l-8.5-8.5-5 5L2 7M16 17h6v-6",
+  pencil:
+    "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4",
 };
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
