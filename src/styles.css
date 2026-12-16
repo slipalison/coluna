@@ -3433,6 +3433,16 @@ fieldset.co-nav-list {
   text-align: start;
   text-decoration: none;
   cursor: pointer;
+  /*
+   * O alvo do proprio botao tem o piso (44 px), e nao so o `::after` que cobre
+   * o cartao: quem mede o alvo pela caixa do elemento (a guarda de UX do E2E
+   * do Basalto) via uma linha de 22 px. O texto fica no meio, e a margem
+   * negativa devolve a linha ao tamanho dela: o desenho do cartao nao muda.
+   */
+  min-width: var(--co-target-min);
+  min-height: var(--co-target-min);
+  padding-block: calc((var(--co-target-min) - 1lh) / 2);
+  margin-block: calc((1lh - var(--co-target-min)) / 2);
 }
 
 .co-recipe-card__action::after {
