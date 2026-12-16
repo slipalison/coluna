@@ -24,7 +24,7 @@ const meta = {
     size: "lg",
   },
   argTypes: {
-    size: { control: "inline-radio", options: ["hero", "lg", "md"] },
+    size: { control: "inline-radio", options: ["display", "hero", "lg", "md"] },
   },
 } satisfies Meta<typeof Stat>;
 
@@ -36,6 +36,7 @@ export const Padrão: Story = {};
 export const Tamanhos: Story = {
   render: () => (
     <Stack gap={32}>
+      <Stat label="Meta do dia" value="1.950" unit="kcal" caption="display — o número grande da meta" size="display" />
       <Stat label="Restante hoje" value="995" unit="kcal" caption="hero — um por tela" size="hero" />
       <Stat label="Gasto adaptativo" value="2.371" unit="kcal" caption="lg — o número de um cartão" />
       <Stat label="Média dos 6 dias fechados" value="1.896" unit="kcal" caption="md — dentro de uma grade" size="md" />
@@ -74,5 +75,25 @@ export const AProcedênciaÉOPonto: Story = {
         estado legítimo.
       </Text>
     </Grid>
+  ),
+};
+
+/**
+ * O número grande da meta (`display`, ADR-027): 64px no toque e 80px com
+ * ponteiro fino, sobre a malha de hexágonos (`co-hexmesh`), como no painel de
+ * Você do protótipo.
+ */
+export const ONúmeroGrande: Story = {
+  name: "O número grande",
+  render: () => (
+    <div className="co-hexmesh" style={{ padding: 24, background: "var(--co-surface)" }}>
+      <Stat
+        label="Meta do dia"
+        value="1.950"
+        unit="kcal"
+        size="display"
+        caption="Perder peso · ritmo moderado · Equilibrado"
+      />
+    </div>
   ),
 };

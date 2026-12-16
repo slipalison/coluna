@@ -3,6 +3,9 @@ import { render } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Badge } from "./atoms/Badge";
+import { Brand } from "./atoms/Brand";
+import { HexIcon } from "./atoms/HexIcon";
+import { Switch } from "./atoms/Switch";
 import { Text } from "./atoms/Text";
 import textoDoText from "./atoms/Text.tsx?raw";
 import { Disclosure } from "./molecules/Disclosure";
@@ -14,7 +17,10 @@ import { NavList } from "./molecules/NavList";
 import { Notice } from "./molecules/Notice";
 import { Rail } from "./molecules/Rail";
 import { Reckoning } from "./molecules/Reckoning";
+import { MacroSplit } from "./molecules/MacroSplit";
+import { ScreenHeader } from "./molecules/ScreenHeader";
 import { Stat } from "./molecules/Stat";
+import { StepProgress } from "./molecules/StepProgress";
 import { TabBar } from "./molecules/TabBar";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { REGRAS, avaliar, dentroDe, lugar, type Regra, type Valores } from "./test/folha";
@@ -113,6 +119,21 @@ const REGRAS_DE_LETRA: Readonly<Record<string, Papel>> = {
   '.co-daydial__line[data-role="main"]': "corpo",
   // O título de tela com ponteiro fino (o desktop): 30px (plano s7, ADR-022).
   '@ .co-text[data-variant="title-lg"]': "corpo",
+  // A cara do protótipo (ADR-027): o título do cabeçalho de tela com ponteiro
+  // fino (40px), o número grande da meta (64 e 80px) e a unidade dele, a
+  // marca, o progresso em segmentos, a divisão dos macros e o interruptor.
+  "@ .co-screen-header .co-screen-header__title": "corpo",
+  '.co-stat[data-size="display"] .co-stat__unit': "corpo",
+  '.co-stat[data-size="display"] .co-stat__number': "corpo",
+  '@ .co-stat[data-size="display"] .co-stat__number': "corpo",
+  ".co-brand__name": "corpo",
+  ".co-step-progress__text": "secundario",
+  ".co-macro-split__name": "secundario",
+  ".co-macro-split__grams": "corpo",
+  ".co-macro-split__unit": "secundario",
+  ".co-switch__label": "corpo",
+  ".co-switch__hint": "secundario",
+  ".co-switch__state": "secundario",
 };
 
 const papelDa = (regra: Regra): Papel | undefined => {
@@ -246,6 +267,12 @@ const ESCALA: Readonly<Record<string, number>> = {
   ".co-chip": 13,
   ".co-segmented__option": 13,
   '@ .co-text[data-variant="title-lg"]': 30,
+  // O título do cabeçalho no desktop e o número grande do protótipo (ADR-027).
+  "@ .co-screen-header .co-screen-header__title": 40,
+  '.co-stat[data-size="display"] .co-stat__unit': 26,
+  '.co-stat[data-size="display"] .co-stat__number': 64,
+  '@ .co-stat[data-size="display"] .co-stat__number': 80,
+  ".co-switch__label": 17,
 };
 
 function foraDaEscala(regras: readonly Regra[]): string[] {
@@ -264,12 +291,16 @@ describe("a escala do Relógio de Sol", () => {
     expect(foraDaEscala(REGRAS)).toEqual([]);
   });
 
-  it("o título de 30px mora só no @media do ponteiro fino", () => {
+  it("o título de 30px, o do cabeçalho de 40px e o número de 80px moram só no @media do ponteiro fino", () => {
     expect(
       dentroDe("@media (pointer: fine)")
         .filter((regra) => regra.declaracoes.some(([p]) => p === "font-size"))
         .map((regra) => [regra.seletores.join(", "), regra.declaracoes.find(([p]) => p === "font-size")?.[1]]),
-    ).toEqual([['.co-text[data-variant="title-lg"]', "var(--co-text-30)"]]);
+    ).toEqual([
+      ['.co-text[data-variant="title-lg"]', "var(--co-text-30)"],
+      [".co-screen-header .co-screen-header__title", "var(--co-text-40)"],
+      ['.co-stat[data-size="display"] .co-stat__number', "var(--co-text-80)"],
+    ]);
   });
 
   it("a isca: o corpo de volta a 16px e a legenda a 12px reprovam pela tabela", () => {
@@ -361,6 +392,15 @@ function Pecas() {
         A conta usa a fórmula escolhida.
       </Disclosure>
       <Badge>Novo</Badge>
+      <ScreenHeader eyebrow="Você" title="Objetivo e perfil" back={{ onClick: vi.fn() }} />
+      <Stat label="Meta do dia" value="1.950" unit="kcal" size="display" caption="Perder peso" />
+      <Brand />
+      <ListRow leading={<HexIcon icon="target" />} description="Perder peso">
+        Objetivo e ritmo
+      </ListRow>
+      <StepProgress step={3} total={9} />
+      <MacroSplit protein={135} carb={210} fat={62} label="Como a meta se reparte" />
+      <Switch label="Ajuste automático" hint="Ajustar sozinho quando o peso parar" />
       <Rail
         label="Principal"
         value="hoje"
@@ -401,6 +441,17 @@ const TEXTOS: readonly (readonly [nome: string, seletor: string, papel: Papel])[
   ["a nota do Disclosure", ".co-disclosure__body > .co-text", "secundario"],
   ["o selo", ".co-badge", "legenda"],
   ["o rótulo da barra de abas", ".co-tabbar__item", "aba"],
+  ["a sobrancelha do cabeçalho", ".co-screen-header__eyebrow", "legenda"],
+  ["o título do cabeçalho", ".co-screen-header__title", "corpo"],
+  ["o número grande", '.co-stat[data-size="display"] .co-stat__number', "corpo"],
+  ["o nome da marca", ".co-brand__name", "corpo"],
+  ["o texto do progresso", ".co-step-progress__text", "secundario"],
+  ["o nome do macro", ".co-macro-split__name", "secundario"],
+  ["os gramas do macro", ".co-macro-split__grams", "corpo"],
+  ["a unidade do macro", ".co-macro-split__unit", "secundario"],
+  ["o rótulo do interruptor", ".co-switch__label", "corpo"],
+  ["a nota do interruptor", ".co-switch__hint", "secundario"],
+  ["o estado do interruptor", ".co-switch__state", "secundario"],
 ];
 
 /** Cada texto nomeado fora do piso, e cada nó com texto abaixo de 12px fora da barra de abas. */

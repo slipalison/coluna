@@ -67,7 +67,30 @@ const MONTAGENS: Record<string, () => ReactNode> = {
   Divider: () => <coluna.Divider />,
   Dot: () => <coluna.Dot tone="protein" />,
   Grid: () => <coluna.Grid columns={2}>grade</coluna.Grid>,
-  Icon: () => <coluna.Icon name="book" />,
+  // Todos os ícones, os de linha e os cheios (as partes vão em atributo de
+  // apresentação do SVG, nunca em `style`; ADR-027).
+  Icon: () => (
+    <>
+      {coluna.iconNames.map((nome) => (
+        <coluna.Icon key={nome} name={nome} />
+      ))}
+    </>
+  ),
+  Brand: () => <coluna.Brand />,
+  HexIcon: () => (
+    <>
+      <coluna.HexIcon icon="target" />
+      <span style={coluna.hourStyle("12:30")}>
+        <coluna.HexIcon icon="clock-3" tone="hora" />
+      </span>
+    </>
+  ),
+  Switch: () => (
+    <>
+      <coluna.Switch label="Ajuste automático" hint="Quando o peso parar" defaultChecked />
+      <coluna.Switch label="Lembrete" checked={false} onChange={nada} disabled />
+    </>
+  ),
   HourChip: () => (
     <>
       <coluna.HourChip time="07:00" icon="coffee" />
@@ -151,7 +174,14 @@ const MONTAGENS: Record<string, () => ReactNode> = {
       <div>Opção 2</div>
     </coluna.Deck>
   ),
-  Disclosure: () => <coluna.Disclosure summary="Por que perguntamos">Para calcular a meta.</coluna.Disclosure>,
+  Disclosure: () => (
+    <>
+      <coluna.Disclosure summary="Por que perguntamos">Para calcular a meta.</coluna.Disclosure>
+      <coluna.Disclosure summary="O que guardamos" wideOpen>
+        O perfil e a rotina.
+      </coluna.Disclosure>
+    </>
+  ),
   EmptyState: () => (
     <coluna.EmptyState title="Nenhuma receita" icon="book">
       Crie a primeira.
@@ -175,6 +205,8 @@ const MONTAGENS: Record<string, () => ReactNode> = {
     </coluna.ListRow>
   ),
   MacroBar: () => <coluna.MacroBar name="Proteína" value={68} target={135} kind="protein" />,
+  // As frações da faixa vão em propriedades personalizadas pelo CSSOM.
+  MacroSplit: () => <coluna.MacroSplit protein={135} carb={210} fat={62} label="Como a meta se reparte" />,
   NavList: () => (
     <coluna.NavList
       label="Você"
@@ -252,7 +284,16 @@ const MONTAGENS: Record<string, () => ReactNode> = {
       ]}
     />
   ),
-  ScreenHeader: () => <coluna.ScreenHeader title="Hoje" subtitle="quarta, 19 de novembro" />,
+  ScreenHeader: () => (
+    <coluna.ScreenHeader
+      eyebrow="Você"
+      title="Privacidade"
+      subtitle="quarta, 19 de novembro"
+      back={{ onClick: nada }}
+      action={{ icon: "calendar", label: "Dias", onClick: nada }}
+      screenAction={{ label: "Exportar meus dados", icon: "download", onClick: nada }}
+    />
+  ),
   SegmentedControl: () => (
     <coluna.SegmentedControl
       label="Dia"
@@ -269,7 +310,13 @@ const MONTAGENS: Record<string, () => ReactNode> = {
       Isto apaga os seus dados.
     </coluna.Sheet>
   ),
-  Stat: () => <coluna.Stat label="Meta do dia" value="1.950" unit="kcal" caption="na medida da sua meta" />,
+  Stat: () => (
+    <>
+      <coluna.Stat label="Meta do dia" value="1.950" unit="kcal" caption="na medida da sua meta" />
+      <coluna.Stat label="Meta do dia" value="1.950" unit="kcal" size="display" caption="o número grande" />
+    </>
+  ),
+  StepProgress: () => <coluna.StepProgress step={3} total={9} />,
   Stepper: () => <coluna.Stepper label="Porções" value={2} onChange={nada} />,
   TabBar: () => (
     <coluna.TabBar
@@ -350,6 +397,9 @@ function montarTudo(extra?: ReactNode) {
       fireEvent.pointerUp(card, { pointerId: 1, clientX: 60, clientY: 12, isPrimary: true });
     });
   }
+  // O interruptor vira pelo clique: o estado é atributo e classe, nunca estilo.
+  const interruptor = tela.container.querySelector(".co-switch__input:not(:disabled)");
+  if (interruptor) act(() => fireEvent.click(interruptor));
   const achados = vigia.parar();
   tela.unmount();
   return achados;

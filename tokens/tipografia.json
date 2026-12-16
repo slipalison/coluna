@@ -84,9 +84,19 @@
     "$value": "56px",
     "$description": "O numero que carrega a mensagem (numeral)."
   },
+  "text-64": {
+    "$type": "dimension",
+    "$value": "64px",
+    "$description": "O numero grande da meta (Stat display) no aparelho de toque (num-xl, CONTRATO 0f; ADR-027)."
+  },
   "text-68": {
     "$type": "dimension",
     "$value": "68px"
+  },
+  "text-80": {
+    "$type": "dimension",
+    "$value": "80px",
+    "$description": "O numero grande da meta (Stat display) com ponteiro fino, o desktop (ADR-027)."
   },
   "leading-title": {
     "$type": "other",
