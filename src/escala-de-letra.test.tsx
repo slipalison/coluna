@@ -98,6 +98,19 @@ const REGRAS_DE_LETRA: Readonly<Record<string, Papel>> = {
   ".co-stepper__value": "corpo",
   ".co-input__control": "corpo",
   ".co-search__control": "corpo",
+  // A rotina (ADR-026): o horário e o tempo do intervalo são números em
+  // coluna; a hora do relógio é legenda; o centro do relógio é legenda, o
+  // versalete e o número.
+  ".co-hour-chip__time": "legenda",
+  '.co-hour-chip[data-size="md"] .co-hour-chip__time': "legenda",
+  ".co-dayline__gap": "secundario",
+  ".co-dayline__duration": "secundario",
+  '.co-dayline[data-density="compact"] .co-hour-chip__time': "legenda",
+  '.co-dayline[data-density="compact"] .co-dayline__duration': "secundario",
+  ".co-daydial__hour": "legenda",
+  ".co-daydial__line": "secundario",
+  '.co-daydial__line[data-role="eyebrow"]': "legenda",
+  '.co-daydial__line[data-role="main"]': "corpo",
   // O título de tela com ponteiro fino (o desktop): 30px (plano s7, ADR-022).
   '@ .co-text[data-variant="title-lg"]': "corpo",
 };

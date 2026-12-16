@@ -68,6 +68,12 @@ const MONTAGENS: Record<string, () => ReactNode> = {
   Dot: () => <coluna.Dot tone="protein" />,
   Grid: () => <coluna.Grid columns={2}>grade</coluna.Grid>,
   Icon: () => <coluna.Icon name="book" />,
+  HourChip: () => (
+    <>
+      <coluna.HourChip time="07:00" icon="coffee" />
+      <coluna.HourChip time="20:00" icon="moon" size="md" />
+    </>
+  ),
   IconButton: () => <coluna.IconButton icon="close" label="Fechar" pressed />,
   Input: () => <coluna.Input aria-label="Peso" unit="kg" defaultValue="80" />,
   Screen: () => (
@@ -111,6 +117,33 @@ const MONTAGENS: Record<string, () => ReactNode> = {
     </coluna.Text>
   ),
   VisuallyHidden: () => <coluna.VisuallyHidden>oculto</coluna.VisuallyHidden>,
+  DayLine: () => (
+    <coluna.DayLine
+      label="Refeições do dia"
+      items={[
+        {
+          key: "cafe",
+          time: "07:00",
+          icon: "coffee",
+          content: "Café da manhã",
+          interval: { duration: "3 h", until: "até Almoço", effect: "same", effectLabel: "porção padrão" },
+        },
+        { key: "almoco", time: "12:30", icon: "utensils", content: "Almoço" },
+      ]}
+    />
+  ),
+  DayDial: () => (
+    <coluna.DayDial
+      label="Meta do dia de 1.950 kcal repartida em 2 refeições"
+      center={["Meta do dia", "1.950 kcal", "em 2 refeições"]}
+      night={{ start: "23:00", end: "07:00" }}
+      highlighted="cafe"
+      arcs={[
+        { key: "cafe", start: "07:00", end: "12:30", shareBp: 4000, label: "Café da manhã, 07:00" },
+        { key: "almoco", start: "12:30", end: "23:00", shareBp: 6000, label: "Almoço, 12:30" },
+      ]}
+    />
+  ),
   Diff: () => <coluna.Diff label="Meta" before="1.900" after="1.950" />,
   Deck: () => (
     <coluna.Deck label="Opções do almoço">

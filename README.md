@@ -122,8 +122,10 @@ A paleta tem dois papéis, e eles não se misturam
   controle `--co-control`, o foco `--co-focus` e os estados `--co-ok`,
   `--co-warn`, `--co-bad` com os lavados `-soft`. O botão principal é a própria
   pedra: `--co-ink` sólido.
-- **a hora** — `--co-hora` (preenchimento), `--co-hora-ink` (texto) e
-  `--co-hora-soft` (lavado), em OKLCH. O tema dá a luminosidade; o relógio dá o
+- **a hora** — `--co-hora` (preenchimento), `--co-hora-ink` (texto),
+  `--co-hora-soft` (lavado) e `--co-hora-mark` (o desenho que precisa se ver: o
+  hexágono, o arco e o fio da rotina, 3:1 sobre os fundos a todo minuto;
+  [ADR-026](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)), em OKLCH. O tema dá a luminosidade; o relógio dá o
   matiz e o croma, por elemento, sem violar a CSP
   ([ADR-024](docs/adr/024-a-hora-pelo-cssom-e-a-guarda-da-csp.md)):
 
@@ -225,13 +227,14 @@ quantidade vão sempre ao lado.
 ## O que tem dentro
 
 **Átomos** — `Text` `Stack` `Grid` `Surface` `Screen` `Divider` `Dot` `Button`
-`IconButton` `Icon` `Badge` `Slat` `Chip` `Input` `SearchField` `Series`
+`IconButton` `Icon` `HourChip` `Badge` `Slat` `Chip` `Input` `SearchField` `Series`
 `VisuallyHidden`
 
 **Moléculas** — `Group` `ListRow` `Reckoning` `MacroBar` `Stat` `Notice`
 `SegmentedControl` `Stepper` `ScreenHeader` `PageHeader` `TabBar` `Rail`
 `NavList` `Pager` `Field` `Sheet` `Legend` `Ruler` `Disclosure` `EmptyState`
-`Diff` `Deck` `Tabs` `Plate` `RecipeCard` `Toast` `Skeleton`
+`Diff` `Deck` `Tabs` `Plate` `RecipeCard` `Toast` `Skeleton` `DayLine`
+`DayDial`
 
 **Padrões** — no catálogo, `Padrões/Casca` monta a casca vazia do Basalto
 (Hoje, Livro e Você) no celular, com e sem a área segura emulada pelos tokens, e
@@ -467,6 +470,12 @@ Alguns que merecem nota:
   curta numa coluna de uns 104px — a faixa de três macros do telefone —, sem a
   altura mínima nem o respiro da linha de lista. O texto comprido quebra
   dentro da coluna em vez de vazar para a do vizinho.
+- **`HourChip`, `DayLine` e `DayDial`** são a rotina: o hexágono da hora (o
+  nome é o horário, num `<time>`; o hexágono é desenho), a linha do dia (uma
+  `<ol>` com a faixa do intervalo, compacta com 7 e 8 itens, `flip` ao
+  reordenar) e o relógio de 24 h (`role="img"`, cujo nome lista os arcos na
+  ordem). Nenhuma calcula: a fatia, as kcal e os textos chegam prontos
+  ([ADR-026](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)).
 
 ---
 
@@ -523,7 +532,10 @@ vigia, uma varredura lê `src/` e o `npm run build` lê o `dist/`
 ([ADR-024](docs/adr/024-a-hora-pelo-cssom-e-a-guarda-da-csp.md)). A onda do
 prato, a entrada do aviso e o pulso do esqueleto são classes com `@keyframes`,
 com o atraso por anel numa regra da folha, e não num atributo
-([ADR-025](docs/adr/025-o-prato-o-cartao-o-aviso-e-o-esqueleto.md)).
+([ADR-025](docs/adr/025-o-prato-o-cartao-o-aviso-e-o-esqueleto.md)). O `flip` da
+linha do dia e o giro dos arcos do relógio vão por `element.animate()`, só
+`transform` e `opacity`, e a geometria do SVG em atributo
+([ADR-026](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)).
 
 ---
 
@@ -572,3 +584,4 @@ a esteira reprova o que estiver fora.
 - [ADR-023 — as fontes do "Relógio de Sol"](docs/adr/023-as-fontes-do-relogio-de-sol.md)
 - [ADR-024 — a hora pelo CSSOM, e a guarda da CSP](docs/adr/024-a-hora-pelo-cssom-e-a-guarda-da-csp.md)
 - [ADR-025 — o prato, o cartão de receita, o aviso com "Desfazer" e o esqueleto](docs/adr/025-o-prato-o-cartao-o-aviso-e-o-esqueleto.md)
+- [ADR-026 — o hexágono da hora, a linha do dia e o relógio do dia](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)

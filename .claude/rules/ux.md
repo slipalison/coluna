@@ -26,7 +26,7 @@ violação, o PR não entra.
 
 | Propriedade | Limiar | Como se prova |
 |---|---|---|
-| Texto sobre superfície | ≥ 4,5:1; texto ≥ 24 px (ou ≥ 18,66 px em negrito) ≥ 3:1 | `src/tokens/contraste.test.ts`: cada tinta (`ink` 1 a 3, `ok`, `warn`, `bad`) sobre `bg`, `surface` e `surface-2`, nos dois temas; `surface-3` não é fundo de texto; os lavados com a cor do estado e a tinta; e a cor da hora (`hora-ink`, `on-hora`) a cada 15 minutos do dia, convertida de OKLCH pelos dois jeitos de voltar ao sRGB (ADR-022) |
+| Texto sobre superfície | ≥ 4,5:1; texto ≥ 24 px (ou ≥ 18,66 px em negrito) ≥ 3:1 | `src/tokens/contraste.test.ts`: cada tinta (`ink` 1 a 3, `ok`, `warn`, `bad`) sobre `bg`, `surface` e `surface-2`, nos dois temas; `surface-3` não é fundo de texto; os lavados com a cor do estado e a tinta; e a cor da hora (`hora-ink`, `on-hora`, `hora-mark`) a cada 15 minutos do dia, convertida de OKLCH pelos dois jeitos de voltar ao sRGB (ADR-022) |
 | Limite de controle — campo, busca, chip, marca de radio e de checkbox, segmentado, stepper | ≥ 3:1 sobre a superfície onde o controle fica, nos dois temas | o mesmo teste, sobre `--co-control` (1,5 px, `--co-control-width`) e conferindo que cada controle o desenha (WCAG 1.4.11; o axe-core não mede contraste de não-texto) |
 | Anel de foco | ≥ 3:1 sobre a superfície | o mesmo teste, com `surface-3` |
 | Tamanho de letra | texto corrido, texto primário de lista e valor de campo ≥ 16 px; texto secundário e nota ≥ 14 px; legenda e rótulo em caixa-alta ≥ 12 px; rótulo da barra de abas ≥ 11 px (convenção do iOS), e só ele abaixo de 12 px; nenhuma variante de `Text` e nenhuma letra de componente abaixo do piso do seu papel (ADR-021). Acima do piso, a escala do "Relógio de Sol" (ADR-022): corpo, campo e botão 17 px, legenda e secundário 14 px, caixa alta 13 px, aba 11 px, título de tela 26 px no toque e 30 px com ponteiro fino | `src/escala-de-letra.test.tsx`: toda letra da folha tem papel e fica no piso dele, cada variante e cada texto das peças no estilo computado, nenhuma história com letra à mão abaixo de 12 px, e cada letra da tabela é a da identidade — cada prova com a sua isca |
@@ -74,6 +74,12 @@ violação, o PR não entra.
   o teto, que é o prazo do servidor e que também espera quem está com o aviso. O aviso fixo aberto entra no recuo de
   baixo da rolagem e reserva espaço embaixo do conteúdo, para a última linha não ficar sob ele (WCAG 2.2.1, 2.4.11,
   4.1.3; ADR-025).
+- **A rotina não pinta desenho com o preenchimento da hora** (`--co-hora`, 1,56:1 no claro): o hexágono, o arco do
+  relógio e o separador dos arcos são `--co-hora-mark` (3:1 a todo minuto), o horário é `--co-hora-ink` (4,5:1). O nome
+  do `HourChip` é o horário; o `DayDial` é `role="img"` com o nome que lista os arcos na ordem, e cada arco começa num
+  hexágono e termina num vão que o separa do seguinte (nunca só a cor), sem trilho atrás que encoste no arco; a faixa do
+  `DayLine` diz o efeito em texto e ícone, numa pílula neutra (a hora não é sinal do efeito), e a compacta não tira
+  texto (ADR-026).
 - **O esqueleto anuncia o rótulo uma vez e o pulso acaba** antes de 5 s, parado com `prefers-reduced-motion`
   (WCAG 2.2.2; ADR-025).
 - **Ícone de ação tem nome acessível**; o × é fechar ou limpar, nunca apagar.

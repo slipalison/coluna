@@ -1158,6 +1158,12 @@ it("o movimento reduzido não zera a trava da barra, das abas nem da folha", () 
       ],
     ],
     [".co-root .co-skeleton__item", [["animation-name", "none !important"]]],
+    // A cor da hora e o arco esmaecem em 120 ms (slipalison/basalto#203,
+    // ADR-026): mexem só na transição, e não tocam na trava.
+    [
+      ".co-root .co-hour-chip__shape, .co-root .co-hour-chip__time, .co-root .co-daydial__stroke",
+      [["transition-duration", "var(--co-duration-reduced) !important"]],
+    ],
   ]);
   // A exceção é a união das três regras, seletor por seletor.
   expect(TRAVA_DE_TOQUE.excecao.split(", ").sort()).toEqual(
