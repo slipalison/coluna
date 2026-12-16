@@ -58,6 +58,8 @@ export function ScreenHeader({
   className,
 }: ScreenHeaderProps) {
   const classe = className ? `co-screen-header ${className}` : "co-screen-header";
+  // O ícone da ação da tela é opcional, e a prop do `Button` não aceita `undefined`.
+  const iconeDaAcao = screenAction?.icon ? { icon: screenAction.icon } : {};
   return (
     <header className={classe}>
       {back === undefined ? null : (
@@ -96,7 +98,7 @@ export function ScreenHeader({
       )}
       {screenAction === undefined ? null : (
         <div className="co-screen-header__screen-action">
-          <Button {...(screenAction.icon ? { icon: screenAction.icon } : {})} onClick={screenAction.onClick}>
+          <Button {...iconeDaAcao} onClick={screenAction.onClick}>
             {screenAction.label}
           </Button>
         </div>

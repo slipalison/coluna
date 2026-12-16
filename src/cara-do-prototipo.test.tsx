@@ -264,7 +264,17 @@ describe("os ícones", () => {
   it("o caminho de cada um dos novos de linha começa por um moveto absoluto em cada trecho (sem herdar a posição do anterior)", () => {
     // Os trechos vieram de vários elementos do Lucide; um `m` relativo no
     // começo de um trecho colado andaria a partir do fim do anterior.
-    const caminhos = [...textoDoIcon.matchAll(/^ {2}"?([\w-]+)"?:\s*\n?\s*"([^"]+)",$/gm)];
+    // Linha a linha, sem expressão que volte atrás: o nome numa linha (com o
+    // caminho na mesma ou na seguinte).
+    const linhas = textoDoIcon.split("\n");
+    const caminhos: [string, string, string][] = [];
+    for (const [i, linha] of linhas.entries()) {
+      const nome = /^ {2}"?([\w-]+)"?:/.exec(linha)?.[1];
+      if (nome === undefined) continue;
+      const resto = linha.slice(linha.indexOf(":") + 1).trim() || (linhas[i + 1] ?? "").trim();
+      const d = /^"([^"]+)",$/.exec(resto)?.[1];
+      if (d !== undefined) caminhos.push([linha, nome, d]);
+    }
     expect(caminhos.length).toBeGreaterThan(40);
     for (const [, nome, d] of caminhos) {
       expect(/(?:^|[zZ])m/.test((d ?? "").replace(/Zm0 0 7 7/, "")), `${nome}: ${d}`).toBe(false);
@@ -382,18 +392,20 @@ describe("o progresso em segmentos", () => {
   it("o texto 'Passo N de M' está à vista e é o nome do progressbar", () => {
     const { container } = render(<StepProgress step={3} total={9} />);
     const barra = screen.getByRole("progressbar", { name: "Passo 3 de 9" });
-    expect(barra).toHaveAttribute("aria-valuenow", "3");
-    expect(barra).toHaveAttribute("aria-valuemin", "1");
-    expect(barra).toHaveAttribute("aria-valuemax", "9");
+    expect(barra.tagName).toBe("PROGRESS");
+    expect(barra).toHaveAttribute("value", "3");
+    expect(barra).toHaveAttribute("max", "9");
     expect(barra).toHaveAttribute("aria-valuetext", "Passo 3 de 9");
     expect(container.querySelector(".co-step-progress__text")).toHaveTextContent("Passo 3 de 9");
+    // À vista, e lido uma vez só: pelo nome da barra.
+    expect(container.querySelector(".co-step-progress__text")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("os segmentos são aria-hidden, um por passo, com o estado de cada um", () => {
     const { container } = render(<StepProgress step={3} total={5} />);
     expect(container.querySelector(".co-step-progress__track")).toHaveAttribute("aria-hidden", "true");
     const estados = [...container.querySelectorAll(".co-step-progress__segment")].map((s) =>
-      s.getAttribute("data-state"),
+      (s as HTMLElement).dataset.state,
     );
     expect(estados).toEqual(["done", "done", "now", "todo", "todo"]);
   });
@@ -415,7 +427,7 @@ describe("o progresso em segmentos", () => {
     rerender(<StepProgress step={2} total={4} text="Step 2 of 4" className="x" />);
     const barra = screen.getByRole("progressbar", { name: "Step 2 of 4" });
     expect(barra).toHaveAttribute("aria-valuetext", "Step 2 of 4");
-    expect(barra).toHaveClass("co-step-progress", "x");
+    expect(barra.closest(".co-step-progress")).toHaveClass("x");
   });
 
   it.each(TEMAS)("no tema %s, passa no axe", async (tema) => {
@@ -439,7 +451,7 @@ describe("a barra de divisão dos macros", () => {
     expect(faixa).toHaveAttribute("aria-hidden", "true");
     const partes = [...container.querySelectorAll(".co-macro-split__part")];
     const amostras = [...container.querySelectorAll(".co-macro-split__swatch")];
-    expect(partes.map((p) => p.getAttribute("data-tone"))).toEqual(["protein", "carb", "fat"]);
+    expect(partes.map((p) => (p as HTMLElement).dataset.tone)).toEqual(["protein", "carb", "fat"]);
     for (const [i, macro] of (["protein", "carb", "fat"] as const).entries()) {
       expect(partes[i]).toHaveAttribute("data-pattern", PLATE_PATTERN[macro]);
       expect(amostras[i]).toHaveAttribute("data-pattern", PLATE_PATTERN[macro]);

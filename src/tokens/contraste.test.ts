@@ -737,7 +737,7 @@ describe.each(TEMAS)("a cara do protótipo no tema %s", (_nome, tema) => {
 
     it("é a tinta do tema, a 5%, numa máscara em data: (só por classe)", () => {
       expect(traco).toBe("ink");
-      expect(opacidade).toBe(0.05);
+      expect(opacidade).toBeCloseTo(0.05, 6);
       expect(declarado(".co-hexmesh::before", "mask")).toMatch(/^url\("data:image\/svg\+xml,/);
     });
 

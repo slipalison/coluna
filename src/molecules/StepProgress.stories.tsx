@@ -5,7 +5,7 @@ import { StepProgress } from "./StepProgress";
 
 /**
  * O progresso em segmentos do primeiro acesso (ADR-027). "Passo N de M" fica à
- * vista e é o nome do `progressbar`; os segmentos são `aria-hidden` e dizem o
+ * vista e é o nome do `<progress>` nativo; os segmentos são `aria-hidden` e dizem o
  * estado também pela forma: o feito é cheio, o de agora é mais alto, com o
  * contorno na tinta, e o que falta é vazio. Não é o `Pager`.
  */

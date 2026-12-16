@@ -1,3 +1,4 @@
+import { useId } from "react";
 export interface StepProgressProps {
   /** O passo de agora, contando de 1. */
   step: number;
@@ -23,7 +24,9 @@ function estadoDo(passo: number, agora: number): "done" | "now" | "todo" {
  *
  * Não é o `Pager`, que é a paginação de uma lista e se navega; este só diz
  * onde a pessoa está, e não se toca. O texto "Passo N de M" fica À VISTA e é
- * o nome do `role="progressbar"` (o `aria-valuetext` diz o mesmo). Os
+ * o nome do `<progress>` do navegador, que fica fora da vista (o
+ * `aria-valuetext` diz o mesmo, e o texto à vista sai `aria-hidden` para não
+ * ser lido duas vezes). Os
  * segmentos são desenho e saem `aria-hidden`.
  *
  * O desenho não fala só por cor (ADR-005): o feito é cheio de tinta, o de
@@ -35,17 +38,19 @@ export function StepProgress({ step, total, text, className }: Readonly<StepProg
   const agora = Math.min(inteiro, Math.max(1, Math.round(step)));
   const escrito = text ?? `Passo ${agora} de ${inteiro}`;
   const classe = className ? `co-step-progress ${className}` : "co-step-progress";
+  const rotulo = `${useId()}-passo`;
   return (
-    <div
-      className={classe}
-      role="progressbar"
-      aria-valuemin={1}
-      aria-valuemax={inteiro}
-      aria-valuenow={agora}
-      aria-valuetext={escrito}
-      aria-label={escrito}
-    >
-      <span className="co-step-progress__text">{escrito}</span>
+    <div className={classe}>
+      <span className="co-step-progress__text" id={rotulo} aria-hidden="true">
+        {escrito}
+      </span>
+      <progress
+        className="co-visually-hidden"
+        value={agora}
+        max={inteiro}
+        aria-labelledby={rotulo}
+        aria-valuetext={escrito}
+      />
       <span className="co-step-progress__track" aria-hidden="true">
         {Array.from({ length: inteiro }, (_, i) => (
           <span key={i} className="co-step-progress__segment" data-state={estadoDo(i + 1, agora)} />

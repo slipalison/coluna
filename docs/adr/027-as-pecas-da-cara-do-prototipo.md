@@ -72,8 +72,9 @@ protótipo"; o protótipo mede 26 px, e a referência visual é ele.
 
 ### 6. O progresso em segmentos (`StepProgress`)
 
-Não é o `Pager` (a paginação de uma lista, que se navega): só diz onde a pessoa está. É um `role="progressbar"` cujo
-nome e `aria-valuetext` são o texto à vista, "Passo N de M"; os segmentos são `aria-hidden` e dizem o estado também
+Não é o `Pager` (a paginação de uma lista, que se navega): só diz onde a pessoa está. É o `<progress>` do navegador,
+fora da vista, cujo nome e `aria-valuetext` são o texto à vista, "Passo N de M" (que sai `aria-hidden` para não ser
+lido duas vezes); os segmentos são `aria-hidden` e dizem o estado também
 pela forma — o feito é cheio de tinta, o de agora é cheio da hora, com o contorno na tinta e 12 px de altura (os outros
 têm 8), e o que falta é vazio, com o contorno de controle.
 
