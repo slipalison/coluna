@@ -19,8 +19,9 @@ const config: StorybookConfig = {
    * BIBLIOTECA — que não tem o que fazer aqui.
    *
    * `build.lib` diz que a saída é um pacote com um ponto de entrada só; o
-   * catálogo é um site com muitos. E o `vite-plugin-dts` tenta gerar e agrupar
-   * os `.d.ts` no meio do build do catálogo, o que derruba o processo. Na
+   * catálogo é um site com muitos. E o plugin de tipos (`unplugin-dts`, do
+   * `vite-plugin-dts`) tenta gerar e agrupar os `.d.ts` no meio do build do
+   * catálogo, o que derruba o processo. Na
    * máquina de quem já rodou `npm run build` isso passa despercebido, porque o
    * `dist/` de antes está lá; num runner limpo ele falha, e falha tarde.
    *
@@ -32,7 +33,7 @@ const config: StorybookConfig = {
   viteFinal(config) {
     config.plugins = (config.plugins ?? []).filter((plugin) => {
       const nome = plugin && typeof plugin === "object" && "name" in plugin ? plugin.name : "";
-      return typeof nome !== "string" || !nome.startsWith("vite:dts");
+      return typeof nome !== "string" || !nome.endsWith("-dts");
     });
     if (config.build) {
       delete config.build.lib;
