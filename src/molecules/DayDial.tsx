@@ -237,7 +237,9 @@ function papelDaLinha(indice: number, total: number): "eyebrow" | "main" | "capt
  * sem ele, o arco e a noite só encostam nos fundos medidos.
  *
  * O tamanho é fluido: a largura do contêiner, até 360 px (240 px numa aba do
- * celular a 320 px), e nunca mais largo que o contêiner. Ao abrir, os
+ * celular a 320 px), e nunca mais largo que o contêiner. Quando o relógio tem
+ * menos de 13 letras de largura (o texto ampliado), as linhas do centro descem
+ * para baixo do anel e as horas vão para dentro dele (ADR-029). Ao abrir, os
  * arcos se desenham uma vez, girando até o lugar; quando `arcs` muda, cada um
  * desliza para o ângulo novo (`element.animate()`, só `transform` e
  * `opacity`). Com `prefers-reduced-motion`, esmaecem em 120 ms.
@@ -282,51 +284,53 @@ export function DayDial({ label, arcs, night, center, highlighted, className }: 
       {...imagem}
       data-highlighted={highlighted ? "true" : undefined}
     >
-      <svg ref={desenho} className="co-daydial__art" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
-        {MARCAS_DE_HORA.map((hora) => (
-          <line
-            key={hora}
-            className="co-daydial__tick"
-            x1="0"
-            y1={-(RAIO - 13)}
-            x2="0"
-            y2={-(RAIO - 10)}
-            transform={hora === 0 ? undefined : `rotate(${hora * 15})`}
-          />
-        ))}
-        {noite && noite.length > 0 ? (
-          <path className="co-daydial__night" d={arcoDoTopo(RAIO, noite.length)} transform={`rotate(${arredondar(noite.from)})`} />
-        ) : null}
-        {formas.map(({ arco, from, length, width }) => {
-          const destaque = highlighted === arco.key;
-          const traco = arcoDoTopo(RAIO, Math.max(length - VAO, 0.5));
-          return (
-            <g
-              key={arco.key}
-              data-key={arco.key}
-              className="co-daydial__arc"
-              data-highlighted={destaque ? "true" : undefined}
-              transform={`rotate(${arredondar(from)})`}
-              style={hourStyle(arco.start)}
-            >
-              {destaque ? <path className="co-daydial__halo" d={traco} strokeWidth={width + 3} /> : null}
-              <path className="co-daydial__stroke" d={traco} strokeWidth={width} />
-              <polygon className="co-daydial__mark" points={marca(dayDialMarkRadius(length))} />
-            </g>
-          );
-        })}
-        {/* Depois de todos os arcos: o seguinte, desenhado por cima, cobriria o disco do arco curto. */}
-        {formas
-          .filter(({ arco }) => arco.done)
-          .map(({ arco, from, length, width }) => (
-            <VistoDeFeita key={arco.key} chave={arco.key} from={from} length={length} width={width} />
+      <div className="co-daydial__dial">
+        <svg ref={desenho} className="co-daydial__art" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+          {MARCAS_DE_HORA.map((hora) => (
+            <line
+              key={hora}
+              className="co-daydial__tick"
+              x1="0"
+              y1={-(RAIO - 13)}
+              x2="0"
+              y2={-(RAIO - 10)}
+              transform={hora === 0 ? undefined : `rotate(${hora * 15})`}
+            />
           ))}
-      </svg>
-      {MARCAS_DE_HORA.map((hora) => (
-        <span key={hora} className="co-daydial__hour" data-hour={hora} aria-hidden="true">
-          {hora} h
-        </span>
-      ))}
+          {noite && noite.length > 0 ? (
+            <path className="co-daydial__night" d={arcoDoTopo(RAIO, noite.length)} transform={`rotate(${arredondar(noite.from)})`} />
+          ) : null}
+          {formas.map(({ arco, from, length, width }) => {
+            const destaque = highlighted === arco.key;
+            const traco = arcoDoTopo(RAIO, Math.max(length - VAO, 0.5));
+            return (
+              <g
+                key={arco.key}
+                data-key={arco.key}
+                className="co-daydial__arc"
+                data-highlighted={destaque ? "true" : undefined}
+                transform={`rotate(${arredondar(from)})`}
+                style={hourStyle(arco.start)}
+              >
+                {destaque ? <path className="co-daydial__halo" d={traco} strokeWidth={width + 3} /> : null}
+                <path className="co-daydial__stroke" d={traco} strokeWidth={width} />
+                <polygon className="co-daydial__mark" points={marca(dayDialMarkRadius(length))} />
+              </g>
+            );
+          })}
+          {/* Depois de todos os arcos: o seguinte, desenhado por cima, cobriria o disco do arco curto. */}
+          {formas
+            .filter(({ arco }) => arco.done)
+            .map(({ arco, from, length, width }) => (
+              <VistoDeFeita key={arco.key} chave={arco.key} from={from} length={length} width={width} />
+            ))}
+        </svg>
+        {MARCAS_DE_HORA.map((hora) => (
+          <span key={hora} className="co-daydial__hour" data-hour={hora} aria-hidden="true">
+            {hora} h
+          </span>
+        ))}
+      </div>
       {linhas.length > 0 ? (
         <span className="co-daydial__center" aria-hidden="true">
           {linhas.map((linha, i) => {

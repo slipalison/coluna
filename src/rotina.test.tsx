@@ -497,11 +497,30 @@ describe("DayDial", () => {
 
   it("o tamanho é fluido: a largura do contêiner, até 360 px, nunca mais largo que ele, quadrado", () => {
     // `clamp(240px, …)` transbordava num contêiner menor que 240 px (a revisão de UX do PR).
-    expect(Object.fromEntries(bloco(".co-daydial"))).toMatchObject({
-      width: "min(100%, 360px)",
-      "aspect-ratio": "1",
-    });
+    expect(Object.fromEntries(bloco(".co-daydial"))).toMatchObject({ width: "min(100%, 360px)" });
+    expect(Object.fromEntries(bloco(".co-daydial__dial"))).toMatchObject({ "aspect-ratio": "1" });
     expect(Object.fromEntries(REGRAS.find((r) => r.seletores.includes(".co-daydial__arc"))?.declaracoes ?? [])).toMatchObject({ "transform-box": "view-box", "transform-origin": "0 0" });
+  });
+
+  it("com o texto ampliado, o centro desce para baixo do anel e as horas vão para o miolo (WCAG 1.4.4, ADR-029)", () => {
+    const { container } = render(<DayDial label={NOME} arcs={ROTINA} center={["Meta do dia", "1.950 kcal"]} />);
+    // O centro é irmão do mostrador: quando deixa de ser absoluto, cai embaixo dele.
+    const mostrador = container.querySelector(".co-daydial__dial");
+    expect(mostrador?.querySelector("svg")).not.toBeNull();
+    expect(mostrador?.querySelectorAll(".co-daydial__hour")).toHaveLength(4);
+    expect(container.querySelector(".co-daydial__center")?.parentElement).toBe(container.querySelector(".co-daydial"));
+    expect(Object.fromEntries(bloco(".co-daydial"))["container-type"]).toBe("inline-size");
+    const estreito = Object.fromEntries(
+      dentroDe("@container (max-width: 13em)").map((r) => [r.seletores.join(", "), Object.fromEntries(r.declaracoes)]),
+    );
+    expect(estreito).toEqual({
+      ".co-daydial__center": { position: "static", padding: "var(--co-space-8) 0 0" },
+      ".co-daydial__dial .co-daydial__tick": { display: "none" },
+      '.co-daydial__hour[data-hour="0"]': { top: "30%" },
+      '.co-daydial__hour[data-hour="6"]': { right: "27%" },
+      '.co-daydial__hour[data-hour="12"]': { bottom: "30%" },
+      '.co-daydial__hour[data-hour="18"]': { left: "27%" },
+    });
   });
 
   describe("o movimento", () => {
