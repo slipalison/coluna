@@ -117,6 +117,9 @@ const REGRAS_DE_LETRA: Readonly<Record<string, Papel>> = {
   ".co-daydial__line": "secundario",
   '.co-daydial__line[data-role="eyebrow"]': "legenda",
   '.co-daydial__line[data-role="main"]': "corpo",
+  // O selo "Hoje" e a posição na faixa de cima do card (ADR-028).
+  ".co-deck__today": "legenda",
+  ".co-deck__position": "secundario",
   // O título de tela com ponteiro fino (o desktop): 30px (plano s7, ADR-022).
   '@ .co-text[data-variant="title-lg"]': "corpo",
   // A cara do protótipo (ADR-027): o título do cabeçalho de tela com ponteiro

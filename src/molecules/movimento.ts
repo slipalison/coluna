@@ -11,6 +11,7 @@
 const RESERVA: Readonly<Record<string, string>> = {
   "--co-duration-base": "260ms",
   "--co-duration-slow": "420ms",
+  "--co-duration-roll": "700ms",
   "--co-duration-reduced": "120ms",
   "--co-ease-move": "cubic-bezier(0.65, 0, 0.35, 1)",
   "--co-ease-settle": "cubic-bezier(0.2, 0.8, 0.2, 1)",

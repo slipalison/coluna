@@ -99,6 +99,13 @@ const MONTAGENS: Record<string, () => ReactNode> = {
   ),
   IconButton: () => <coluna.IconButton icon="close" label="Fechar" pressed />,
   Input: () => <coluna.Input aria-label="Peso" unit="kg" defaultValue="80" />,
+  Roll: () => (
+    <>
+      <coluna.Roll value={1950} />
+      <coluna.Roll value={1.55} format="dec" decimals={2} />
+      <coluna.Roll value={-15} format="signed" />
+    </>
+  ),
   Screen: () => (
     <coluna.Screen
       tabBar={
@@ -162,14 +169,14 @@ const MONTAGENS: Record<string, () => ReactNode> = {
       night={{ start: "23:00", end: "07:00" }}
       highlighted="cafe"
       arcs={[
-        { key: "cafe", start: "07:00", end: "12:30", shareBp: 4000, label: "Café da manhã, 07:00" },
+        { key: "cafe", start: "07:00", end: "12:30", shareBp: 4000, label: "Café da manhã, 07:00", done: true },
         { key: "almoco", start: "12:30", end: "23:00", shareBp: 6000, label: "Almoço, 12:30" },
       ]}
     />
   ),
   Diff: () => <coluna.Diff label="Meta" before="1.900" after="1.950" />,
   Deck: () => (
-    <coluna.Deck label="Opções do almoço">
+    <coluna.Deck label="Opções do almoço" today={0} action={{ label: "Adicionar opção", content: "Mais uma opção" }}>
       <div>Opção 1</div>
       <div>Opção 2</div>
     </coluna.Deck>
@@ -457,6 +464,43 @@ describe("a guarda da CSP, montando tudo", () => {
     expect(mensagemDaVigia("a coluna montada", achados)).toBe(
       "a coluna montada violaria a CSP (style-src 'self'): setAttribute(style) <span> color: red",
     );
+  });
+
+  // O `Roll` só desenha as colunas quando o valor muda, e o happy-dom não
+  // anima: aqui ele roda com um `element.animate()` de mentira.
+  function rolar(extra?: ReactNode) {
+    const proto = Element.prototype as unknown as { animate?: unknown };
+    const original = proto.animate;
+    proto.animate = () => ({ onfinish: null, cancel: nada });
+    const vigia = vigiarCsp();
+    try {
+      const conteudo = (valor: number, vizinho?: ReactNode) => (
+        <div>
+          <coluna.Roll value={valor} />
+          {vizinho}
+        </div>
+      );
+      const tela = render(conteudo(1950));
+      tela.rerender(conteudo(2140, extra));
+      expect(tela.container.querySelectorAll(".co-roll__strip")).toHaveLength(4);
+      return vigia.parar();
+    } finally {
+      vigia.parar();
+      if (original) proto.animate = original;
+      else delete proto.animate;
+    }
+  }
+
+  it("o número rolando não injeta nada, e a isca ao lado dele reprova", () => {
+    expect(rolar()).toEqual([]);
+    function PlantaAtributo() {
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => {
+        ref.current?.setAttribute("style", "transform: translateY(-10%)");
+      }, []);
+      return <span ref={ref}>isca</span>;
+    }
+    expect(rolar(<PlantaAtributo />).map((achado) => achado.tipo)).toEqual(["setAttribute(style)"]);
   });
 
   it("a isca: o <style> que entra e sai logo depois também é visto", () => {

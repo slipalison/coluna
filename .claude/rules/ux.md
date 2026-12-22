@@ -86,6 +86,12 @@ violação, o PR não entra.
   da cor, e o `Switch` escreve o estado ao lado, com o nome fixo no rótulo e a linha inteira como alvo (≥ 44 px). A
   malha (`co-hexmesh`) é só classe, nunca atrás de texto corrido, e o texto passa em 4,5:1 sobre ela. A ação da tela no
   `ScreenHeader` tem rótulo escrito, e o voltar tem nome; a ordem do foco é a da leitura.
+- **O número que rola é texto, e o final** (`Roll`, ADR-028): o rolar é desenho `aria-hidden` que só existe enquanto
+  anda, sem região viva; com `prefers-reduced-motion` ele esmaece em 120 ms, e ao abrir a tela não rola.
+- **A opção de hoje, a ação e a refeição feita se dizem em texto e em forma** (ADR-028): o selo "Hoje" do `Deck` tem
+  ícone, texto e borda, e entra no nome do card; o card de ação tem o nome da ação e não entra na contagem; lado a lado,
+  nenhum card fica `hidden`, e não há setas nem arrasto; o arco feito do `DayDial` tem o disco com o visto e ", feita"
+  no nome, e o disco nunca esconde o arco.
 - **O esqueleto anuncia o rótulo uma vez e o pulso acaba** antes de 5 s, parado com `prefers-reduced-motion`
   (WCAG 2.2.2; ADR-025).
 - **Ícone de ação tem nome acessível**; o × é fechar ou limpar, nunca apagar.

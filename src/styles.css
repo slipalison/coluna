@@ -1387,6 +1387,65 @@ div.co-sheet-overlay {
   font-weight: var(--co-weight-semibold);
 }
 
+/* ------------------------------------------------------- número que rola --- */
+
+/*
+ * O número que rola (`Roll`, ADR-028). O número é texto, e é ele que ocupa o
+ * lugar; as colunas são um desenho por cima, com a mesma letra e a mesma altura
+ * de linha, e só existem enquanto rolam. Os algarismos das colunas são conteúdo
+ * da folha: no DOM, só o número final. Sem kerning, o texto e as colunas têm a
+ * mesma largura.
+ */
+.co-roll {
+  position: relative;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
+  white-space: nowrap;
+}
+
+.co-roll__text {
+  display: inline-block;
+}
+
+.co-roll[data-rolling="true"] > .co-roll__text {
+  opacity: 0;
+}
+
+.co-roll__art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.co-roll__cell {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+
+/* A letra da vez segura a largura da coluna; a do dígito quem mostra é a faixa. */
+.co-roll__cell::before {
+  content: attr(data-char);
+}
+
+.co-roll__cell[data-digit="true"]::before {
+  visibility: hidden;
+}
+
+.co-roll__strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.co-roll__strip::before {
+  display: block;
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  white-space: pre;
+}
+
 /* ------------------------------------------------------------------ número -- */
 
 .co-stat {
@@ -1714,6 +1773,93 @@ div.co-sheet-overlay {
   transition: none;
   cursor: grabbing;
   user-select: none;
+}
+
+/*
+ * O card com a faixa de cima (`today`, ADR-028): a moldura é do carrossel, e o
+ * selo "Hoje" fica dentro dela, com a posição do outro lado. O de hoje tem a
+ * borda na tinta e mais grossa, o selo com o sol e o nome: forma e texto, nunca
+ * só cor. O de fora compensa a borda fina no respiro, para o conteúdo dos dois
+ * começar na mesma altura.
+ */
+.co-deck__card[data-framed="true"]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--co-border-width);
+  border: var(--co-border-width) solid var(--co-line);
+  background: var(--co-surface);
+}
+
+.co-deck__card[data-framed="true"] > :last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.co-deck__card[data-today="true"]:not([hidden]) {
+  padding: 0;
+  border: calc(var(--co-border-width) * 2) solid var(--co-ink);
+}
+
+/* O anel entra mais, para não cair em cima da borda da tinta. */
+.co-deck__card[data-framed="true"]:focus-visible {
+  outline-offset: calc(var(--co-space-6) * -1);
+}
+
+.co-deck__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--co-space-8);
+  /* A altura do selo, também no card sem ele: o conteúdo começa igual em todos. */
+  box-sizing: content-box;
+  min-height: var(--co-space-32);
+  padding: var(--co-space-12) var(--co-space-16) 0;
+}
+
+.co-deck__today {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--co-space-6);
+  padding: var(--co-space-4) var(--co-space-12);
+  border: var(--co-control-width) solid var(--co-ink);
+  border-radius: var(--co-radius-pill);
+  font-size: var(--co-text-14);
+  font-weight: var(--co-weight-semibold);
+  color: var(--co-ink);
+}
+
+.co-deck__position {
+  margin-left: auto;
+  font-size: var(--co-text-14);
+  font-variant-numeric: tabular-nums;
+  color: var(--co-ink-2);
+}
+
+/* O card de ação: tracejado no limite de controle, para se ver que não é uma
+ * opção (forma, e não só cor). */
+.co-deck__card[data-action="true"]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--co-space-12);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 220px;
+  padding: var(--co-space-24);
+  border: var(--co-control-width) dashed var(--co-control);
+}
+
+/* Lado a lado: a fileira. Cada card tem de 240 a 320px (a largura do card do
+ * protótipo): o teto é o da fileira inteira, pelo número de cards. O que não
+ * couber desce para a linha de baixo, com a mesma largura dos outros. */
+.co-deck[data-layout="side-by-side"] > .co-deck__viewport {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--co-space-16);
+  max-width: calc(var(--co-deck-count) * (320px + var(--co-space-16)) - var(--co-space-16));
 }
 
 .co-deck__controls {
@@ -3984,7 +4130,8 @@ fieldset.co-nav-list {
 
 /* O arco gira em volta do centro do anel (o 0,0 do viewBox): é assim que ele
  * se desenha ao abrir e desliza para o ângulo novo. */
-.co-daydial__arc {
+.co-daydial__arc,
+.co-daydial__done {
   transform-box: view-box;
   transform-origin: 0 0;
 }
@@ -4008,6 +4155,22 @@ fieldset.co-nav-list {
   fill: var(--co-hora-mark);
   stroke: var(--co-surface);
   stroke-width: 1.4;
+}
+
+/* A refeição feita: o disco na tinta com o visto na tinta de cima dela, e o
+ * contorno da superfície, que o solta do arco. Forma, e não só cor. */
+.co-daydial__done circle {
+  fill: var(--co-ink);
+  stroke: var(--co-surface);
+  stroke-width: 1;
+}
+
+.co-daydial__done path {
+  fill: none;
+  stroke: var(--co-on-ink);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .co-daydial__hour {

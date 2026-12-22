@@ -228,7 +228,7 @@ quantidade vão sempre ao lado.
 
 **Átomos** — `Text` `Stack` `Grid` `Surface` `Screen` `Divider` `Dot` `Button`
 `IconButton` `Icon` `HexIcon` `HourChip` `Brand` `Badge` `Slat` `Chip` `Input`
-`SearchField` `Series` `Switch` `VisuallyHidden`
+`SearchField` `Series` `Switch` `Roll` `VisuallyHidden`
 
 **Moléculas** — `Group` `ListRow` `Reckoning` `MacroBar` `Stat` `Notice`
 `SegmentedControl` `Stepper` `ScreenHeader` `PageHeader` `TabBar` `Rail`
@@ -486,6 +486,12 @@ Alguns que merecem nota:
   (`StepProgress`, "Passo N de M"), a divisão dos macros (`MacroSplit`), a
   seção sempre aberta no largo (`Disclosure wideOpen`), o número grande
   (`Stat size="display"`, 64 e 80px) e o interruptor (`Switch`).
+- **O que o Hoje acrescenta** ([ADR-028](docs/adr/028-o-que-o-hoje-acrescenta.md)):
+  o número que rola quando muda (`Roll`, inteiro, decimal e com sinal, em
+  pt-BR; o texto é sempre o número final); no `Deck`, o selo da opção de hoje
+  (`today`), o card final de ação fora da contagem (`action`) e os cards lado a
+  lado a partir de uma largura do carrossel (`sideBySideFrom`); e a refeição
+  feita no `DayDial` (`done` por arco). São todas props opcionais.
 
 ---
 

@@ -1,5 +1,6 @@
 import {
   Children,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -7,8 +8,17 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Icon } from "../atoms/Icon";
+
+/** O card que vem depois do último e não conta: não muda o `index`, nem o "2 de 3", nem o indicador. */
+export interface DeckAction {
+  /** O nome do grupo: a ação ("Adicionar opção", "Trazer um espaço"). */
+  label: string;
+  /** O que o card mostra, com o botão da ação dentro. */
+  content: ReactNode;
+}
 
 export interface DeckProps {
   /** O que o carrossel mostra: "Cardápio do dia". Vira o nome dele — um carrossel sem nome é "carrossel" e nada mais. */
@@ -30,6 +40,22 @@ export interface DeckProps {
    * junto da posição, e não no lugar dela.
    */
   cardLabel?: ((index: number, total: number) => string) | undefined;
+  /**
+   * A posição do card de hoje, que ganha o selo (com ícone e borda, nunca só
+   * cor) e ", hoje" no nome: "Opção 2 de 3, hoje". Com ela, todo card ganha a
+   * moldura e a faixa de cima com a posição à vista; `null` é "nenhum é o de
+   * hoje", com a mesma moldura.
+   */
+  today?: number | null | undefined;
+  /** O texto do selo. O nome do card o leva em minúsculas. */
+  todayLabel?: string | undefined;
+  /** O card final de ação, fora da contagem ("Adicionar opção"). */
+  action?: DeckAction | undefined;
+  /**
+   * A largura do carrossel, em px, a partir da qual os cards ficam lado a lado
+   * (`DECK_LADO_A_LADO` é a de costume). Sem ela, é sempre um de cada vez.
+   */
+  sideBySideFrom?: number | undefined;
   className?: string | undefined;
 }
 
@@ -37,6 +63,15 @@ export interface DeckProps {
 export const DECK_FOLGA = 8;
 /** A distância, em px, a partir da qual o arrasto solto troca de card. Abaixo dela, o card volta. */
 export const DECK_LIMIAR = 64;
+/** A largura de costume, em px, para os cards ficarem lado a lado: cabem três de 240. */
+export const DECK_LADO_A_LADO = 760;
+/**
+ * Quanto a largura precisa cair abaixo do limiar para os cards voltarem a ser
+ * um de cada vez. É mais que uma barra de rolagem: lado a lado a página pode
+ * ficar mais alta, a barra aparece e tira uns 15px, e sem a folga o modo
+ * trocaria a cada quadro (medido: 60 vezes por segundo).
+ */
+export const DECK_FOLGA_DA_LARGURA = 24;
 /** O giro máximo do card arrastado, em graus: leve, para dizer "isto sai de lado", e não para chacoalhar. */
 export const DECK_GIRO_MAX = 6;
 
@@ -46,6 +81,125 @@ const posicao = (indice: number, total: number) => `${indice + 1} de ${total}`;
 export function giroDoDeck(dx: number): number {
   const giro = dx / 20;
   return Math.max(-DECK_GIRO_MAX, Math.min(DECK_GIRO_MAX, giro));
+}
+
+/**
+ * O carrossel tem largura para os cards lado a lado? É a largura DELE, e não a
+ * da janela: o mesmo carrossel cabe numa coluna estreita do desktop. A primeira
+ * medida é antes da pintura, e sem `ResizeObserver` vale ela.
+ */
+function useLadoALado(
+  raiz: RefObject<HTMLElement | null>,
+  aPartirDe: number | undefined,
+  foco: RefObject<Element | null>,
+): boolean {
+  const [cabe, definirCabe] = useState(false);
+  useLayoutEffect(() => {
+    const elemento = raiz.current;
+    if (!elemento || aPartirDe === undefined) {
+      definirCabe(false);
+      return;
+    }
+    const medir = () => {
+      // Quem tem o foco agora: a troca de modo pode tirar o elemento da tela.
+      foco.current = document.activeElement;
+      const largura = elemento.clientWidth;
+      definirCabe((cabia) => largura >= (cabia ? aPartirDe - DECK_FOLGA_DA_LARGURA : aPartirDe));
+    };
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(medir);
+    observador.observe(elemento);
+    return () => observador.disconnect();
+  }, [raiz, aPartirDe, foco]);
+  return cabe;
+}
+
+/**
+ * Onde o carrossel está: a opção vista (`index`, ou a que ele guarda) ou, depois
+ * da última, o card de ação. O card de ação vale só para a opção e a contagem de
+ * quando a pessoa chegou nele: a opção nova que entra, ou o `index` que muda por
+ * fora, devolve o carrossel às opções.
+ */
+function useLugar({
+  total,
+  temAcao,
+  index,
+  defaultIndex,
+  onIndexChange,
+}: {
+  total: number;
+  temAcao: boolean;
+  index: number | undefined;
+  defaultIndex: number;
+  onIndexChange: ((index: number) => void) | undefined;
+}) {
+  const [interno, definirInterno] = useState(defaultIndex);
+  const [naAcao, definirNaAcao] = useState<{ atual: number; total: number; altura: number } | null>(null);
+  const atual = Math.max(0, Math.min(total - 1, index ?? interno));
+  const acaoValida = naAcao?.atual === atual && naAcao.total === total;
+  if (naAcao !== null && !acaoValida) definirNaAcao(null);
+
+  /** `altura` é a do card que sai: o de ação fica com ela, e as setas não fogem do dedo. */
+  function irPara(destino: number, altura: number) {
+    if (destino === total) {
+      definirNaAcao({ atual, total, altura });
+      return;
+    }
+    definirNaAcao(null);
+    if (destino === atual) return;
+    if (index === undefined) definirInterno(destino);
+    onIndexChange?.(destino);
+  }
+
+  return {
+    lugar: temAcao && (total === 0 || acaoValida) ? total : atual,
+    ultimo: temAcao ? total : total - 1,
+    altura: naAcao?.altura ?? 0,
+    irPara,
+  };
+}
+
+/** A faixa de cima do card: o selo do de hoje e a posição, que já está no nome do card e aqui é para quem vê. */
+function FaixaDeCima({ selo, posicao }: Readonly<{ selo: string | undefined; posicao: string }>) {
+  return (
+    <div className="co-deck__top">
+      {selo === undefined ? null : (
+        <span className="co-deck__today">
+          <Icon name="sun" size={16} />
+          {selo}
+        </span>
+      )}
+      <span className="co-deck__position" aria-hidden="true">
+        {posicao}
+      </span>
+    </div>
+  );
+}
+
+interface SetaProps {
+  icone: "chevron-left" | "chevron-right";
+  nome: string;
+  ligada: boolean;
+  aoTocar: () => void;
+  aoTeclar: (evento: KeyboardEvent<HTMLElement>) => void;
+}
+
+/** Na ponta a seta fica `aria-disabled`, e não `disabled`, para o foco não cair fora da página. */
+function Seta({ icone, nome, ligada, aoTocar, aoTeclar }: Readonly<SetaProps>) {
+  return (
+    <button
+      type="button"
+      className="co-deck__arrow"
+      aria-label={nome}
+      title={nome}
+      aria-disabled={ligada ? undefined : true}
+      onClick={ligada ? aoTocar : undefined}
+      onKeyDown={aoTeclar}
+    >
+      <Icon name={icone} size={20} />
+    </button>
+  );
 }
 
 /**
@@ -72,6 +226,13 @@ export function giroDoDeck(dx: number): number {
  *   e nada anima: o arrasto só decide, ao soltar, se troca.
  * - **Nas pontas** não dá a volta: a seta fica `aria-disabled`, e não
  *   `disabled`, para o foco não cair fora da página (como no `Pager`).
+ * - **O card de ação** (`action`) vem depois do último e fica fora da contagem:
+ *   as setas, o End e o arrasto chegam a ele, a posição e o indicador não o
+ *   contam, e `onIndexChange` não é chamado, porque a opção vista não mudou.
+ *   Quando o `index` ou o número de cards muda, o carrossel volta às opções.
+ * - **Lado a lado** (`sideBySideFrom`): com largura, todos os cards aparecem, na
+ *   ordem do documento, sem setas, sem arrasto e sem `hidden`; o foco anda pelo
+ *   Tab. Deixa de ser carrossel, e o nome da região continua.
  * - Os cards fora da tela ficam montados e `hidden`: o que a pessoa escreveu
  *   num deles continua lá quando ela volta.
  */
@@ -84,13 +245,19 @@ export function Deck({
   previousLabel = "Card anterior",
   nextLabel = "Próximo card",
   cardLabel = posicao,
+  today,
+  todayLabel = "Hoje",
+  action,
+  sideBySideFrom,
   className,
 }: Readonly<DeckProps>) {
   const cards = Children.toArray(children);
   const total = cards.length;
-  const [interno, definirInterno] = useState(defaultIndex);
-  const bruto = index ?? interno;
-  const atual = total === 0 ? 0 : Math.max(0, Math.min(total - 1, bruto));
+  const { lugar, ultimo, altura, irPara } = useLugar({ total, temAcao: action !== undefined, index, defaultIndex, onIndexChange });
+
+  const raiz = useRef<HTMLElement>(null);
+  const focoAntes = useRef<Element | null>(null);
+  const ladoALado = useLadoALado(raiz, sideBySideFrom, focoAntes);
 
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const arrasto = useRef<{ id: number; x0: number; dx: number; ativo: boolean } | null>(null);
@@ -98,27 +265,43 @@ export function Deck({
   const [dx, definirDx] = useState(0);
 
   const classe = className ? `co-deck ${className}` : "co-deck";
-  const temAnterior = atual > 0;
-  const temProximo = atual < total - 1;
+  // O arrasto que a largura interrompeu não volta com o carrossel.
+  if (ladoALado && dx !== 0) definirDx(0);
+  const emMoldura = today !== undefined;
 
-  function ir(destino: number) {
-    if (destino < 0 || destino >= total || destino === atual) return;
-    if (index === undefined) definirInterno(destino);
-    onIndexChange?.(destino);
+  function ir(destino: number, foco?: Element) {
+    if (destino < 0 || destino > ultimo || destino === lugar) return;
+    irPara(destino, refs.current[lugar]?.offsetHeight ?? 0);
     // O card novo já está montado (só `hidden`); o foco espera o React tirar o
     // `hidden` dele, no próximo quadro, porque um elemento escondido não foca.
-    requestAnimationFrame(() => refs.current[destino]?.focus());
+    requestAnimationFrame(() => ((foco as HTMLElement | undefined) ?? refs.current[destino])?.focus());
   }
+
+  // A largura mudou o modo com o foco aqui dentro: ele não cai fora da página.
+  // Ao alargar, as setas somem, e o foco delas vai para o card atual; ao
+  // estreitar, o card que tem o foco é o que fica na tela.
+  const eraLadoALado = useRef(ladoALado);
+  useLayoutEffect(() => {
+    if (eraLadoALado.current === ladoALado) return;
+    eraLadoALado.current = ladoALado;
+    const foco = focoAntes.current;
+    if (!foco) return;
+    if (ladoALado) {
+      if (foco.classList.contains("co-deck__arrow") && !foco.isConnected) refs.current[lugar]?.focus();
+      return;
+    }
+    ir(refs.current.findIndex((card) => card?.contains(foco)), foco);
+  });
 
   function aoTeclar(evento: KeyboardEvent<HTMLElement>) {
     switch (evento.key) {
       case "ArrowRight":
         evento.preventDefault();
-        ir(atual + 1);
+        ir(lugar + 1);
         break;
       case "ArrowLeft":
         evento.preventDefault();
-        ir(atual - 1);
+        ir(lugar - 1);
         break;
       case "Home":
         evento.preventDefault();
@@ -126,7 +309,7 @@ export function Deck({
         break;
       case "End":
         evento.preventDefault();
-        ir(total - 1);
+        ir(ultimo);
         break;
       default:
         break;
@@ -140,7 +323,7 @@ export function Deck({
   }
 
   function aoDescer(evento: PointerEvent<HTMLDivElement>) {
-    if (evento.button !== 0 || total < 2) return;
+    if (evento.button !== 0 || ultimo < 1) return;
     arrasto.current = { id: evento.pointerId, x0: evento.clientX, dx: 0, ativo: false };
     arrastou.current = false;
   }
@@ -165,8 +348,13 @@ export function Deck({
     arrasto.current = null;
     definirDx(0);
     if (!estado.ativo) return;
-    if (estado.dx <= -DECK_LIMIAR) ir(atual + 1);
-    else if (estado.dx >= DECK_LIMIAR) ir(atual - 1);
+    // O clique que fecha o arrasto do mouse vem nesta mesma tarefa; o do dedo
+    // não vem, e a trava engoliria o próximo Enter.
+    setTimeout(() => {
+      arrastou.current = false;
+    });
+    if (estado.dx <= -DECK_LIMIAR) ir(lugar + 1);
+    else if (estado.dx >= DECK_LIMIAR) ir(lugar - 1);
   }
 
   function aoCancelar() {
@@ -182,80 +370,86 @@ export function Deck({
     evento.stopPropagation();
   }
 
+  /** O que todo card tem, opção ou ação. Lado a lado não há gesto nem tecla do carrossel. */
+  function doCard(lugarDele: number) {
+    const comum = {
+      ref: (no: HTMLDivElement | null) => {
+        refs.current[lugarDele] = no;
+      },
+      role: "group",
+      "aria-roledescription": "card",
+      tabIndex: -1,
+      className: "co-deck__card",
+    } as const;
+    if (ladoALado) return comum;
+    const naTela = lugarDele === lugar;
+    const arrastando = naTela && dx !== 0;
+    return {
+      ...comum,
+      hidden: !naTela,
+      "data-dragging": arrastando ? "true" : undefined,
+      style: {
+        ...(arrastando ? { "--co-deck-dx": `${dx}px`, "--co-deck-tilt": `${giroDoDeck(dx)}deg` } : {}),
+        ...(lugarDele === total && altura > 0 ? { minHeight: `${altura}px` } : {}),
+      } as CSSProperties,
+      onKeyDown: aoTeclarNoCard,
+      onPointerDown: aoDescer,
+      onPointerMove: aoMover,
+      onPointerUp: aoSoltar,
+      onPointerCancel: aoCancelar,
+      onClickCapture: aoClicar,
+    };
+  }
+
   return (
-    <section className={classe} aria-roledescription="carrossel" aria-label={label}>
-      <div className="co-deck__viewport">
+    <section
+      ref={raiz}
+      className={classe}
+      data-layout={ladoALado ? "side-by-side" : undefined}
+      aria-roledescription={ladoALado ? undefined : "carrossel"}
+      aria-label={label}
+    >
+      <div
+        className="co-deck__viewport"
+        style={ladoALado ? ({ "--co-deck-count": ultimo + 1 } as CSSProperties) : undefined}
+      >
         {cards.map((card, indice) => {
-          const naTela = indice === atual;
-          const arrastando = naTela && dx !== 0;
+          const hoje = indice === today;
+          const nome = cardLabel(indice, total);
           return (
             <div
               // Os filhos do `Children.toArray` já vêm com chave estável.
               key={(card as { key?: string | null }).key ?? indice}
-              ref={(no) => {
-                refs.current[indice] = no;
-              }}
-              role="group"
-              aria-roledescription="card"
-              aria-label={cardLabel(indice, total)}
-              tabIndex={-1}
-              hidden={!naTela}
-              className="co-deck__card"
-              data-dragging={arrastando ? "true" : undefined}
-              style={
-                arrastando
-                  ? ({
-                      "--co-deck-dx": `${dx}px`,
-                      "--co-deck-tilt": `${giroDoDeck(dx)}deg`,
-                    } as CSSProperties)
-                  : undefined
-              }
-              onKeyDown={aoTeclarNoCard}
-              onPointerDown={aoDescer}
-              onPointerMove={aoMover}
-              onPointerUp={aoSoltar}
-              onPointerCancel={aoCancelar}
-              onClickCapture={aoClicar}
+              {...doCard(indice)}
+              aria-label={hoje ? `${nome}, ${todayLabel.toLocaleLowerCase("pt-BR")}` : nome}
+              data-framed={emMoldura ? "true" : undefined}
+              data-today={hoje ? "true" : undefined}
             >
+              {emMoldura ? <FaixaDeCima selo={hoje ? todayLabel : undefined} posicao={posicao(indice, total)} /> : null}
               {card}
             </div>
           );
         })}
+        {action ? (
+          <div key="co-deck-action" {...doCard(total)} aria-label={action.label} data-action="true">
+            {action.content}
+          </div>
+        ) : null}
       </div>
 
-      {total > 1 ? (
+      {ultimo > 0 && !ladoALado ? (
         <div className="co-deck__controls">
-          <button
-            type="button"
-            className="co-deck__arrow"
-            aria-label={previousLabel}
-            title={previousLabel}
-            aria-disabled={temAnterior ? undefined : true}
-            onClick={temAnterior ? () => ir(atual - 1) : undefined}
-            onKeyDown={aoTeclar}
-          >
-            <Icon name="chevron-left" size={20} />
-          </button>
+          <Seta icone="chevron-left" nome={previousLabel} ligada={lugar > 0} aoTocar={() => ir(lugar - 1)} aoTeclar={aoTeclar} />
           <ol className="co-deck__dots" aria-hidden="true">
             {cards.map((card, indice) => (
               <li
                 key={(card as { key?: string | null }).key ?? indice}
                 className="co-deck__dot"
-                data-current={indice === atual ? "true" : undefined}
+                data-current={indice === lugar ? "true" : undefined}
               />
             ))}
           </ol>
-          <button
-            type="button"
-            className="co-deck__arrow"
-            aria-label={nextLabel}
-            title={nextLabel}
-            aria-disabled={temProximo ? undefined : true}
-            onClick={temProximo ? () => ir(atual + 1) : undefined}
-            onKeyDown={aoTeclar}
-          >
-            <Icon name="chevron-right" size={20} />
-          </button>
+          <Seta icone="chevron-right" nome={nextLabel} ligada={lugar < ultimo} aoTocar={() => ir(lugar + 1)} aoTeclar={aoTeclar} />
         </div>
       ) : null}
     </section>

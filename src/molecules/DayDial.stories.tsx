@@ -78,6 +78,43 @@ type Story = StoryObj<typeof meta>;
 /** A rotina de exemplo: cinco refeições, 1.950 kcal. */
 export const RotinaDeExemplo: Story = { name: "Rotina de exemplo" };
 
+/**
+ * O Hoje: as duas primeiras já feitas e a próxima em destaque. A feita ganha um
+ * disco com o visto (forma, e não só cor) e ", feita" no nome da figura.
+ */
+export const Feitas: Story = {
+  name: "Com refeições feitas",
+  args: {
+    label: "Meta do dia de 1.950 kcal; suas opções de hoje somam 1.952 kcal",
+    arcs: arcos(CINCO, "23:00").map((arco, i) => ({ ...arco, done: i < 2 })),
+    highlighted: "almoco",
+    center: ["Meta do dia", "1.950 kcal", "Suas opções de hoje somam 1.952 kcal"],
+  },
+};
+
+/**
+ * Duas refeições de meia hora seguidas, feitas, perto das 6 h e com o centro
+ * comprido: os discos vão para fora do anel, menores, e não encostam um no
+ * outro nem no texto.
+ */
+export const FeitaCurta: Story = {
+  name: "Feitas, em arcos curtos",
+  args: {
+    label: "Meta do dia de 1.950 kcal; suas opções de hoje somam 1.952 kcal",
+    arcs: arcos(
+      [
+        ["pre", "Pré-treino", "05:30", 800, 156],
+        ["cafe", "Café da manhã", "06:00", 1700, 332],
+        ["lanche", "Lanche", "06:30", 1000, 195],
+        ["almoco", "Almoço", "12:30", 3500, 682],
+        ["jantar", "Jantar", "19:00", 3000, 585],
+      ],
+      "23:00",
+    ).map((arco, i) => ({ ...arco, done: i < 3 })),
+    center: ["Meta do dia", "1.950 kcal", "Suas opções de hoje somam 1.952 kcal"],
+  },
+};
+
 /** Uma refeição só: um arco do horário à hora de dormir. */
 export const UmaRefeicao: Story = {
   name: "Uma refeição",
