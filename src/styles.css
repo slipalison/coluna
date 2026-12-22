@@ -4248,12 +4248,14 @@ fieldset.co-nav-list {
   color: var(--co-ink);
 }
 
-/* O texto que não cabe no miolo do anel (ADR-029, WCAG 1.4.4). A largura é
- * contada em `em` da figura: com o texto ampliado, a mesma largura em px passa
- * a ter menos letras. As linhas do centro descem para baixo do anel, e as
- * horas vão para o miolo, que ficou livre, no lugar das marcas; nada de texto
- * sobre os arcos. A 100 %, o menor relógio (240 px) tem mais de 13 letras. */
-@container (max-width: 13em) {
+/* O texto que não cabe no miolo do anel (ADR-029, WCAG 1.4.4). As linhas do
+ * centro descem para baixo do anel, e as horas vão para o miolo, que ficou
+ * livre, no lugar das marcas; nada de texto sobre os arcos.
+ *
+ * Duas medidas, e basta uma: abaixo de 280 px, medido a 100 %, o centro de três
+ * linhas encosta nos arcos e nas marcas; e a largura em `em` leva o mesmo
+ * limite junto quando o texto é ampliado (17,4em são 278 px com letra de 16). */
+@container (max-width: 279px) or (max-width: 17.4em) {
   .co-daydial__center {
     position: static;
     padding: var(--co-space-8) 0 0;

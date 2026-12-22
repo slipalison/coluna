@@ -502,7 +502,7 @@ describe("DayDial", () => {
     expect(Object.fromEntries(REGRAS.find((r) => r.seletores.includes(".co-daydial__arc"))?.declaracoes ?? [])).toMatchObject({ "transform-box": "view-box", "transform-origin": "0 0" });
   });
 
-  it("com o texto ampliado, o centro desce para baixo do anel e as horas vão para o miolo (WCAG 1.4.4, ADR-029)", () => {
+  it("no relógio estreito ou com o texto ampliado, o centro desce para baixo do anel e as horas vão para o miolo (WCAG 1.4.4, ADR-029)", () => {
     const { container } = render(<DayDial label={NOME} arcs={ROTINA} center={["Meta do dia", "1.950 kcal"]} />);
     // O centro é irmão do mostrador: quando deixa de ser absoluto, cai embaixo dele.
     const mostrador = container.querySelector(".co-daydial__dial");
@@ -511,7 +511,7 @@ describe("DayDial", () => {
     expect(container.querySelector(".co-daydial__center")?.parentElement).toBe(container.querySelector(".co-daydial"));
     expect(Object.fromEntries(bloco(".co-daydial"))["container-type"]).toBe("inline-size");
     const estreito = Object.fromEntries(
-      dentroDe("@container (max-width: 13em)").map((r) => [r.seletores.join(", "), Object.fromEntries(r.declaracoes)]),
+      dentroDe("@container (max-width: 279px) or (max-width: 17.4em)").map((r) => [r.seletores.join(", "), Object.fromEntries(r.declaracoes)]),
     );
     expect(estreito).toEqual({
       ".co-daydial__center": { position: "static", padding: "var(--co-space-8) 0 0" },
