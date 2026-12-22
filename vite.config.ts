@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     // Os tipos saem de `src/`, e não do bundle: o consumidor recebe a mesma
     // assinatura que o código fonte declara, com os comentários junto.
-    dts({ include: ["src"], exclude: ["src/**/*.test.tsx", "src/**/*.stories.tsx", "src/test/**"], rollupTypes: true }),
+    dts({ include: ["src"], exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.stories.tsx", "src/test/**"], bundleTypes: true }),
   ],
   build: {
     lib: {
