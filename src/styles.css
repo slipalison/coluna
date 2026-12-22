@@ -4096,13 +4096,20 @@ fieldset.co-nav-list {
 
 /* O relógio do dia: a largura do contêiner, até 360 px, e nunca mais largo
  * que ele (a 320 px de tela, numa aba, dá 240 px; num contêiner menor, encolhe
- * em vez de rolar de lado). */
+ * em vez de rolar de lado). O mostrador (`__dial`) é o quadrado do anel; a
+ * figura é o contêiner consultado quando o texto cresce (ADR-029). */
 .co-daydial {
   position: relative;
   box-sizing: border-box;
   width: min(100%, 360px);
-  aspect-ratio: 1;
   margin: 0 auto;
+  container-type: inline-size;
+}
+
+.co-daydial__dial {
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: 1;
   padding: var(--co-space-24);
 }
 
@@ -4239,6 +4246,38 @@ fieldset.co-nav-list {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--co-ink);
+}
+
+/* O texto que não cabe no miolo do anel (ADR-029, WCAG 1.4.4). A largura é
+ * contada em `em` da figura: com o texto ampliado, a mesma largura em px passa
+ * a ter menos letras. As linhas do centro descem para baixo do anel, e as
+ * horas vão para o miolo, que ficou livre, no lugar das marcas; nada de texto
+ * sobre os arcos. A 100 %, o menor relógio (240 px) tem mais de 13 letras. */
+@container (max-width: 13em) {
+  .co-daydial__center {
+    position: static;
+    padding: var(--co-space-8) 0 0;
+  }
+
+  .co-daydial__dial .co-daydial__tick {
+    display: none;
+  }
+
+  .co-daydial__hour[data-hour="0"] {
+    top: 30%;
+  }
+
+  .co-daydial__hour[data-hour="6"] {
+    right: 27%;
+  }
+
+  .co-daydial__hour[data-hour="12"] {
+    bottom: 30%;
+  }
+
+  .co-daydial__hour[data-hour="18"] {
+    left: 27%;
+  }
 }
 
 /* ------------------------------------------------------------------------

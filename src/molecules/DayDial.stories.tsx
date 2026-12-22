@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Button } from "../atoms/Button";
 import { Stack } from "../atoms/Stack";
 import { DayDial, type DayDialArc } from "./DayDial";
@@ -184,6 +184,30 @@ export const Em320px: Story = {
   name: "A 320 px",
   render: (args) => (
     <div style={{ width: "240px" }}>
+      <DayDial {...args} />
+    </div>
+  ),
+};
+
+/**
+ * Só o texto a 200 % a 320 px (as letras dobradas no contêiner): o centro desce
+ * para baixo do anel e as horas vão para dentro dele (ADR-029).
+ */
+export const TextoA200: Story = {
+  name: "Texto a 200 %, a 320 px",
+  args: { ...Feitas.args },
+  render: (args) => (
+    <div
+      style={
+        {
+          width: "240px",
+          fontSize: "34px",
+          "--co-text-13": "26px",
+          "--co-text-14": "28px",
+          "--co-text-30": "60px",
+        } as CSSProperties
+      }
+    >
       <DayDial {...args} />
     </div>
   ),
