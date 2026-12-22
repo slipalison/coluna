@@ -179,9 +179,13 @@ export const RefeicoesPerto: Story = {
 /** Destacado: o arco do almoço com o contorno na tinta (o item da linha sob o ponteiro ou com o foco). */
 export const Destacado: Story = { args: { highlighted: "almoco" } };
 
-/** A 320 px de tela (uma aba do celular): o relógio fica nos 240 px. */
+/**
+ * A 320 px de tela (uma aba do celular) o relógio tem 240 px, e o centro mais
+ * longo, de três linhas, vai para baixo do anel (ADR-029).
+ */
 export const Em320px: Story = {
   name: "A 320 px",
+  args: { ...Feitas.args },
   render: (args) => (
     <div style={{ width: "240px" }}>
       <DayDial {...args} />

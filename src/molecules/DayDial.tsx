@@ -237,9 +237,9 @@ function papelDaLinha(indice: number, total: number): "eyebrow" | "main" | "capt
  * sem ele, o arco e a noite só encostam nos fundos medidos.
  *
  * O tamanho é fluido: a largura do contêiner, até 360 px (240 px numa aba do
- * celular a 320 px), e nunca mais largo que o contêiner. Quando o relógio tem
- * menos de 13 letras de largura (o texto ampliado), as linhas do centro descem
- * para baixo do anel e as horas vão para dentro dele (ADR-029). Ao abrir, os
+ * celular a 320 px), e nunca mais largo que o contêiner. Abaixo de 280 px de
+ * largura, ou com o texto ampliado, as linhas do centro descem para baixo do
+ * anel e as horas vão para dentro dele (ADR-029). Ao abrir, os
  * arcos se desenham uma vez, girando até o lugar; quando `arcs` muda, cada um
  * desliza para o ângulo novo (`element.animate()`, só `transform` e
  * `opacity`). Com `prefers-reduced-motion`, esmaecem em 120 ms.
