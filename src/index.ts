@@ -46,6 +46,8 @@ export { IconButton } from "./atoms/IconButton";
 export type { IconButtonProps } from "./atoms/IconButton";
 export { Input } from "./atoms/Input";
 export type { InputProps } from "./atoms/Input";
+export { Roll } from "./atoms/Roll";
+export type { RollFormat, RollProps } from "./atoms/Roll";
 export { Screen } from "./atoms/Screen";
 export type { ScreenProps } from "./atoms/Screen";
 export { SearchField } from "./atoms/SearchField";

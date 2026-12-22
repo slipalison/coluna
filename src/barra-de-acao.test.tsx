@@ -886,6 +886,8 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     "@ to: auto",
     `${TRAVA_DE_TOQUE.lida}: var(${TRAVA_DE_TOQUE.propriedade}, auto)`,
     ".co-group > * + *::before: none",
+    // O desenho das colunas do número que rola (ADR-028).
+    ".co-roll__art: none",
     ".co-input__unit: none",
     ".co-search__icon: none",
     ".co-search__end: none",

@@ -18,6 +18,11 @@ export interface DayDialArc {
   shareBp: number;
   /** O arco em palavras, de quem usa: "Café da manhã, 07:00, 20,3 % do dia, 395 kcal". Entra no nome da figura. */
   label: string;
+  /**
+   * A refeição já feita: o arco ganha um disco na tinta com o visto, que é forma
+   * e não só cor, e o nome dele termina em ", feita" (o `label` não a repete).
+   */
+  done?: boolean | undefined;
 }
 
 export interface DayDialProps {
@@ -96,11 +101,51 @@ function marca(raio: number): string {
   }).join(" ");
 }
 
+/** O raio do disco de "feita" num arco com lugar para ele. */
+const RAIO_DO_VISTO = 4;
+
+/**
+ * Onde vai o disco de "feita": o ângulo a partir do começo do arco, a distância
+ * do centro e o raio. No arco comprido, fica sobre ele, no meio do trecho entre
+ * o hexágono e o vão. No curto, em que esconderia o arco inteiro, vai para FORA
+ * do anel (dentro é o lugar do texto do centro), e encolhe com o arco para não
+ * encostar no disco do vizinho.
+ */
+export function dayDialDonePosition(
+  lengthDeg: number,
+  width: number,
+): { angle: number; distance: number; radius: number } {
+  const hexagono = (dayDialMarkRadius(lengthDeg) / RAIO) * (180 / Math.PI);
+  const livre = Math.max(lengthDeg - VAO - hexagono, 0);
+  const angle = arredondar(hexagono + livre / 2);
+  // Um pouco de arco sobra de cada lado do disco.
+  const disco = ((2 * RAIO_DO_VISTO) / RAIO) * (180 / Math.PI);
+  if (livre >= disco * 1.25) return { angle, distance: RAIO, radius: RAIO_DO_VISTO };
+  const vizinho = (45 * lengthDeg * Math.PI) / 180;
+  const radius = arredondar(Math.min(RAIO_DO_VISTO, Math.max(2.3, vizinho / 2 - 0.6)));
+  // Encostado no arco por fora, sem passar da borda do desenho, onde ficam as horas.
+  return { angle, distance: arredondar(Math.min(RAIO + width / 2 + radius + 0.6, 49.5 - radius)), radius };
+}
+
+/** O disco e o visto, em pé: o giro do arco e o do lugar se desfazem no fim. */
+function VistoDeFeita({ chave, from, length, width }: Readonly<Forma & { chave: string }>) {
+  const { angle, distance, radius } = dayDialDonePosition(length, width);
+  return (
+    <g className="co-daydial__done" data-key={chave} transform={`rotate(${arredondar(from)})`}>
+      <g transform={`rotate(${angle}) translate(0 ${-distance}) rotate(${arredondar(-(from + angle))}) scale(${radius / RAIO_DO_VISTO})`}>
+        <circle r={RAIO_DO_VISTO} />
+        <path d="M-1.8 0.1L-0.5 1.4L1.9 -1.2" />
+      </g>
+    </g>
+  );
+}
+
 const MARCAS_DE_HORA = [0, 6, 12, 18] as const;
 
-/** O nome da figura: o rótulo, e os arcos na ordem. É ele que o E2E do app lê. */
-export function dayDialName(label: string, arcs: readonly Pick<DayDialArc, "label">[]): string {
-  return arcs.length === 0 ? label : `${label}: ${arcs.map((arco) => arco.label).join("; ")}`;
+/** O nome da figura: o rótulo, e os arcos na ordem, com ", feita" no que já foi. É ele que o E2E do app lê. */
+export function dayDialName(label: string, arcs: readonly Pick<DayDialArc, "label" | "done">[]): string {
+  const nomes = arcs.map((arco) => (arco.done ? `${arco.label}, feita` : arco.label));
+  return arcs.length === 0 ? label : `${label}: ${nomes.join("; ")}`;
 }
 
 interface Forma {
@@ -181,7 +226,8 @@ function papelDaLinha(indice: number, total: number): "eyebrow" | "main" | "capt
  * A cor nunca é o único sinal (WCAG 1.4.1): cada arco começa num hexágono e
  * termina num vão, e o hexágono é o separador entre um arco e o seguinte. O
  * arco e o hexágono são `--co-hora-mark` (3:1 sobre os fundos a todo minuto,
- * WCAG 1.4.11). O destaque é forma: o arco ganha um contorno na tinta.
+ * WCAG 1.4.11). O destaque é forma: o arco ganha um contorno na tinta. A
+ * refeição feita (`done`) também: um disco com o visto, e ", feita" no nome.
  *
  * A figura é `role="img"` e o desenho dentro dela é `aria-hidden`: o nome é o
  * `label` seguido dos `label` dos arcos, na ordem.
@@ -211,7 +257,10 @@ export function DayDial({ label, arcs, night, center, highlighted, className }: 
     const anterior = antes.current;
     antes.current = agora;
     const reduzido = movimentoReduzido();
-    [...svg.querySelectorAll<SVGGElement>(".co-daydial__arc")].forEach((grupo, indice) => {
+    // O disco de "feita" anda junto do arco dele.
+    const ordem = [...agora.keys()];
+    svg.querySelectorAll<SVGGElement>(".co-daydial__arc, .co-daydial__done").forEach((grupo) => {
+      const indice = ordem.indexOf(grupo.dataset["key"] ?? "");
       const nova = agora.get(grupo.dataset["key"] ?? "");
       if (!nova || !podeAnimar(grupo)) return;
       const velha = anterior?.get(grupo.dataset["key"] ?? "");
@@ -266,6 +315,12 @@ export function DayDial({ label, arcs, night, center, highlighted, className }: 
             </g>
           );
         })}
+        {/* Depois de todos os arcos: o seguinte, desenhado por cima, cobriria o disco do arco curto. */}
+        {formas
+          .filter(({ arco }) => arco.done)
+          .map(({ arco, from, length, width }) => (
+            <VistoDeFeita key={arco.key} chave={arco.key} from={from} length={length} width={width} />
+          ))}
       </svg>
       {MARCAS_DE_HORA.map((hora) => (
         <span key={hora} className="co-daydial__hour" data-hour={hora} aria-hidden="true">

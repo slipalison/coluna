@@ -501,7 +501,7 @@ describe("DayDial", () => {
       width: "min(100%, 360px)",
       "aspect-ratio": "1",
     });
-    expect(Object.fromEntries(bloco(".co-daydial__arc"))).toMatchObject({ "transform-box": "view-box", "transform-origin": "0 0" });
+    expect(Object.fromEntries(REGRAS.find((r) => r.seletores.includes(".co-daydial__arc"))?.declaracoes ?? [])).toMatchObject({ "transform-box": "view-box", "transform-origin": "0 0" });
   });
 
   describe("o movimento", () => {
