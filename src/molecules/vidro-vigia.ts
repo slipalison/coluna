@@ -1,0 +1,273 @@
+/**
+ * A vigia da camada de vidro (ADR-030): quando a tinta se amostra de novo,
+ * quando a cápsula encolhe e quanto a camada ocupa. É DOM puro, com o começo e
+ * o fim nas mãos do `GlassLayer`. Só escreve atributo `data-*` e, no `:root`,
+ * a altura medida pelo CSSOM — nunca um estilo injetado.
+ */
+import { amostrador, EM_CRUZ, EM_LINHA } from "./vidro-fundo";
+import { intervaloDaAmostra, lerCor, tintaDoItem, type Escolha, type Tinta } from "./vidro-tinta";
+
+/** Enquanto dura a amostra, a camada deixa o ponto passar (`styles.css`). */
+const AMOSTRANDO = "co-glass-layer--sampling";
+/** As classes que a guarda de UX liga enquanto captura (o contrato de medida). */
+const EM_MEDIDA = ["co-glass-layer--probe-ink", "co-glass-layer--probe-icon"];
+/** Quanto depois de a rolagem parar vem a última amostra, em ms. */
+const DEPOIS_DE_PARAR = 140;
+/** Quanto depois de o conteúdo mudar vem a última amostra: a tela já assentou. */
+const DEPOIS_DE_ASSENTAR = 480;
+/** Acima disto (px por ms) o fundo passa voando: só a amostra final conta. */
+const RAPIDO = 1.2;
+/** A altura da camada em repouso (`--co-glass-height`, na folha), em px. */
+const ALTURA_DE_REPOUSO = 60;
+
+const MIDIAS = [
+  "(prefers-color-scheme: dark)",
+  "(prefers-reduced-transparency: reduce)",
+  "(prefers-contrast: more)",
+  "(forced-colors: active)",
+];
+
+/**
+ * A camada está sólida? Os cinco casos moram na FOLHA, e aqui só se lê o
+ * resultado: cada um declara `--co-glass-solid-bg`. Uma condição escrita duas
+ * vezes, na folha e no script, um dia diverge.
+ */
+export function camadaSolida(camada: HTMLElement): boolean {
+  if (camada.dataset["solid"] === "true") return true;
+  return getComputedStyle(camada).getPropertyValue("--co-glass-solid-bg").trim() !== "";
+}
+
+// ---------------------------------------------------------------- a tinta --
+
+const temaEscuro = (camada: HTMLElement) => getComputedStyle(camada).colorScheme.includes("dark");
+
+function escrever(item: HTMLElement, { tinta, misto }: Escolha) {
+  if (item.dataset["ink"] !== tinta) item.dataset["ink"] = tinta;
+  const halo = misto ? "strong" : "soft";
+  if (item.dataset["halo"] !== halo) item.dataset["halo"] = halo;
+}
+
+/** Amostra o fundo de cada item da camada e escreve a tinta dele. */
+export function adaptarTinta(camada: HTMLElement): void {
+  if (camadaSolida(camada)) return;
+  const escuro = temaEscuro(camada);
+  const doTema: Tinta = escuro ? "light" : "dark";
+  const daTela = lerCor(getComputedStyle(camada).getPropertyValue("--co-bg")) ?? [1, 1, 1, 1];
+  camada.classList.add(AMOSTRANDO);
+  try {
+    const luzes = amostrador(escuro, daTela);
+    // Lê tudo antes de escrever: uma escrita no meio invalidaria o estilo já lido.
+    const escolhas = Array.from(camada.querySelectorAll<HTMLElement>(".co-glass-item")).map((item) => {
+      const icone = item.querySelector("svg")?.getBoundingClientRect();
+      const rotulo = item.querySelector(".co-glass-label")?.getBoundingClientRect();
+      const doIcone = icone ? luzes(icone, 2, 2, EM_CRUZ) : [];
+      const doRotulo = rotulo ? luzes(rotulo, 3, 1, EM_LINHA) : [];
+      return [item, doIcone, doRotulo] as const;
+    });
+    for (const [item, doIcone, doRotulo] of escolhas) {
+      // Item sem largura (a aba que sumiu na cápsula encolhida) fica como estava.
+      if (doRotulo.length > 0) escrever(item, tintaDoItem(doIcone, doRotulo, doTema));
+    }
+  } finally {
+    camada.classList.remove(AMOSTRANDO);
+  }
+}
+
+// ------------------------------------------------------------- a rolagem --
+
+export interface Rolagem {
+  y: number;
+  encolhida: boolean;
+}
+
+/** Menos que isto é tremor do dedo, e não direção. */
+const TREMOR = 6;
+/** Perto do topo a cápsula fica aberta. */
+const PERTO_DO_TOPO = 120;
+
+/**
+ * Encolhe ao descer e abre ao subir. O elástico do iOS (abaixo de zero, ou
+ * além do fim) não é direção nenhuma: a posição fica entre 0 e `fim`.
+ */
+export function aoRolar(antes: Rolagem, posicao: number, fim: number): Rolagem {
+  const y = Math.min(Math.max(posicao, 0), Math.max(fim, 0));
+  const andou = y - antes.y;
+  if (Math.abs(andou) < TREMOR) return antes;
+  return { y, encolhida: andou > 0 && y > PERTO_DO_TOPO };
+}
+
+/** Quem rolou, se é a janela ou um contêiner que tem a camada dentro. */
+function quemRolou(alvo: EventTarget | null, camada: HTMLElement): Element | null {
+  if (alvo === document) return document.scrollingElement ?? document.documentElement;
+  return alvo instanceof Element && alvo.contains(camada) ? alvo : null;
+}
+
+// -------------------------------------------------------------- a medida --
+
+/**
+ * O lugar de cada rótulo na cápsula, da folga ao aperto:
+ * - `empilha`: a ação sobe uma linha, e a cápsula fica com a largura inteira;
+ * - `aperto` "halo": o rótulo cabe, mas o esfumado do halo tocaria o vizinho;
+ * - `aperto` "label": partes iguais não bastam, e cada aba tem a largura do
+ *   próprio rótulo.
+ */
+export interface Arranjo {
+  empilha: boolean;
+  aperto: "halo" | "label" | undefined;
+}
+
+/**
+ * O ícone com o rótulo mede 40px. Acima disto a quina do rótulo da ponta, a 9px
+ * da borda, sai do canto de 30px da cápsula, e o canto precisa diminuir.
+ */
+export const ALTURA_DO_ITEM_NO_CANTO = 42;
+
+/** O halo passa 6px de cada lado do rótulo, e o esfumado mais 6px. */
+const HALO = 12;
+const HALO_ESFUMADO = 24;
+
+export function arranjar(larguraDaCamada: number, larguraDaAcao: number, rotulos: readonly number[]): Arranjo {
+  if (rotulos.length === 0) return { empilha: false, aperto: undefined };
+  const VAO = 8;
+  const RESPIRO = 8;
+  const maior = Math.max(...rotulos);
+  const parte = (largura: number) => (largura - RESPIRO) / rotulos.length;
+  const aoLado = parte(larguraDaCamada - (larguraDaAcao === 0 ? 0 : larguraDaAcao + VAO));
+  const empilha = larguraDaAcao > 0 && maior + HALO > aoLado;
+  const porAba = empilha ? parte(larguraDaCamada) : aoLado;
+  if (maior + HALO > porAba) return { empilha, aperto: "label" };
+  return { empilha, aperto: maior + HALO_ESFUMADO > porAba ? "halo" : undefined };
+}
+
+function medir(camada: HTMLElement) {
+  // Encolhida, ela não diz quanto ocupa aberta: a reserva fica a de aberta, e
+  // a página não muda de altura no meio da rolagem.
+  if (camada.dataset["compact"] === "true") return;
+  const acao = camada.querySelector<HTMLElement>(".co-glass-action");
+  const tintas = Array.from(camada.querySelectorAll<HTMLElement>(".co-capsule .co-glass-ink"));
+  const rotulos = tintas.map((t) => t.offsetWidth);
+  camada.toggleAttribute("data-tall", tintas.some((t) => t.offsetHeight > ALTURA_DO_ITEM_NO_CANTO));
+  const { empilha, aperto } = arranjar(camada.clientWidth, acao?.offsetWidth ?? 0, rotulos);
+  camada.toggleAttribute("data-stacked", empilha);
+  if (aperto === undefined) delete camada.dataset["tight"];
+  else camada.dataset["tight"] = aperto;
+  const raiz = document.documentElement.style;
+  const altura = Math.ceil(camada.getBoundingClientRect().height);
+  if (camada.dataset["position"] === undefined && altura > ALTURA_DE_REPOUSO) {
+    raiz.setProperty("--co-glass-height", `${altura}px`);
+  } else {
+    raiz.removeProperty("--co-glass-height");
+  }
+}
+
+// --------------------------------------------------------------- a vigia --
+
+export interface Avisos {
+  /** A direção da rolagem mudou o estado da cápsula. */
+  aoEncolher: (encolhida: boolean) => void;
+  /** Há (ou deixou de haver) conteúdo rolado por baixo do topo. */
+  aoSairDoTopo: (rolada: boolean) => void;
+}
+
+export interface Vigia {
+  /** Amostra já, e de novo quando a tela assentar. */
+  mudou: () => void;
+  parar: () => void;
+}
+
+export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
+  let custo = 0;
+  let ultima = Number.NEGATIVE_INFINITY;
+  let agendada: ReturnType<typeof setTimeout> | undefined;
+  let final: ReturnType<typeof setTimeout> | undefined;
+  let rolagem: Rolagem = { y: document.scrollingElement?.scrollTop ?? 0, encolhida: false };
+  let antes = { quem: document.scrollingElement as Element | null, em: 0, y: rolagem.y };
+
+  const amostrar = () => {
+    // Com a medida em curso a tinta já foi lida: trocá-la agora faria a guarda
+    // comparar a de antes com o halo de depois. A amostra espera a vez.
+    if (EM_MEDIDA.some((classe) => camada.classList.contains(classe))) {
+      amostrarDepois(DEPOIS_DE_PARAR);
+      return;
+    }
+    const inicio = performance.now();
+    adaptarTinta(camada);
+    ultima = performance.now();
+    custo = ultima - inicio;
+  };
+  const agendar = () => {
+    if (agendada !== undefined) return;
+    const falta = intervaloDaAmostra(custo) - (performance.now() - ultima);
+    agendada = setTimeout(() => {
+      agendada = undefined;
+      amostrar();
+    }, Math.max(0, falta));
+  };
+  const amostrarDepois = (espera: number) => {
+    clearTimeout(final);
+    final = setTimeout(amostrar, espera);
+  };
+  const mudou = () => {
+    agendar();
+    amostrarDepois(DEPOIS_DE_ASSENTAR);
+  };
+
+  const rolou = (evento: Event) => {
+    const quem = quemRolou(evento.target, camada);
+    if (quem === null) return;
+    const y = quem.scrollTop;
+    const agora = performance.now();
+    const velocidade = Math.abs(y - antes.y) / Math.max(1, agora - antes.em);
+    if (quem !== antes.quem) rolagem = { ...rolagem, y };
+    antes = { quem, em: agora, y };
+    if (velocidade < RAPIDO) agendar();
+    amostrarDepois(DEPOIS_DE_PARAR);
+    avisos.aoSairDoTopo(y > 2);
+    const depois = aoRolar(rolagem, y, quem.scrollHeight - quem.clientHeight);
+    if (depois !== rolagem) avisos.aoEncolher(depois.encolhida);
+    rolagem = depois;
+  };
+
+  // `scroll` não borbulha, mas a captura no documento vê a janela e qualquer
+  // contêiner que role com a camada dentro.
+  document.addEventListener("scroll", rolou, { capture: true, passive: true });
+  window.addEventListener("resize", mudou);
+  const midias = typeof window.matchMedia === "function" ? MIDIAS.map((m) => window.matchMedia(m)) : [];
+  for (const midia of midias) midia.addEventListener("change", mudou);
+  // O conteúdo que chega sem rolagem (a resposta da API, a folha que fecha) e o
+  // tema que troca também mudam o fundo. Os atributos da própria camada não contam.
+  const conteudo = new MutationObserver(mudou);
+  conteudo.observe(document.body, { childList: true, subtree: true });
+  conteudo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  // No quadro seguinte: medir muda a camada, e mudá-la dentro do aviso faz o
+  // navegador acusar um laço de observação.
+  let quadro = 0;
+  const tamanho =
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver(() => {
+          cancelAnimationFrame(quadro);
+          quadro = requestAnimationFrame(() => medir(camada));
+        });
+  tamanho?.observe(camada);
+  for (const rotulo of camada.querySelectorAll(".co-glass-ink")) tamanho?.observe(rotulo);
+
+  medir(camada);
+  amostrar();
+  amostrarDepois(DEPOIS_DE_ASSENTAR);
+
+  return {
+    mudou,
+    parar: () => {
+      clearTimeout(agendada);
+      clearTimeout(final);
+      document.removeEventListener("scroll", rolou, { capture: true });
+      window.removeEventListener("resize", mudou);
+      for (const midia of midias) midia.removeEventListener("change", mudou);
+      conteudo.disconnect();
+      tamanho?.disconnect();
+      cancelAnimationFrame(quadro);
+      document.documentElement.style.removeProperty("--co-glass-height");
+    },
+  };
+}

@@ -1,0 +1,86 @@
+/**
+ * A pílula da cápsula de vidro: desliza de aba em aba e acompanha o dedo
+ * (ADR-030). Ela mora DENTRO da aba ativa, então a geometria de repouso é a da
+ * aba, sem conta; aqui fica só o caminho, por `transform` no CSSOM e por
+ * `element.animate()`.
+ */
+import { milissegundos, movimentoReduzido, podeAnimar, tokenDeMovimento } from "./movimento";
+import { camadaSolida } from "./vidro-vigia";
+
+const ABA = ".co-capsule__item";
+const PILULA = ".co-capsule__pill";
+/** Menos que isto é toque, e não arrasto. */
+export const LIMIAR_DO_ARRASTO = 8;
+
+/** Onde uma aba está dentro da cápsula: o centro e a largura, em px. */
+export interface Lugar {
+  centro: number;
+  largura: number;
+}
+
+const abasDe = (capsula: HTMLElement) => Array.from(capsula.querySelectorAll<HTMLElement>(ABA));
+
+export const lugarDa = (aba: HTMLElement): Lugar => ({
+  centro: aba.offsetLeft + aba.offsetWidth / 2,
+  largura: aba.offsetWidth,
+});
+
+/** O índice da aba mais perto de um ponto da cápsula. */
+export function abaMaisPerto(lugares: readonly Lugar[], x: number): number {
+  const distancias = lugares.map((lugar) => Math.abs(lugar.centro - x));
+  return distancias.indexOf(Math.min(...distancias));
+}
+
+/** Onde a pílula está durante o arrasto, e a aba que está debaixo dela. */
+export interface Arrastada extends Lugar {
+  indice: number;
+}
+
+/** Põe a pílula sob o dedo e acende a aba de baixo dela. */
+export function seguirODedo(capsula: HTMLElement, ativa: number, clientX: number): Arrastada {
+  const abas = abasDe(capsula);
+  const lugares = abas.map(lugarDa);
+  const dedo = clientX - capsula.getBoundingClientRect().left - capsula.clientLeft;
+  const primeira = lugares[0]?.centro ?? 0;
+  const ultima = lugares.at(-1)?.centro ?? 0;
+  const centro = Math.min(Math.max(dedo, primeira), ultima);
+  const perto = abaMaisPerto(lugares, centro);
+  // Sólida, a seleção pula de aba em aba: entre duas, ela cobriria metade de
+  // cada rótulo, e nenhuma cor serviria nas duas metades.
+  const camada = capsula.closest<HTMLElement>(".co-glass-layer");
+  const pula = camada !== null && camadaSolida(camada);
+  const destino = pula ? (lugares[perto]?.centro ?? centro) : centro;
+  const pilula = capsula.querySelector<HTMLElement>(PILULA);
+  pilula?.style.setProperty("transform", `translateX(${destino - (lugares[ativa]?.centro ?? 0)}px)`);
+  capsula.toggleAttribute("data-dragging", true);
+  abas.forEach((aba, i) => aba.toggleAttribute("data-hot", i === perto));
+  return { indice: perto, centro: destino, largura: lugares[ativa]?.largura ?? 0 };
+}
+
+/** O dedo saiu: a pílula volta a ser da aba ativa. */
+export function soltar(capsula: HTMLElement): void {
+  capsula.querySelector<HTMLElement>(PILULA)?.style.removeProperty("transform");
+  delete capsula.dataset["dragging"];
+  for (const aba of abasDe(capsula)) delete aba.dataset["hot"];
+}
+
+/** Desliza a pílula de onde ela estava até a aba ativa. Sólida ou com menos movimento, ela pula. */
+export function deslizar(capsula: HTMLElement, de: Lugar): void {
+  const pilula = capsula.querySelector<HTMLElement>(PILULA);
+  const aba = pilula?.closest<HTMLElement>(ABA);
+  const camada = capsula.closest<HTMLElement>(".co-glass-layer");
+  if (!podeAnimar(pilula) || !aba || !camada) return;
+  if (movimentoReduzido() || camadaSolida(camada)) return;
+  const para = lugarDa(aba);
+  if (para.largura === 0 || de.largura === 0 || para.centro === de.centro) return;
+  pilula.animate(
+    [
+      { transform: `translateX(${de.centro - para.centro}px) scaleX(${de.largura / para.largura})` },
+      { transform: "none" },
+    ],
+    {
+      duration: milissegundos(pilula, "--co-duration-slow"),
+      easing: tokenDeMovimento(pilula, "--co-ease-settle"),
+    },
+  );
+}

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { VIDRO } from "../molecules/vidro-tinta";
 import { hourStops, hourVars } from "../theme/hour";
 import { bloco, REGRAS, type Declaracao } from "../test/folha";
 
@@ -828,5 +829,108 @@ describe.each(TEMAS)("a cara do protótipo no tema %s", (_nome, tema) => {
     it("a isca: o botão na cor da superfície (o do protótipo) some sobre ela", () => {
       expect(razao(valor("surface"), valor("surface"))).toBeLessThan(PISO_DESENHO);
     });
+  });
+});
+
+// ------------------------------------------- a camada de vidro (ADR-030) --
+
+/** `rgba(0, 0, 0, 0.62)` → a cor e o alfa. */
+function comAlfa(valor: string): { rgb: Rgb; alfa: number } {
+  const n = valor.slice(valor.indexOf("(") + 1, -1).split(",").map(Number);
+  if (!valor.startsWith("rgba(") || n.length !== 4 || n.some(Number.isNaN)) throw new Error(`esperava rgba(), veio ${valor}`);
+  const [r = 0, g = 0, b = 0, alfa = 0] = n;
+  return { rgb: [linear(r / 255), linear(g / 255), linear(b / 255)], alfa };
+}
+
+/** O que pode passar por baixo do vidro: os oito cantos do sRGB. O pior caso de uma composição está num deles. */
+const QUALQUER_FUNDO: Rgb[] = [0, 1].flatMap((r) => [0, 1].flatMap((g) => [0, 1].map((b): Rgb => [r, g, b])));
+
+const compostos = (ler("composto.json")["composto"] ?? {}) as Folha;
+/** A luminosidade do destaque, lida do token: `oklch(L var(--co-hora-c) var(--co-hora-h))`. */
+function luzDoDestaque(lado: string): number {
+  const valor = cru(compostos[`glass-accent-${lado}`]);
+  const achado = /^oklch\(([\d.]+) var\(--co-hora-c\) var\(--co-hora-h\)\)$/.exec(valor);
+  if (!achado) throw new Error(`o destaque não segue a hora: ${valor}`);
+  return Number(achado[1]);
+}
+
+const LADOS = ["on-dark", "on-light"] as const;
+
+describe.each(TEMAS)("a camada de vidro no tema %s", (nome, tema) => {
+  const valor = (token: string) => cor(cru(tema[token]));
+  const halo = (token: string, alfa?: number) => {
+    const lido = comAlfa(cru(tema[token]));
+    return (fundo: Rgb) => composta(lido.rgb, alfa ?? lido.alfa, fundo);
+  };
+  const pior = (frente: Rgb, sobre: (fundo: Rgb) => Rgb) =>
+    Math.min(...QUALQUER_FUNDO.map((fundo) => razao(frente, sobre(fundo))));
+
+  it.each(LADOS)("a tinta %s passa em 4,5:1 sobre o halo dela em QUALQUER fundo, sem contar com a amostra", (lado) => {
+    const tinta = valor(`glass-ink-${lado}`);
+    expect(pior(tinta, halo(`glass-halo-${lado}`))).toBeGreaterThanOrEqual(PISO_TEXTO);
+    expect(pior(tinta, halo(`glass-halo-strong-${lado}`))).toBeGreaterThanOrEqual(PISO_TEXTO);
+    // A isca: um halo um pouco mais fraco reprova.
+    expect(pior(tinta, halo(`glass-halo-${lado}`, lado === "on-dark" ? 0.53 : 0.45))).toBeLessThan(PISO_TEXTO);
+  });
+
+  it.each(LADOS)("o destaque da aba ativa (%s) passa em 4,5:1 no halo forte e em 3:1 contra a tinta das outras, todo minuto", (lado) => {
+    const luz = luzDoDestaque(lado);
+    const tinta = valor(`glass-ink-${lado}`);
+    let [noHalo, contraAsOutras] = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
+    for (let minuto = 0; minuto < 24 * 60; minuto += 1) {
+      const { h, c } = hourVars(minuto);
+      const { cortada, reduzida } = oklchNosDoisCaminhos(luz, c, h);
+      for (const frente of [cortada, reduzida]) {
+        noHalo = Math.min(noHalo, pior(frente, halo(`glass-halo-strong-${lado}`)));
+        contraAsOutras = Math.min(contraAsOutras, razao(frente, tinta));
+      }
+    }
+    expect(noHalo, "sobre o halo forte").toBeGreaterThanOrEqual(PISO_TEXTO);
+    // A cor não é o único sinal: a diferença de luminância, a pílula e o aria-current vão junto.
+    expect(contraAsOutras, "contra a tinta das outras abas").toBeGreaterThanOrEqual(PISO_DESENHO);
+  });
+
+  it("a pílula é a do fundo, e não a do tema: 38% no escuro, 10% no claro, nos dois temas", () => {
+    expect([cru(tema["pill-on-dark-1"]), cru(tema["pill-on-light-1"])]).toEqual(["rgba(0, 0, 0, 0.38)", "rgba(0, 0, 0, 0.1)"]);
+  });
+
+  it("antes da primeira amostra, a tinta e o halo são os do tema, e o destaque é a tinta da hora", () => {
+    const lado = nome === "claro" ? "on-light" : "on-dark";
+    for (const [padrao, fixo] of [
+      ["glass-ink", `glass-ink-${lado}`],
+      ["glass-halo", `glass-halo-${lado}`],
+      ["glass-halo-strong", `glass-halo-strong-${lado}`],
+      ["glass-pill", `pill-${lado}-1`],
+    ] as const) {
+      expect(cru(tema[padrao]), padrao).toBe(cru(tema[fixo]));
+    }
+    expect(declarado(".co-glass-item", "--co-glass-item-accent")).toBe("var(--co-hora-ink)");
+    for (let minuto = 0; minuto < 24 * 60; minuto += 15) {
+      const { h, c } = hourVars(minuto);
+      const { cortada, reduzida } = oklchNosDoisCaminhos(Number(cru(tema["hora-ink-l"])), c, h);
+      for (const frente of [cortada, reduzida]) {
+        expect(pior(frente, halo(`glass-halo-strong-${lado}`)), String(minuto)).toBeGreaterThanOrEqual(PISO_TEXTO);
+      }
+    }
+  });
+
+  it("sólida: o texto, a seleção com contorno e a borda passam nos pisos", () => {
+    const pares: [frente: string, fundo: string, piso: number][] = [
+      ["ink", "surface", PISO_TEXTO],
+      ["ink", "surface-2", PISO_TEXTO],
+      ["control", "surface", PISO_DESENHO],
+      // Mais contraste: a seleção em tinta cheia, e a principal da barra de tarefa.
+      ["on-ink", "ink", PISO_TEXTO],
+      // A ação desligada continua legível.
+      ["ink-2", "surface", PISO_TEXTO],
+    ];
+    for (const [frente, fundo, piso] of pares) {
+      expect(razao(valor(frente), valor(fundo)), `${frente} sobre ${fundo}`).toBeGreaterThanOrEqual(piso);
+    }
+  });
+
+  it("o modelo da amostra é o filtro da folha: 2px de desfoque, a saturação e o brilho do tema", () => {
+    const brilho = nome === "claro" ? VIDRO.brilho.claro : VIDRO.brilho.escuro;
+    expect(cru(tema["glass-filter"])).toBe(`blur(2px) saturate(${VIDRO.saturacao * 100}%) brightness(${brilho})`);
   });
 });

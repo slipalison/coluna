@@ -154,5 +154,39 @@
     "$type": "number",
     "$value": 0.12,
     "$description": "O croma da hora. O padrao e o do meio-dia."
+  },
+  "branco": {
+    "$type": "color",
+    "$value": "#FFFFFF",
+    "$description": "A tinta clara do vidro (ADR-030)."
+  },
+  "branco-56": {
+    "$type": "color",
+    "$value": "rgba(255, 255, 255, 0.56)"
+  },
+  "branco-92": {
+    "$type": "color",
+    "$value": "rgba(255, 255, 255, 0.92)"
+  },
+  "preto": {
+    "$type": "color",
+    "$value": "#000000",
+    "$description": "A tinta escura do vidro (ADR-030)."
+  },
+  "preto-10": {
+    "$type": "color",
+    "$value": "rgba(0, 0, 0, 0.1)"
+  },
+  "preto-38": {
+    "$type": "color",
+    "$value": "rgba(0, 0, 0, 0.38)"
+  },
+  "preto-62": {
+    "$type": "color",
+    "$value": "rgba(0, 0, 0, 0.62)"
+  },
+  "preto-90": {
+    "$type": "color",
+    "$value": "rgba(0, 0, 0, 0.9)"
   }
 }

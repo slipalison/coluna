@@ -149,5 +149,10 @@
   "weight-semibold": {
     "$type": "fontWeight",
     "$value": "600"
+  },
+  "weight-bold": {
+    "$type": "fontWeight",
+    "$value": "700",
+    "$description": "O rotulo da camada de vidro (ADR-030): o peso forte que a barra do iOS usa sobre fundo que muda."
   }
 }

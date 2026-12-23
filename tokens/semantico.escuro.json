@@ -163,6 +163,91 @@
     "grain-opacity": {
       "$type": "other",
       "$value": "0.05"
+    },
+    "glass-tint": {
+      "$type": "color",
+      "$value": "rgba(24, 32, 35, 0.04)",
+      "$description": "A tinta minima do vidro da camada de baixo (ADR-030)."
+    },
+    "glass-filter": {
+      "$type": "other",
+      "$value": "blur(2px) saturate(170%) brightness(0.82)",
+      "$description": "O vidro: 2px de desfoque, FIXO, nunca animado."
+    },
+    "glass-spec": {
+      "$type": "other",
+      "$value": "linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.12) 80%, rgba(255, 255, 255, 0.45))",
+      "$description": "O fio especular de 1px."
+    },
+    "glass-shade": {
+      "$type": "other",
+      "$value": "inset 0 -5px 8px -7px rgba(0, 0, 0, 0.22)",
+      "$description": "A sombra interna curta, embaixo."
+    },
+    "glass-shadow": {
+      "$type": "other",
+      "$value": "0 16px 40px -14px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.4)",
+      "$description": "A sombra do vidro que flutua."
+    },
+    "glass-ink-on-dark": {
+      "$type": "color",
+      "$value": "{branco}",
+      "$description": "A tinta do rotulo e do icone do vidro quando o que passa por baixo e escuro. Fixa nos dois temas."
+    },
+    "glass-ink-on-light": {
+      "$type": "color",
+      "$value": "{preto}",
+      "$description": "A tinta do vidro quando o que passa por baixo e claro. Fixa nos dois temas."
+    },
+    "glass-halo-on-dark": {
+      "$type": "color",
+      "$value": "{preto-62}",
+      "$description": "O halo atras da tinta clara: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,54; ADR-030)."
+    },
+    "glass-halo-on-light": {
+      "$type": "color",
+      "$value": "{branco-56}",
+      "$description": "O halo atras da tinta escura: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,46)."
+    },
+    "glass-halo-strong-on-dark": {
+      "$type": "color",
+      "$value": "{preto-90}",
+      "$description": "O halo forte: fundo misto e, sempre, a aba ativa, cujo destaque e a cor da hora (4,5:1 a todo minuto)."
+    },
+    "glass-halo-strong-on-light": {
+      "$type": "color",
+      "$value": "{branco-92}",
+      "$description": "O halo forte atras da tinta escura e do destaque escuro."
+    },
+    "pill-on-dark-1": {
+      "$type": "color",
+      "$value": "{preto-38}",
+      "$description": "A pilula da aba ativa sobre fundo escuro: uma area mais escura, nunca cor chapada. Vale pelo FUNDO, nao pelo tema."
+    },
+    "pill-on-light-1": {
+      "$type": "color",
+      "$value": "{preto-10}",
+      "$description": "A pilula da aba ativa sobre fundo claro."
+    },
+    "glass-ink": {
+      "$type": "color",
+      "$value": "{branco}",
+      "$description": "A tinta do vidro antes da primeira amostra: a do tema."
+    },
+    "glass-halo": {
+      "$type": "color",
+      "$value": "{preto-62}",
+      "$description": "O halo antes da primeira amostra."
+    },
+    "glass-halo-strong": {
+      "$type": "color",
+      "$value": "{preto-90}",
+      "$description": "O halo forte antes da primeira amostra."
+    },
+    "glass-pill": {
+      "$type": "color",
+      "$value": "{preto-38}",
+      "$description": "A pilula antes da primeira amostra."
     }
   }
 }

@@ -10,8 +10,8 @@ const ABAS = [
 ] as const;
 
 /**
- * A barra de abas, opaca, sobre o conteúdo. O vidro do "Relógio de Sol" é da
- * F4 do Basalto, e não entra na 2.0 (ADR-022).
+ * A barra de abas, opaca, sobre o conteúdo. A cápsula de vidro é esta mesma
+ * peça com `variant="glass"`: veja `Moléculas/Vidro` (ADR-030).
  *
  * A aba atual muda de **cor**, de **peso** e ganha `aria-current="page"`. Três
  * sinais para a mesma informação, e é de propósito: cor sozinha não é sinal

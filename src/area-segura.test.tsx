@@ -24,6 +24,7 @@ import {
   soOsTokensDeclaram,
   BARRA_DE_ACAO,
   RECUO_COM_AVISO,
+  VIDRO,
 } from "./test/folha";
 
 /**
@@ -263,6 +264,8 @@ it("sem área segura a reserva da tela com barra continua 104px, e cresce o que 
     RESERVA,
     BARRA_DE_ACAO.reserva,
     BARRA_DE_ACAO.reservaComAbas,
+    // E a da camada de vidro (ADR-030), provada em `vidro.test.tsx`.
+    VIDRO.reserva,
   ]);
 
   // O termo `max(...)` da reserva é o MESMO texto do rodapé da barra: se um
@@ -420,6 +423,8 @@ it("a altura da faixa do relógio é pública e declarada só no :root, a partir
       "scroll-padding-bottom",
       // O aviso aberto soma a altura dele ao recuo de baixo (ADR-025, adendo).
       "--co-toast-reserve",
+      // A altura da camada de vidro (ADR-030).
+      "--co-glass-height",
     ],
   ]);
 
@@ -610,7 +615,16 @@ it("só a faixa, o recuo da rolagem e a folha de altura cheia leem a altura dela
   // A terceira, desde a 1.13.0: a folha de altura cheia deixa a faixa do véu
   // ABAIXO do relógio (ADR-020). Ela é da janela, como a faixa, e lê a altura
   // resolvida no `:root`, e não a área de cima que o consumidor zera.
-  expect(leem).toEqual([`:root ${RECUO}`, ".co-screen__statusbar height", '.co-sheet[data-size="full"] height']);
+  // E, com a camada de vidro (ADR-030), a borda de rolagem do topo, que continua
+  // a faixa por 24px (a altura e o degradê dela), e o recuo que a soma.
+  expect(leem).toEqual([
+    `:root ${RECUO}`,
+    ".co-screen__statusbar height",
+    '.co-sheet[data-size="full"] height',
+    ".co-glass-edge height",
+    ".co-glass-edge background",
+    `${VIDRO.recuo} ${RECUO}`,
+  ]);
   expect(bloco('.co-sheet[data-size="full"]').filter(([, v]) => /--co-safe-|safe-area-inset/.test(v))).toEqual([]);
   expect(bloco(FAIXA).filter(([, v]) => /--co-safe-|safe-area-inset/.test(v))).toEqual([]);
   expect(
@@ -650,6 +664,15 @@ it("só a faixa, o recuo da rolagem e a folha de altura cheia leem a altura dela
       // Desde o cartão #182, o aviso passageiro (ADR-025): ele flutua dentro
       // da área segura, e acima das abas e da barra de ação pelo mesmo termo
       // `max(...)` delas.
+      // A camada de vidro (ADR-030): os lados, o recuo de baixo, e a reserva, o
+      // recuo da rolagem e o aviso pelo mesmo termo dele.
+      `${VIDRO.camada} right`,
+      `${VIDRO.camada} bottom`,
+      `${VIDRO.camada} left`,
+      `${VIDRO.reserva} --co-screen-bottom`,
+      `${VIDRO.recuo} scroll-padding-bottom`,
+      `${VIDRO.aviso} bottom`,
+      `${VIDRO.recuoComAviso} scroll-padding-bottom`,
       ".co-toast bottom",
       ".co-toast left",
       ".co-toast right",
@@ -688,6 +711,8 @@ it("o foco do teclado não fica atrás da faixa: o :root recua a rolagem pela al
   const daFolha = (onde: string) => onde.startsWith(".co-sheet__body:has(");
   expect(recuos.filter(([onde, p]) => p !== "scroll-padding-bottom" && !daFolha(onde ?? ""))).toEqual([
     [":root", RECUO, "calc(var(--co-statusbar-height) * 4 / 3)"],
+    // Com a camada de vidro, mais a borda de rolagem de 24px (ADR-030).
+    [VIDRO.recuo, RECUO, "calc(var(--co-statusbar-height) * 4 / 3 + var(--co-space-24))"],
   ]);
   expect(recuos.filter(([onde]) => daFolha(onde ?? "")).map(([onde, p]) => [onde, p])).toEqual([
     [".co-sheet__body:has(.co-search-field)", RECUO],
@@ -699,6 +724,8 @@ it("o foco do teclado não fica atrás da faixa: o :root recua a rolagem pela al
     BARRA_DE_ACAO.recuo,
     BARRA_DE_ACAO.recuoComAmbas,
     ...Object.values(RECUO_COM_AVISO),
+    VIDRO.recuo,
+    VIDRO.recuoComAviso,
   ]);
 
   // O MESMO texto da altura da faixa: lê a propriedade que sobrevive ao zero

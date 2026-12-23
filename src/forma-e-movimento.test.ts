@@ -94,18 +94,27 @@ describe("a forma", () => {
       .filter((regra) => regra.declaracoes.some(([p, v]) => p === "box-shadow" && v !== "none"))
       .map((regra) => [lugar(regra), Object.fromEntries(regra.declaracoes)["box-shadow"]]);
 
-  it("a sombra fica só no que flutua: a folha, o aviso passageiro aberto, e o degrau curto do destino atual do trilho", () => {
+  it("a sombra fica só no que flutua: a folha, o aviso passageiro aberto, a camada de vidro e o degrau curto do destino atual do trilho", () => {
     expect(comSombra(REGRAS)).toEqual([
       [".co-sheet", "var(--co-shadow-float)"],
       ['.co-rail__item[aria-current="page"]', "var(--co-shadow-lift)"],
       ['.co-toast[data-open="true"]', "var(--co-shadow-float)"],
+      // A camada de vidro (ADR-030), que flutua: a sombra dela, a interna curta,
+      // o esfumado do halo e o anel interno do foco. Sólida, as duas primeiras saem.
+      [".co-glass", "var(--co-glass-solid-shadow, var(--co-glass-shadow))"],
+      [".co-glass::before", "var(--co-glass-solid-shadow, var(--co-glass-shade))"],
+      [".co-glass-ink::before", "0 0 var(--co-space-4) var(--co-space-2) var(--co-glass-ink-halo)"],
+      [
+        ".co-glass-layer .co-glass-item:focus-visible",
+        "inset 0 0 0 6px var(--co-glass-solid-bg, var(--co-glass-item-strong))",
+      ],
     ]);
   });
 
   it("a isca: um cartão com sombra reprova", () => {
     const cartao: Regra = { profundidade: 0, seletores: [".co-group"], declaracoes: [["box-shadow", "var(--co-shadow-float)"]] };
     expect(comSombra([...REGRAS, cartao])).toContainEqual([".co-group", "var(--co-shadow-float)"]);
-    expect(comSombra([...REGRAS, cartao])).toHaveLength(4);
+    expect(comSombra([...REGRAS, cartao])).toHaveLength(8);
   });
 
   it("nada de barra colorida na lateral: nenhum border-left nem border-right de cor", () => {

@@ -94,6 +94,8 @@ const REGRAS_DE_LETRA: Readonly<Record<string, Papel>> = {
   ".co-chip": "legenda",
   ".co-tabs__tab": "secundario",
   ".co-tabbar__item": "aba",
+  // A cápsula de vidro e a ação ao lado dela: a exceção única da barra (ADR-030).
+  ".co-capsule__item, .co-glass-action": "aba",
   ".co-input__unit": "legenda",
   ".co-field__error, .co-group__error": "secundario",
   ".co-search__count": "legenda",
@@ -200,13 +202,13 @@ describe("o piso de letra na folha", () => {
     expect(esperados.filter((s) => !comLetraNaFolha.has(s))).toEqual([]);
   });
 
-  it("só o rótulo da barra de abas fica abaixo de 12px", () => {
+  it("só o rótulo da barra de abas, opaca ou de vidro, fica abaixo de 12px", () => {
     const miudas = REGRAS.flatMap((regra) =>
       regra.declaracoes
         .filter(([p, v]) => p === "font-size" && v !== "inherit" && avaliar(v, TOKENS) < PISO.legenda)
         .map(() => lugar(regra)),
     );
-    expect(miudas).toEqual([".co-tabbar__item"]);
+    expect(miudas).toEqual([".co-tabbar__item", ".co-capsule__item, .co-glass-action"]);
   });
 
   it.each([

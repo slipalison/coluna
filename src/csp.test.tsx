@@ -325,6 +325,13 @@ const MONTAGENS: Record<string, () => ReactNode> = {
   ),
   StepProgress: () => <coluna.StepProgress step={3} total={9} />,
   Stepper: () => <coluna.Stepper label="Porções" value={2} onChange={nada} />,
+  TaskBar: () => (
+    <coluna.TaskBar
+      position="static"
+      primary={{ label: "Guardar", onClick: nada }}
+      secondary={{ label: "Descartar", icon: "close", onClick: nada }}
+    />
+  ),
   TabBar: () => (
     <coluna.TabBar
       label="Navegação"
