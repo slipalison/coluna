@@ -1,0 +1,84 @@
+# ADR-030 — O vidro da camada da base
+
+**Data:** 2026-12-22
+**Status:** aceito
+**Cartão:** [slipalison/basalto#210](https://github.com/slipalison/basalto/issues/210), parte (b)
+
+## Contexto
+
+O protótipo aprovado do "Relógio de Sol" tem, no celular, uma camada de vidro quase transparente embaixo: a cápsula das
+abas, com a ação da tela ao lado, ou, na tela de tarefa, a barra com a ação principal. O ADR-022 deixou o vidro de
+fora da 2.0, e o ADR-027 trouxe a cara do protótipo sem ele.
+
+O risco do vidro é o contraste. O que passa por baixo é o conteúdo, e ninguém o escolhe: um rótulo de 11 px pode cair
+sobre uma foto, sobre texto ou no limite entre o claro e o escuro. A guarda de UX do Basalto captura a camada e mede
+**cada pixel** da faixa do texto (4,5:1) e da caixa do ícone (3:1), com o halo contando como fundo.
+
+## Decisão
+
+1. **A cápsula é a `TabBar` com `variant="glass"`**, e não um componente novo: o app troca uma prop, e a barra opaca
+   fica para quem não quer vidro. Sem a prop, a árvore é a de antes. A `TabBar` ganha também `solid` (o "Menu sólido"
+   do app) e `action`, a ação da tela ao lado, com o mesmo formato do `screenAction` do `ScreenHeader`: a tela a
+   descreve uma vez, e o app a põe na cápsula (celular) ou no cabeçalho (desktop). `label` é o nome inteiro, que o
+   leitor de tela diz; `shortLabel` é o que se vê, e está contido nele (WCAG 2.5.3).
+2. **A barra de tarefa é a `TaskBar`**, nova: uma ação principal e no máximo uma secundária, por tipo. É a camada do
+   ADR-013, agora de vidro, e vai no `tabBar` ou no `actionBar` da `Screen`, que não muda de props.
+3. **O halo garante o piso, e a amostra só escolhe o lado.** Atrás de cada ícone com rótulo há uma área suave na cor
+   oposta à da tinta, que cobre a faixa inteira. O halo comum (62 % de preto ou 56 % de branco) fecha 4,5:1 sobre
+   qualquer fundo; os pisos da conta são 54 % e 46 %. O forte (90 % e 92 %) vale no fundo misto e, sempre, na aba
+   ativa, cujo destaque é a cor da hora. O protótipo desenhava o halo como contorno de texto, e entre as letras ficava
+   o fundo cru. A folga é maior que o canto: com 4 por 2 px, o arredondado de 14 px deixava a ponta do rótulo largo no
+   fundo cru (1,6:1 medido no navegador). Com os rótulos apertados (`data-tight`), o halo perde o esfumado, para
+   não cobrir a ponta do vizinho, e, se partes iguais não bastam, cada aba tem a largura do rótulo mais a do halo.
+   Com a letra ampliada (`data-tall`), o canto da camada cai de 30 para 20 px: na curva de 30, a quina do rótulo da
+   ponta ficava fora do vidro (1,0:1 medido a 200 %).
+4. **A tinta é branca ou preta, uma por item**, a de melhor *pior* contraste nos pontos amostrados. A amostra usa
+   `elementFromPoint` e o estilo computado, sem ler pixel. Fundo que não se lê (foto, degradê) vale os dois extremos.
+   O intervalo é de 220 ms ou 8 vezes o custo da última passada, o que for maior, e nada se amostra em rolagem rápida:
+   só a passada final. Como o halo já garante o piso, uma amostra atrasada muda a estética, e não a leitura.
+5. **O destaque da aba ativa tem luminosidade fixa por fundo** (0,645 no escuro, 0,49 no claro), com o croma e o matiz
+   da hora. Assim ele fica a 3:1 da tinta das outras abas a todo minuto: a diferença se vê sem cor, junto com a pílula
+   e o `aria-current`. A pílula é pelo **fundo** (38 % de preto no escuro, 10 % no claro), e não pelo tema.
+6. **O sólido é um conjunto de `--co-glass-solid-*`** que toda pintura do vidro lê primeiro. Os cinco casos só as
+   declaram: a prop, `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors` e o `@supports not` com
+   as **duas** formas do `backdrop-filter`. O script pergunta à folha se `--co-glass-solid-bg` existe, para a condição
+   não ficar escrita em dois lugares. Sólida, a seleção tem contorno e pula de aba em aba.
+7. **A regra de rolagem é da peça.** Encolhe ao descer, passados 120 px, e abre ao subir; o primeiro toque na encolhida
+   só a abre; o foco do teclado que entra a abre, e ela não encolhe com ele dentro. O elástico do iOS não conta como
+   direção. Quem usa leitor de tela, sem ponteiro, vai direto à aba que escolheu.
+8. **A reserva acompanha a camada.** A `Screen`, o `scroll-padding` e o `Toast` leem o mesmo `bottom` da camada mais
+   `--co-glass-height` (60 px). Quando o texto ampliado a faz crescer, o script escreve a altura medida no `<html>`,
+   pelo CSSOM. Se os rótulos não cabem ao lado da ação, ela sobe uma linha (WCAG 1.4.4).
+9. **O contrato de medida é da folha**: `.co-glass-layer` marca a camada, `--probe-ink` deixa o texto transparente e
+   `--probe-icon` tira o desenho; o halo fica nos dois. A guarda as liga por `classList`. Por isso a tinta não tem
+   transição, e a amostra espera enquanto uma delas está ligada: no meio do caminho a guarda compararia a tinta de
+   antes com o halo de depois.
+10. **Nenhum estilo injetado** (ADR-024). Pílula e altura vão pelo CSSOM e por `element.animate()`; o resto é atributo
+    e classe.
+
+## Consequências
+
+- Encolher anima `flex-grow` e `min-width`, e não só `transform`: com `transform` o raio e os rótulos se deformariam.
+  É a exceção à regra do ADR-022, e vale só aqui, porque a camada está fora do fluxo e nada do conteúdo se move com ela.
+- O `-webkit-backdrop-filter` vai por extenso, sem o brilho do tema: o iOS anterior ao 18 não lê `var()` nele. O
+  contraste não depende disso.
+- O rótulo da cápsula e o da ação têm 11 px, na exceção que já era da barra de abas.
+- No desktop não há camada flutuante. A Coluna não olha a largura: quem monta a cápsula ou o `Rail` é o app.
+- As regras da reserva pesam mais que as das barras opacas por um `#co-nunca` dentro do `:not()`, que não casa com
+  nada. A alternativa era repetir os seletores de seis classes delas.
+
+## Como se prova
+
+- `src/tokens/contraste.test.ts`: as tintas sobre os halos em qualquer fundo, com a isca do halo mais fraco; o destaque
+  da ativa a todo minuto, nos dois caminhos de volta ao sRGB; os pares do sólido; e o modelo da amostra igual ao filtro
+  da folha.
+- `src/molecules/vidro-tinta.test.ts` e `vidro-vigia.test.ts`: a escolha de tinta com fundos computados simulados, o
+  intervalo, a rolagem e a altura.
+- `src/vidro.test.tsx`: Tab e `aria-current`, primeiro toque, foco que abre, arrasto, ordem do foco, os cinco casos, as
+  duas formas no `@supports` e as classes de medida. `src/csp.test.tsx` cobre a `TabBar` de vidro e a `TaskBar`.
+
+## O que não cobre
+
+O happy-dom não pinta, não faz layout e não avalia as mídias. O pixel sobre fundo real, as mídias do sistema e o iPhone
+são do cartão [#211](https://github.com/slipalison/basalto/issues/211), com a guarda do Basalto. A medida feita com uma
+cópia dela, fora da suíte, está no PR.

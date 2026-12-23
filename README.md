@@ -210,7 +210,8 @@ A curva organiza os blocos; a aresta viva continua onde o desenho tem textura, e
 
 `Dot` é sempre `aria-hidden`. `MacroBar` renderiza ponto, **nome** e
 **quantidade** — os três, sempre. `TabBar` marca a aba atual com a cor da hora,
-**peso** e `aria-current`. `ListRow` com `mark` vira `role="radio"`, e não um
+**peso** e `aria-current`; na cápsula de vidro, com a pílula e 3:1 de luminância
+contra as outras. `ListRow` com `mark` vira `role="radio"`, e não um
 botão que só parece marcado.
 
 Junto vem um piso de token: **`--co-ink-3` é o texto menos contrastado que o
@@ -234,7 +235,7 @@ quantidade vão sempre ao lado.
 `SegmentedControl` `Stepper` `ScreenHeader` `PageHeader` `TabBar` `Rail`
 `NavList` `Pager` `Field` `Sheet` `Legend` `Ruler` `Disclosure` `EmptyState`
 `Diff` `Deck` `Tabs` `Plate` `RecipeCard` `Toast` `Skeleton` `DayLine`
-`DayDial` `StepProgress` `MacroSplit`
+`DayDial` `StepProgress` `MacroSplit` `TaskBar`
 
 **Classe** — `co-hexmesh`, a malha de hexágonos atrás de um palco.
 
@@ -478,6 +479,30 @@ Alguns que merecem nota:
   reordenar) e o relógio de 24 h (`role="img"`, cujo nome lista os arcos na
   ordem). Nenhuma calcula: a fatia, as kcal e os textos chegam prontos
   ([ADR-026](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)).
+- **A camada de vidro** ([ADR-030](docs/adr/030-o-vidro-da-camada-da-base.md)): a
+  cápsula das abas é a `TabBar` com `variant="glass"`, com `action` (a ação da
+  tela, o mesmo objeto do `screenAction`) e `solid` (o "Menu sólido"). Na tela
+  de tarefa, a `TaskBar` fica no lugar dela, com `primary` e no máximo uma
+  `secondary`. As duas vão no `tabBar` da `Screen`, que reserva o espaço:
+
+  ```tsx
+  <Screen
+    tabBar={
+      emTarefa ? (
+        <TaskBar primary={{ label: "Guardar", onClick: guardar }} secondary={{ label: "Descartar", onClick: descartar }} />
+      ) : (
+        <TabBar variant="glass" label="Principal" items={destinos} value={atual} onChange={ir} solid={menuSolido}
+          action={{ label: "Criar receita à mão", shortLabel: "Criar", icon: "fill-plus", onClick: criar }} />
+      )
+    }
+  >
+    {tela}
+  </Screen>
+  ```
+
+  Quem mede o contraste na captura liga por `classList`, na `.co-glass-layer`,
+  as classes `co-glass-layer--probe-ink` e `co-glass-layer--probe-icon`: elas
+  apagam a tinta e deixam o halo.
 - **As peças da cara do protótipo** ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md)):
   a marca (`Brand`, o hexágono da roda do sol e o nome), a malha (`co-hexmesh`,
   só classe), o ícone em hexágono (`HexIcon`, decorativo), os ícones do trilho
@@ -602,3 +627,6 @@ a esteira reprova o que estiver fora.
 - [ADR-025 — o prato, o cartão de receita, o aviso com "Desfazer" e o esqueleto](docs/adr/025-o-prato-o-cartao-o-aviso-e-o-esqueleto.md)
 - [ADR-026 — o hexágono da hora, a linha do dia e o relógio do dia](docs/adr/026-o-hexagono-a-linha-e-o-relogio-do-dia.md)
 - [ADR-027 — as peças da cara do protótipo, sem o vidro](docs/adr/027-as-pecas-da-cara-do-prototipo.md)
+- [ADR-028 — o número que rola, o carrossel de opções e a refeição feita](docs/adr/028-o-que-o-hoje-acrescenta.md)
+- [ADR-029 — o centro do relógio do dia com o texto ampliado](docs/adr/029-o-centro-do-relogio-com-texto-ampliado.md)
+- [ADR-030 — o vidro da camada da base](docs/adr/030-o-vidro-da-camada-da-base.md)
