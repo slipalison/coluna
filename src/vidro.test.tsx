@@ -496,6 +496,27 @@ describe("o vidro", () => {
     expect(daRegra(".co-glass")["border-radius"]).toBe("var(--co-glass-radius)");
   });
 
+  it("separa as duas ações da barra de tarefa por 16px, lado a lado e uma sobre a outra", () => {
+    // O `gap` escreve as linhas primeiro; com um valor só, ele vale nos dois eixos.
+    const vaos = (gap: string) => {
+      const [linhas = 0, colunas = linhas] = partes(gap).map((v) => avaliar(v, SEM_AREA));
+      return { linhas, colunas };
+    };
+    const bastam = (gap: string) => Object.values(vaos(gap)).every((v) => v >= 16);
+    const barra = daRegra(".co-task-bar");
+    expect(vaos(barra["gap"] ?? "")).toEqual({ linhas: 16, colunas: 16 });
+    // As iscas: os 4px da 2.5.0, e o conserto num eixo só.
+    expect(bastam("var(--co-space-4)")).toBe(false);
+    expect(bastam("var(--co-space-4) var(--co-space-16)")).toBe(false);
+    expect(bastam("var(--co-space-16) var(--co-space-4)")).toBe(false);
+    // Nenhuma outra regra mexe no vão, e a borda de dentro continua nos 4px.
+    const comVao = REGRAS.filter(
+      (r) => r.seletores.some((s) => /\.co-task-bar(?![\w-])/.test(s)) && nomes(r.declaracoes).some((p) => /(^|-)gap$/.test(p)),
+    );
+    expect(comVao.map((r) => r.seletores)).toEqual([[".co-task-bar"]]);
+    expect(avaliar(barra["padding"] ?? "", SEM_AREA)).toBe(4);
+  });
+
   it("fica a 8px da área segura, nunca a menos de 12 da borda, e a tela reserva o lugar dela", () => {
     const de = (seletor: string, propriedade: string) => daRegra(seletor)[propriedade] ?? "";
     const iphone = aparelho(59, 0, 34, 0);
