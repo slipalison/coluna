@@ -125,6 +125,9 @@ export { Stepper } from "./molecules/Stepper";
 export type { StepperProps } from "./molecules/Stepper";
 export { TabBar } from "./molecules/TabBar";
 export type { TabBarProps, TabItem } from "./molecules/TabBar";
+export type { ScreenAction } from "./molecules/GlassLayer";
+export { TaskBar } from "./molecules/TaskBar";
+export type { TaskAction, TaskBarProps } from "./molecules/TaskBar";
 export { Tabs } from "./molecules/Tabs";
 export type { TabsItem, TabsProps } from "./molecules/Tabs";
 

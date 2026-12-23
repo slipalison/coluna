@@ -211,6 +211,10 @@
    * montado, pelo mesmo motivo de `--co-actionbar-height`. Declarada SÓ aqui. */
   --co-toast-reserve: calc(var(--co-border-width) * 2 + var(--co-space-4) * 2 + var(--co-space-8) * 2
     + var(--co-text-17) * var(--co-leading-normal) * 3);
+  /* A altura da camada de vidro (ADR-030), para a reserva da tela e o recuo da
+   * rolagem. Quando o texto ampliado a faz crescer, o script escreve a medida no
+   * `<html>`, pelo CSSOM, e os dois a acompanham. */
+  --co-glass-height: 60px;
 }
 
 /* ----------------------------------------------------------------- tela --- */
@@ -538,7 +542,15 @@ div.co-sheet-overlay {
   animation: co-acao-armando 400ms step-end;
 }
 
+/* A camada de vidro (ADR-030): os destinos, a ação ao lado e a barra de tarefa. */
+.co-glass-layer .co-glass-item,
+.co-glass-layer .co-task-bar__action {
+  animation: co-acao-armando 400ms step-end;
+}
+
 :root:has(.co-sheet-overlay) .co-tabbar .co-tabbar__item,
+:root:has(.co-sheet-overlay) .co-glass-layer .co-glass-item,
+:root:has(.co-sheet-overlay) .co-glass-layer .co-task-bar__action,
 :root:has(.co-sheet-overlay) .co-screen__actionbar button,
 :root:has(.co-sheet-overlay) .co-screen__actionbar a,
 :root:has(.co-sheet-overlay) .co-screen__actionbar [role="button"] {
@@ -4282,6 +4294,518 @@ fieldset.co-nav-list {
   }
 }
 
+/* ---------------------------------------------------- a camada de vidro --- */
+
+/*
+ * A camada de baixo do celular, de vidro (ADR-030): a cápsula das abas com a
+ * ação da tela ao lado, ou a barra de tarefa. UMA camada flutuante, no recuo da
+ * área segura mais 8px. No desktop ela não existe: o `Rail` fica, e a ação vai
+ * no `ScreenHeader`; quem decide é o app, que monta uma ou outra.
+ *
+ * `.co-glass-layer` é o marcador que a guarda de UX do Basalto procura.
+ *
+ * O VIDRO é quase transparente: 2px de desfoque, fixo, e quase nenhuma tinta.
+ * Quem garante o contraste não é ele, é o HALO atrás de cada rótulo e ícone,
+ * na cor oposta à da tinta: a do halo comum fecha 4,5:1 sobre QUALQUER fundo, e
+ * a do forte, o destaque da aba ativa (`tokens/contraste.test.ts`). A amostra
+ * (`vidro-vigia.ts`) escolhe só o lado, `data-ink`, e a força, `data-halo`.
+ *
+ * O SÓLIDO é um conjunto de `--co-glass-solid-*`, que toda regra daqui lê
+ * primeiro. Cada um dos cinco casos só as declara; o script pergunta à folha
+ * se `--co-glass-solid-bg` existe, e não repete condição nenhuma.
+ */
+.co-glass-layer {
+  --co-glass-radius: calc(var(--co-space-10) * 3);
+  position: fixed;
+  right: max(var(--co-space-16), var(--co-safe-right));
+  bottom: max(var(--co-space-12), calc(var(--co-safe-bottom) + var(--co-space-8)));
+  left: max(var(--co-space-16), var(--co-safe-left));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--co-space-8);
+  font-family: var(--co-font-body);
+  /* O vão entre as peças deixa o toque passar ao conteúdo. */
+  pointer-events: none;
+}
+
+.co-glass-layer[data-position="absolute"] {
+  position: absolute;
+}
+
+.co-glass-layer[data-position="static"] {
+  position: static;
+}
+
+.co-glass-layer > * {
+  pointer-events: auto;
+}
+
+/* Enquanto dura a amostra do fundo, `elementFromPoint` atravessa a camada. */
+.co-glass-layer--sampling,
+.co-glass-layer--sampling * {
+  pointer-events: none !important;
+}
+
+.co-glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--co-glass-radius);
+  box-shadow: var(--co-glass-solid-shadow, var(--co-glass-shadow));
+}
+
+.co-glass::before,
+.co-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/*
+ * O desfoque com prefixo é o do iOS anterior ao 18, que não lê `var()` nele:
+ * por isso o valor vai por extenso, sem o brilho do tema. O contraste não
+ * depende dele.
+ */
+.co-glass::before {
+  border: var(--co-glass-solid-edge, 0 solid transparent);
+  background: var(--co-glass-solid-bg, var(--co-glass-tint));
+  -webkit-backdrop-filter: blur(2px) saturate(170%);
+  backdrop-filter: var(--co-glass-solid-filter, var(--co-glass-filter));
+  box-shadow: var(--co-glass-solid-shadow, var(--co-glass-shade));
+}
+
+/* O fio especular de 1px: a máscara deixa só a borda do degradê. O `#000` dela
+ * não é cor que chega à tela, só alfa. */
+.co-glass::after {
+  padding: var(--co-border-width);
+  background: var(--co-glass-solid-spec, var(--co-glass-spec));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* A tinta, o halo, a pílula e o destaque de cada item. Antes da primeira
+ * amostra, os do tema. */
+.co-glass-item {
+  --co-glass-item-ink: var(--co-glass-ink);
+  --co-glass-item-halo: var(--co-glass-halo);
+  --co-glass-item-strong: var(--co-glass-halo-strong);
+  --co-glass-item-pill: var(--co-glass-pill);
+  --co-glass-item-accent: var(--co-hora-ink);
+}
+
+.co-glass-item[data-ink="light"] {
+  --co-glass-item-ink: var(--co-glass-ink-on-dark);
+  --co-glass-item-halo: var(--co-glass-halo-on-dark);
+  --co-glass-item-strong: var(--co-glass-halo-strong-on-dark);
+  --co-glass-item-pill: var(--co-pill-on-dark-1);
+  --co-glass-item-accent: var(--co-glass-accent-on-dark);
+}
+
+.co-glass-item[data-ink="dark"] {
+  --co-glass-item-ink: var(--co-glass-ink-on-light);
+  --co-glass-item-halo: var(--co-glass-halo-on-light);
+  --co-glass-item-strong: var(--co-glass-halo-strong-on-light);
+  --co-glass-item-pill: var(--co-pill-on-light-1);
+  --co-glass-item-accent: var(--co-glass-accent-on-light);
+}
+
+/*
+ * O rótulo e o ícone, com o halo atrás dos dois. O halo é uma área suave na cor
+ * oposta à da tinta, e cobre a caixa INTEIRA do texto e do ícone, com folga: a
+ * guarda mede cada pixel da faixa, e um contorno só em volta da letra deixaria
+ * os vãos com o fundo cru. Ele é fundo, e não sombra de texto: as classes de
+ * medida apagam a tinta, e ele fica.
+ */
+.co-glass-ink {
+  --co-glass-ink-halo: var(--co-glass-solid-halo, var(--co-glass-item-halo));
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--co-space-2);
+  color: var(--co-glass-solid-ink, var(--co-glass-item-ink));
+  /* A linha é mais alta que a letra (1,2 na Figtree): a faixa do texto fica
+   * inteira dentro da caixa que o halo cobre, em qualquer tamanho. */
+  line-height: var(--co-leading-snug);
+  white-space: nowrap;
+  transition: transform var(--co-duration-press) var(--co-ease-settle);
+}
+
+.co-glass-ink::before {
+  content: "";
+  position: absolute;
+  /* A folga é o que põe a quina do texto e a do ícone dentro do canto
+   * arredondado: com menos, a ponta do rótulo ficava no fundo cru. */
+  inset: calc(var(--co-space-4) * -1) calc(var(--co-space-6) * -1);
+  z-index: -1;
+  border-radius: var(--co-radius-control);
+  background: var(--co-glass-ink-halo);
+  box-shadow: 0 0 var(--co-space-4) var(--co-space-2) var(--co-glass-ink-halo);
+}
+
+.co-glass-item[data-halo="strong"] .co-glass-ink {
+  --co-glass-ink-halo: var(--co-glass-solid-halo, var(--co-glass-item-strong));
+}
+
+.co-glass-item:active .co-glass-ink {
+  transform: scale(0.92);
+}
+
+/* O anel do foco sobre um fundo que ninguém escolheu: a tinta do item, com o
+ * halo forte dos dois lados dela. Por dentro, para a cápsula não o recortar. */
+.co-glass-layer .co-glass-item:focus-visible {
+  outline: 2px solid var(--co-glass-solid-ink, var(--co-glass-item-ink));
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 6px var(--co-glass-solid-bg, var(--co-glass-item-strong));
+}
+
+/* -------------------------------------------------------------- a cápsula -- */
+
+/*
+ * Encolher e abrir são UM movimento: a largura da cápsula e a das abas, no
+ * mesmo tempo e na mesma curva. A largura anima, e a exceção à regra de só
+ * animar `transform` e `opacity` é medida (ADR-030): a camada está fora do
+ * fluxo, e nada do conteúdo se move com ela.
+ */
+.co-capsule {
+  display: flex;
+  flex: 1 1 0;
+  min-width: calc(var(--co-target-min) + var(--co-space-24));
+  min-height: 60px;
+  padding: var(--co-space-4);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: flex-grow var(--co-duration-slow) var(--co-ease-settle);
+}
+
+.co-capsule__item,
+.co-glass-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--co-text-11);
+  font-weight: var(--co-weight-bold);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.co-capsule__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: var(--co-target-min);
+  min-height: 52px;
+  padding: 0;
+  border-radius: calc(var(--co-glass-radius) - var(--co-space-4));
+  transition: flex-grow var(--co-duration-slow) var(--co-ease-settle),
+    min-width var(--co-duration-slow) var(--co-ease-settle),
+    opacity var(--co-duration-quick) var(--co-ease-settle);
+}
+
+/*
+ * A pílula: uma área mais escura e translúcida, dentro da aba ativa, por baixo
+ * dos rótulos de TODAS as abas. A opacidade é a do FUNDO debaixo dela (38% no
+ * escuro, 10% no claro), e não a do tema.
+ */
+.co-capsule__pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: var(--co-control-width) solid var(--co-glass-solid-line, transparent);
+  border-radius: inherit;
+  background: var(--co-glass-solid-pill, var(--co-glass-item-pill));
+}
+
+/*
+ * A aba ativa: a pílula, o destaque na cor da hora e `aria-current`. A cor não
+ * é o único sinal: o destaque fica a 3:1 de luminância da tinta das outras.
+ * Durante o arrasto, quem se acende é a aba debaixo da pílula (`data-hot`).
+ */
+.co-capsule:not([data-dragging]) .co-capsule__item[aria-current="page"] .co-glass-ink,
+.co-capsule__item[data-hot] .co-glass-ink {
+  --co-glass-ink-halo: var(--co-glass-solid-halo, var(--co-glass-item-strong));
+  color: var(--co-glass-solid-current, var(--co-glass-item-accent));
+}
+
+.co-glass-layer[data-compact="true"] .co-capsule {
+  flex-grow: 0;
+}
+
+.co-glass-layer[data-compact="true"] .co-capsule__item:not([aria-current="page"]) {
+  flex-grow: 0;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.co-glass-action {
+  flex: 0 0 auto;
+  min-width: 60px;
+  min-height: 60px;
+  padding: 0 var(--co-space-14);
+  /* O halo não passa da borda do botão. */
+  overflow: hidden;
+}
+
+/* Com o texto ampliado, os rótulos não cabem ao lado da ação: ela sobe uma
+ * linha, e nenhum é cortado (WCAG 1.4.4). A ordem do foco continua a mesma. */
+.co-glass-layer[data-stacked] {
+  flex-wrap: wrap-reverse;
+}
+
+.co-glass-layer[data-stacked]:not([data-compact="true"]) .co-capsule {
+  flex-basis: 100%;
+}
+
+/* Com a letra ampliada, a quina do primeiro e a do último rótulo sairiam da
+ * curva de 30px, para o fundo cru: o canto diminui. */
+.co-glass-layer[data-tall] {
+  --co-glass-radius: var(--co-space-20);
+}
+
+/* Apertadas, o halo perde o esfumado, para não cobrir a ponta do rótulo vizinho
+ * com a outra cor. */
+.co-glass-layer[data-tight] .co-capsule .co-glass-ink::before {
+  box-shadow: none;
+}
+
+/* Partes iguais não bastam: cada aba tem a largura do rótulo mais a do halo. */
+.co-glass-layer[data-tight="label"] .co-capsule__item[aria-current="page"],
+.co-glass-layer[data-tight="label"]:not([data-compact="true"]) .co-capsule__item {
+  flex-basis: auto;
+  padding: 0 var(--co-space-6);
+}
+
+/* ------------------------------------------------------ a barra de tarefa -- */
+
+/* Um `fieldset`: o grupo com nome, sem a moldura e a margem do navegador. */
+.co-task-bar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--co-space-4);
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  min-height: 60px;
+  padding: var(--co-space-4);
+}
+
+.co-glass-layer .co-task-bar .co-task-bar__action {
+  flex: 1 1 auto;
+  min-width: var(--co-target-min);
+  max-width: 100%;
+  min-height: 52px;
+  padding: var(--co-space-6) var(--co-space-16);
+  border-radius: calc(var(--co-glass-radius) - var(--co-space-4));
+  /* Só o assentar do toque anima. A cor, não: no meio do caminho entre duas
+   * tintas o rótulo fica ilegível, e a medida da guarda, que apaga e devolve a
+   * tinta, leria a cor do meio. */
+  transition: transform var(--co-duration-press) var(--co-ease-settle);
+}
+
+.co-glass-layer .co-task-bar .co-task-bar__action.co-glass-item {
+  flex-grow: 0;
+}
+
+/* O rótulo comprido quebra em linhas, e a barra cresce: texto cortado não passa. */
+.co-task-bar__label {
+  min-width: 0;
+  line-height: var(--co-leading-snug);
+  white-space: normal;
+}
+
+.co-task-bar__ink {
+  flex-direction: row;
+  gap: var(--co-space-8);
+}
+
+/* O anel da principal, por dentro da pedra. */
+.co-glass-layer .co-task-bar__action:not(.co-glass-item):focus-visible {
+  outline: 2px solid var(--co-on-ink);
+  outline-offset: -4px;
+}
+
+/* Desligada, ela continua legível sobre qualquer fundo: sólida, com o limite de
+ * controle, e sem a opacidade do `Button`. O motivo fica no conteúdo. */
+.co-glass-layer .co-task-bar__action:disabled,
+.co-glass-layer .co-task-bar__action[aria-disabled="true"] {
+  --co-glass-item-ink: var(--co-ink-2);
+  --co-glass-item-halo: transparent;
+  --co-glass-item-strong: transparent;
+  border: var(--co-control-width) solid var(--co-control);
+  background: var(--co-surface);
+  color: var(--co-ink-2);
+  opacity: 1;
+}
+
+/* ----------------------------------------------------- a borda de rolagem -- */
+
+/*
+ * O degradê do topo: com a tela rolada, o conteúdo esmaece antes da borda, e
+ * não é cortado nela. Continua a faixa sob o relógio (ADR-012), 24px além da
+ * área de cima. É pintura: não recebe toque nem foco.
+ */
+.co-glass-edge {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 19;
+  height: calc(var(--co-statusbar-height) + var(--co-space-24));
+  background: linear-gradient(to bottom, var(--co-bg) 0, var(--co-bg) var(--co-statusbar-height), transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--co-duration-base) var(--co-ease-settle);
+}
+
+.co-glass-edge[data-position="absolute"] {
+  position: absolute;
+}
+
+.co-glass-edge[data-scrolled="true"] {
+  opacity: 1;
+}
+
+/* -------------------------------------------------- o contrato de medida -- */
+
+/*
+ * As duas classes que a guarda do Basalto liga por `classList` antes de
+ * capturar a camada: a tinta sai, e o halo fica, porque ele é fundo (WCAG, nota
+ * de "contrast ratio"). `--probe-ink` deixa o texto transparente;
+ * `--probe-icon` tira o desenho do ícone.
+ */
+.co-glass-layer--probe-ink,
+.co-glass-layer--probe-ink * {
+  color: transparent !important;
+}
+
+.co-glass-layer--probe-icon svg {
+  visibility: hidden !important;
+}
+
+/* -------------------------------------------------------------- o sólido --- */
+
+/*
+ * Os cinco casos: a prop `solid`, menos transparência, mais contraste, cores
+ * forçadas e navegador sem desfoque. Em todos, a superfície do tema no lugar do
+ * vidro, a tinta comum, nenhum halo, e a seleção com contorno — que pula de aba
+ * em aba em vez de deslizar.
+ *
+ * O `@supports` pergunta pelas DUAS formas: o iOS anterior ao 18 só tem a com
+ * prefixo, e só com a outra na pergunta ele cairia aqui sem precisar.
+ */
+.co-glass-layer[data-solid="true"] {
+  --co-glass-solid-bg: var(--co-surface);
+  --co-glass-solid-filter: none;
+  --co-glass-solid-spec: none;
+  --co-glass-solid-shadow: none;
+  --co-glass-solid-edge: var(--co-border-width) solid var(--co-control);
+  --co-glass-solid-ink: var(--co-ink);
+  --co-glass-solid-halo: transparent;
+  --co-glass-solid-pill: var(--co-surface-2);
+  --co-glass-solid-line: var(--co-ink);
+  --co-glass-solid-current: var(--co-ink);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .co-glass-layer {
+    --co-glass-solid-bg: var(--co-surface);
+    --co-glass-solid-filter: none;
+    --co-glass-solid-spec: none;
+    --co-glass-solid-shadow: none;
+    --co-glass-solid-edge: var(--co-border-width) solid var(--co-control);
+    --co-glass-solid-ink: var(--co-ink);
+    --co-glass-solid-halo: transparent;
+    --co-glass-solid-pill: var(--co-surface-2);
+    --co-glass-solid-line: var(--co-ink);
+    --co-glass-solid-current: var(--co-ink);
+  }
+}
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .co-glass-layer {
+    --co-glass-solid-bg: var(--co-surface);
+    --co-glass-solid-filter: none;
+    --co-glass-solid-spec: none;
+    --co-glass-solid-shadow: none;
+    --co-glass-solid-edge: var(--co-border-width) solid var(--co-control);
+    --co-glass-solid-ink: var(--co-ink);
+    --co-glass-solid-halo: transparent;
+    --co-glass-solid-pill: var(--co-surface-2);
+    --co-glass-solid-line: var(--co-ink);
+    --co-glass-solid-current: var(--co-ink);
+  }
+}
+
+/* Mais contraste (e as cores forçadas, que o navegador troca pelas do sistema):
+ * o contorno de 2px na tinta, e a seleção na tinta cheia. Vem depois da prop,
+ * com o peso dela, para vencê-la. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .co-glass-layer,
+  .co-glass-layer[data-solid="true"] {
+    --co-glass-solid-bg: var(--co-surface);
+    --co-glass-solid-filter: none;
+    --co-glass-solid-spec: none;
+    --co-glass-solid-shadow: none;
+    --co-glass-solid-edge: 2px solid var(--co-ink);
+    --co-glass-solid-ink: var(--co-ink);
+    --co-glass-solid-halo: transparent;
+    --co-glass-solid-pill: var(--co-ink);
+    --co-glass-solid-line: var(--co-ink);
+    --co-glass-solid-current: var(--co-on-ink);
+  }
+}
+
+/* ---------------------------------------- a tela com a camada de vidro ---- */
+
+/*
+ * A reserva da tela e o recuo da rolagem com a camada de vidro (ADR-013, WCAG
+ * 2.2, 2.4.11): a altura dela, o recuo de baixo (o MESMO termo do `bottom` da
+ * camada) e 24px de folga. Vale com a camada em `tabBar` ou em `actionBar`.
+ *
+ * O `#co-nunca` do `:not()` não casa com nada: está ali pelo PESO, para estas
+ * regras vencerem as das barras opacas, de até seis classes, sem repeti-las.
+ */
+.co-screen:has(.co-glass-layer:not([data-position], #co-nunca)) {
+  --co-screen-bottom: calc(var(--co-glass-height)
+    + max(var(--co-space-12), calc(var(--co-safe-bottom) + var(--co-space-8))) + var(--co-space-24));
+}
+
+:root:has(.co-glass-layer:not([data-position], #co-nunca)) {
+  scroll-padding-top: calc(var(--co-statusbar-height) * 4 / 3 + var(--co-space-24));
+  scroll-padding-bottom: calc(var(--co-glass-height)
+    + max(var(--co-space-12), calc(var(--co-safe-bottom) + var(--co-space-8))) + var(--co-space-24));
+}
+
+:root:has(.co-glass-layer:not([data-position], #co-nunca)) .co-toast:not([data-position]) {
+  bottom: calc(var(--co-glass-height)
+    + max(var(--co-space-12), calc(var(--co-safe-bottom) + var(--co-space-8))) + var(--co-space-8));
+}
+
+:root:has(.co-glass-layer:not([data-position], #co-nunca)):has(.co-toast[data-open="true"]:not([data-position])) {
+  scroll-padding-bottom: calc(var(--co-glass-height)
+    + max(var(--co-space-12), calc(var(--co-safe-bottom) + var(--co-space-8))) + var(--co-space-8)
+    + var(--co-toast-reserve) + var(--co-space-8));
+  padding-bottom: var(--co-toast-reserve);
+}
+
+/* A barra de tarefa posta no `actionBar`: a faixa opaca da barra de ação sai do
+ * caminho, e quem fica é o vidro. */
+.co-screen > .co-screen__actionbar:has(.co-glass-layer) {
+  display: contents;
+}
+
 /* ------------------------------------------------------------------------
  * As peças da cara do protótipo, sem o vidro (ADR-027): a marca, a malha, o
  * ícone em hexágono, o progresso em segmentos, a barra de divisão dos macros
@@ -4636,7 +5160,9 @@ fieldset.co-nav-list {
   .co-screen__actionbar a,
   .co-screen__actionbar [role="button"],
   div.co-sheet-overlay,
-  .co-tabbar .co-tabbar__item {
+  .co-tabbar .co-tabbar__item,
+  .co-glass-layer .co-glass-item,
+  .co-glass-layer .co-task-bar__action {
     animation-duration: 400ms !important;
   }
 
@@ -4657,6 +5183,11 @@ fieldset.co-nav-list {
 
   /* O botão não escala ao toque: a resposta é a cor do hover, sem movimento. */
   .co-root .co-button:active {
+    transform: none;
+  }
+
+  /* Nem o rótulo do vidro: a resposta é a pílula, que pula para a aba. */
+  .co-root .co-glass-item:active .co-glass-ink {
     transform: none;
   }
 

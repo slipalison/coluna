@@ -16,12 +16,13 @@ import { ScreenHeader } from "../molecules/ScreenHeader";
 import { SegmentedControl } from "../molecules/SegmentedControl";
 import { Stat } from "../molecules/Stat";
 import { TabBar } from "../molecules/TabBar";
+import { TaskBar } from "../molecules/TaskBar";
 import { hourStyle } from "../theme/hour";
 
 /**
  * A casca vazia do Basalto na Coluna 2.0, montada só com peças do sistema: a
- * barra de abas no celular e o trilho no desktop, sem o vidro (que é da F4),
- * com três destinos — Hoje, Livro e Você.
+ * barra de abas no celular — opaca, ou a cápsula de vidro (ADR-030) — e o trilho
+ * no desktop, com os destinos Hoje, Livro e Você.
  *
  * Ela existe pelo motivo de sempre: um catálogo de componentes isolados não
  * prova que eles convivem. O título na Bricolage, o número na Sofia, a cor da
@@ -47,6 +48,21 @@ const DESTINOS = [
 ] as const;
 
 type Destino = (typeof DESTINOS)[number]["value"];
+
+/** Os mesmos destinos na camada de vidro, com os ícones da família dos cheios. */
+const DESTINOS_DE_VIDRO = [
+  { value: "hoje", label: "Hoje", icon: "fill-hoje" },
+  { value: "livro", label: "Livro", icon: "fill-livro" },
+  { value: "voce", label: "Você", icon: "fill-voce" },
+] as const;
+
+/** A ação do Livro: no celular, na camada de vidro; no desktop, no cabeçalho. É o mesmo objeto. */
+const CRIAR = {
+  label: "Criar receita à mão",
+  shortLabel: "Criar",
+  icon: "fill-plus",
+  onClick: () => undefined,
+} as const;
 
 /**
  * O iPhone 16 em retrato: 59px em cima (o relógio e a ilha), 34px embaixo (o
@@ -168,8 +184,28 @@ function Indicador() {
   );
 }
 
-function Celular({ iphone = false, inicio = "hoje" }: Readonly<{ iphone?: boolean; inicio?: Destino }>) {
+type Camada = "barra" | "vidro" | "tarefa";
+
+function Celular({
+  iphone = false,
+  inicio = "hoje",
+  camada = "barra",
+}: Readonly<{ iphone?: boolean; inicio?: Destino; camada?: Camada }>) {
   const [destino, ir] = useState<Destino>(inicio);
+  const camadas: Record<Camada, ReactNode> = {
+    barra: <TabBar label="Principal" items={DESTINOS} value={destino} onChange={ir} position="fixed" />,
+    vidro: (
+      <TabBar
+        variant="glass"
+        label="Principal"
+        items={DESTINOS_DE_VIDRO}
+        value={destino}
+        onChange={ir}
+        action={destino === "livro" ? CRIAR : undefined}
+      />
+    ),
+    tarefa: <TaskBar primary={{ label: "Guardar" }} secondary={{ label: "Descartar" }} />,
+  };
   // `contain: layout` faz da moldura o bloco de contenção do que é `fixed`: a
   // barra de abas e a faixa sob o relógio ficam neste aparelho, e não na
   // página do catálogo.
@@ -187,7 +223,7 @@ function Celular({ iphone = false, inicio = "hoje" }: Readonly<{ iphone?: boolea
       }}
     >
       <div style={{ height: "100%", overflowY: "auto" }}>
-        <Screen tabBar={<TabBar label="Principal" items={DESTINOS} value={destino} onChange={ir} position="fixed" />}>
+        <Screen tabBar={camadas[camada]}>
           <Conteudo
             destino={destino}
             titulo={(texto) => <ScreenHeader title={texto} subtitle="quarta, 19 de novembro" />}
@@ -226,7 +262,16 @@ function Desktop({ inicio = "hoje" }: Readonly<{ inicio?: Destino }>) {
       <main style={{ flex: "1 1 auto", overflowY: "auto", padding: "32px 40px" }}>
         {/* A coluna de leitura não estica numa tela larga. */}
         <div style={{ maxWidth: "720px" }}>
-          <Conteudo destino={destino} titulo={(texto) => <PageHeader title={texto} subtitle="quarta, 19 de novembro" />} />
+          <Conteudo
+            destino={destino}
+            titulo={(texto) =>
+              destino === "livro" ? (
+                <ScreenHeader title={texto} screenAction={CRIAR} />
+              ) : (
+                <PageHeader title={texto} subtitle="quarta, 19 de novembro" />
+              )
+            }
+          />
         </div>
       </main>
     </div>
@@ -247,6 +292,31 @@ export const CelularVoce: Story = { name: "Celular · Você", render: () => <Cel
  * atrás da ilha, e as abas ficam acima do indicador de início.
  */
 export const CelularComAreaSegura: Story = { name: "Celular · Área segura", render: () => <Celular iphone /> };
+
+/** A cápsula de vidro no iPhone: acima do indicador de início, com a tela rolando por baixo. */
+export const CelularVidro: Story = {
+  name: "Celular · Vidro",
+  render: () => <Celular iphone camada="vidro" />,
+};
+
+/** No Livro, a ação da tela fica ao lado da cápsula. */
+export const CelularVidroComAcao: Story = {
+  name: "Celular · Vidro com ação",
+  render: () => <Celular iphone camada="vidro" inicio="livro" />,
+};
+
+/** Na tela de tarefa o menu some, e fica a barra de tarefa. */
+export const CelularTarefa: Story = {
+  name: "Celular · Barra de tarefa",
+  render: () => <Celular iphone camada="tarefa" />,
+};
+
+/** No desktop não há camada flutuante: a mesma ação do celular vai no cabeçalho. */
+export const DesktopLivro: Story = {
+  name: "Desktop · Livro, com a ação no cabeçalho",
+  parameters: { layout: "fullscreen" },
+  render: () => <Desktop inicio="livro" />,
+};
 
 /** O desktop: o trilho, a coluna de leitura que não estica e o título de 30px com ponteiro fino. */
 export const DesktopHoje: Story = {

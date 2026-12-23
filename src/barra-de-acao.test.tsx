@@ -30,6 +30,7 @@ import {
   REGRAS,
   SEM_AREA,
   TRAVA_DE_TOQUE,
+  VIDRO,
   type Declaracao,
 } from "./test/folha";
 
@@ -279,6 +280,7 @@ it("a barra de ação é fixa, na camada das abas e abaixo do painel, com o fund
       BARRA_DE_ACAO.recuoComAmbas,
       BARRA_DE_ACAO.arma,
       TRAVA_DE_TOQUE.rearma,
+      VIDRO.naBarraDeAcao,
       `@ ${TRAVA_DE_TOQUE.excecao}`,
       // O aviso passageiro sobe acima da barra pela mesma condição do recuo (ADR-025):
       // só lê a condição, e não mexe na barra.
@@ -703,6 +705,7 @@ it("a ação que chega à barra se arma por uma regra que só os controles da ba
     TRAVA_DE_TOQUE.barra,
     TRAVA_DE_TOQUE.folha,
     TRAVA_DE_TOQUE.abas,
+    TRAVA_DE_TOQUE.vidro,
   ]);
   expect(usamATrava()[0]?.seletores).toEqual([
     `${BARRA_DE_ACAO.barra} button`,
@@ -755,6 +758,7 @@ it("a janela da trava tem 400ms e só desliga o ponteiro, nas três regras que a
     [TRAVA_DE_TOQUE.barra, [["animation", [TRAVA, "400ms", "step-end"]]]],
     [TRAVA_DE_TOQUE.folha, [["animation", [TRAVA_DA_FOLHA, "400ms", "step-end"]]]],
     [TRAVA_DE_TOQUE.abas, [["animation", [TRAVA, "400ms", "step-end"]]]],
+    [TRAVA_DE_TOQUE.vidro, [["animation", [TRAVA, "400ms", "step-end"]]]],
   ]);
 });
 
@@ -895,6 +899,13 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     ".co-plate__divider-edge: none",
     ".co-plate__divider: none",
     ".co-grain::after: none",
+    // A camada de vidro (ADR-030): o vão entre as peças e a pintura delas deixam
+    // o toque passar, e a camada inteira, só enquanto dura a amostra do fundo.
+    ".co-glass-layer: none",
+    ".co-glass-layer > *: auto",
+    ".co-glass-layer--sampling, .co-glass-layer--sampling *: none !important",
+    ".co-glass::before, .co-glass::after: none",
+    ".co-glass-edge: none",
     // A malha de hexágonos atrás do palco (ADR-027): desenho, nunca alvo.
     ".co-hexmesh::before: none",
   ]);
@@ -1045,7 +1056,7 @@ it("as abas e a barra de ação se rearmam quando a folha overlay fecha, e só p
   const rearma = REGRAS.filter((r) => lugar(r) === TRAVA_DE_TOQUE.rearma);
   expect(rearma.map((r) => r.declaracoes)).toEqual([[["animation", "none"]]]);
   expect(rearma[0]?.seletores).toEqual(
-    [TRAVA_DE_TOQUE.abas, ...BARRA_DE_ACAO.arma.split(", ")].map(
+    [TRAVA_DE_TOQUE.abas, ...TRAVA_DE_TOQUE.vidro.split(", "), ...BARRA_DE_ACAO.arma.split(", ")].map(
       (seletor) => `:root:has(.co-sheet-overlay) ${seletor}`,
     ),
   );
@@ -1150,6 +1161,8 @@ it("o movimento reduzido não zera a trava da barra, das abas nem da folha", () 
     // não mexe em duração, e não toca na trava.
     ['.co-root .co-deck__card[data-dragging="true"]', [["transform", "none"]]],
     [".co-root .co-button:active", [["transform", "none"]]],
+    // O rótulo do vidro, que assentava ao toque (ADR-030).
+    [".co-root .co-glass-item:active .co-glass-ink", [["transform", "none"]]],
     // O prato e o aviso passageiro esmaecem, e o esqueleto fica parado
     // (slipalison/basalto#182, ADR-025): nenhum dos dois toca na trava.
     [

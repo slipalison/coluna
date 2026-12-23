@@ -24,6 +24,16 @@
       "$type": "other",
       "$value": "conic-gradient(from 200deg, oklch(var(--co-hora-l) 0.11 350), oklch(var(--co-hora-l) 0.14 75), oklch(var(--co-hora-l) 0.12 215), oklch(var(--co-hora-l) 0.15 40), oklch(var(--co-hora-l) 0.12 285), oklch(var(--co-hora-l) 0.11 350))",
       "$description": "A roda do sol: as cores das horas do dia em volta, na luminosidade do preenchimento da hora do tema. So o hexagono da marca (Brand) a pinta; e desenho, nunca fundo de texto (ADR-027)."
+    },
+    "glass-accent-on-dark": {
+      "$type": "other",
+      "$value": "oklch(0.645 var(--co-hora-c) var(--co-hora-h))",
+      "$description": "O destaque da aba ativa do vidro sobre fundo escuro: a cor da hora, 3:1 contra a tinta clara das outras abas e 4,5:1 sobre o halo forte, a todo minuto (ADR-030)."
+    },
+    "glass-accent-on-light": {
+      "$type": "other",
+      "$value": "oklch(0.49 var(--co-hora-c) var(--co-hora-h))",
+      "$description": "O mesmo destaque sobre fundo claro: 3:1 contra a tinta escura das outras abas e 4,5:1 sobre o halo forte."
     }
   }
 }

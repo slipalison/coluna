@@ -479,19 +479,38 @@ export const RECUO_COM_AVISO = {
  */
 const ARMA_FOLHA = "div.co-sheet-overlay";
 const ARMA_ABAS = ".co-tabbar .co-tabbar__item";
+const ARMA_VIDRO = [".co-glass-layer .co-glass-item", ".co-glass-layer .co-task-bar__action"];
 
 export const TRAVA_DE_TOQUE = {
   barra: BARRA_DE_ACAO.arma,
   folha: ARMA_FOLHA,
   abas: ARMA_ABAS,
+  /** A camada de vidro (ADR-030): os destinos, a ação ao lado e a barra de tarefa. */
+  vidro: ARMA_VIDRO.join(", "),
   /** A propriedade que a camada anima, e o véu e o painel leem no `pointer-events`. */
   propriedade: "--co-sheet-pointer-events",
   lida: ".co-sheet-overlay__veil, .co-sheet-overlay > .co-sheet",
   rearma: [
     ":root:has(.co-sheet-overlay) .co-tabbar .co-tabbar__item",
+    ...ARMA_VIDRO.map((seletor) => `:root:has(.co-sheet-overlay) ${seletor}`),
     ":root:has(.co-sheet-overlay) .co-screen__actionbar button",
     ":root:has(.co-sheet-overlay) .co-screen__actionbar a",
     ':root:has(.co-sheet-overlay) .co-screen__actionbar [role="button"]',
   ].join(", "),
-  excecao: [BARRA_DE_ACAO.arma, ARMA_FOLHA, ARMA_ABAS].join(", "),
+  excecao: [BARRA_DE_ACAO.arma, ARMA_FOLHA, ARMA_ABAS, ...ARMA_VIDRO].join(", "),
+} as const;
+
+/**
+ * A camada de vidro (ADR-030): a condição da reserva da tela e do recuo da
+ * rolagem com ela. O `#co-nunca` não casa com nada; ele dá à regra o peso que
+ * vence as das barras opacas.
+ */
+const VIDRO_FIXO = ":has(.co-glass-layer:not([data-position], #co-nunca))";
+export const VIDRO = {
+  camada: ".co-glass-layer",
+  reserva: `.co-screen${VIDRO_FIXO}`,
+  recuo: `:root${VIDRO_FIXO}`,
+  aviso: `:root${VIDRO_FIXO} .co-toast:not([data-position])`,
+  recuoComAviso: `:root${VIDRO_FIXO}:has(${AVISO_ABERTO})`,
+  naBarraDeAcao: ".co-screen > .co-screen__actionbar:has(.co-glass-layer)",
 } as const;

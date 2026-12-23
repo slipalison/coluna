@@ -1,4 +1,6 @@
 import { Icon, type IconName } from "../atoms/Icon";
+import type { ScreenAction } from "./GlassLayer";
+import { GlassTabBar } from "./GlassTabBar";
 
 export interface TabItem<T extends string> {
   value: T;
@@ -24,6 +26,21 @@ export interface TabBarProps<T extends string> {
    * aparece no desenho, só no polegar.
    */
   position?: "fixed" | "absolute" | "static";
+  /**
+   * `bar` (padrão) é a barra opaca de sempre. `glass` é a cápsula flutuante de
+   * vidro do celular (ADR-030): os mesmos destinos, os ícones da família dos
+   * cheios (`fill-hoje`, `fill-livro`…), e a regra de rolagem — ela encolhe ao
+   * descer e abre ao subir.
+   */
+  variant?: "bar" | "glass";
+  /**
+   * Com `variant="glass"`: a barra sem transparência, para o "Menu sólido" do
+   * app. Quem pede menos transparência ou mais contraste ao sistema já a
+   * recebe sólida, sem esta prop.
+   */
+  solid?: boolean;
+  /** Com `variant="glass"`: a ação desta tela, no botão de vidro ao lado da cápsula. */
+  action?: ScreenAction | undefined;
   className?: string | undefined;
 }
 
@@ -43,6 +60,8 @@ export interface TabBarProps<T extends string> {
  * `Sheet` `overlay` fecha (o teclado, não): o rodapé da folha fica em cima das
  * abas, e o segundo toque de um toque duplo nele não troca de aba (ADR-013,
  * adendo 1.8.2). Trocar de aba não os remonta, e não os arma.
+ *
+ * Com `variant="glass"`, é a cápsula de vidro da camada de baixo (ADR-030).
  */
 export function TabBar<T extends string>({
   label,
@@ -50,8 +69,25 @@ export function TabBar<T extends string>({
   value,
   onChange,
   position = "fixed",
+  variant = "bar",
+  solid = false,
+  action,
   className,
-}: TabBarProps<T>) {
+}: Readonly<TabBarProps<T>>) {
+  if (variant === "glass") {
+    return (
+      <GlassTabBar
+        label={label}
+        items={items}
+        value={value}
+        onChange={onChange}
+        position={position}
+        solid={solid}
+        action={action}
+        className={className}
+      />
+    );
+  }
   const classe = className ? `co-tabbar ${className}` : "co-tabbar";
   return (
     <nav
