@@ -82,3 +82,19 @@ sobre uma foto, sobre texto ou no limite entre o claro e o escuro. A guarda de U
 O happy-dom não pinta, não faz layout e não avalia as mídias. O pixel sobre fundo real, as mídias do sistema e o iPhone
 são do cartão [#211](https://github.com/slipalison/basalto/issues/211), com a guarda do Basalto. A medida feita com uma
 cópia dela, fora da suíte, está no PR.
+
+## Adendo 2.5.1 (2026-12-23) — o vão entre as ações da barra de tarefa
+
+**O defeito.** A `TaskBar` punha 4 px entre a secundária e a principal: o mesmo valor do respiro da borda de dentro. Em
+"Descartar | Guardar", a ação que joga fora o trabalho ficava colada na que se toca toda hora. O piso pede a ação
+destrutiva longe das frequentes, e o espaço entre grupos maior que o de dentro deles.
+
+**A decisão.** O `gap` da barra é `--co-space-16`, nos dois eixos: lado a lado, e uma sobre a outra quando o rótulo
+comprido quebra a linha. O respiro da borda (4 px), as alturas e os raios não mudam. Vale para toda secundária, e não só
+para a que descarta: a peça não sabe qual das duas é destrutiva.
+
+**O que muda para quem usa.** Nada na API. Com as duas ações em linhas separadas, a barra cresce 12 px, e a reserva da
+tela cresce junto (item 8). Um par de rótulos que cabia na mesma linha por menos de 12 px passa a quebrar.
+
+**Como se prova.** `src/vidro.test.tsx` lê o vão da folha nos dois eixos, com três iscas: os 4 px de antes e o conserto
+num eixo só, de cada lado. A medida no navegador está no PR.

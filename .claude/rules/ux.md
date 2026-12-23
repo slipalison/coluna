@@ -96,7 +96,8 @@ violação, o PR não entra.
   sobre uma área na cor oposta à da tinta, que cobre a faixa inteira e fecha 4,5:1 sobre qualquer fundo; a amostra do
   que passa por baixo só escolhe o lado e a força. A tinta não tem transição. A aba ativa tem `aria-current`, pílula e
   3:1 de luminância contra as outras, nunca só a cor. A camada fica sólida nos cinco casos, abre com o foco do teclado,
-  e a reserva da tela acompanha a altura dela. O arrasto da pílula tem o toque como alternativa (WCAG 2.5.7).
+  e a reserva da tela acompanha a altura dela. Na `TaskBar`, a secundária fica a 16 px da principal, lado a lado e quando
+  uma vai sobre a outra: é nela que mora o "Descartar". O arrasto da pílula tem o toque como alternativa (WCAG 2.5.7).
 - **O esqueleto anuncia o rótulo uma vez e o pulso acaba** antes de 5 s, parado com `prefers-reduced-motion`
   (WCAG 2.2.2; ADR-025).
 - **Ícone de ação tem nome acessível**; o × é fechar ou limpar, nunca apagar.

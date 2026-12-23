@@ -4588,12 +4588,19 @@ fieldset.co-nav-list {
 
 /* ------------------------------------------------------ a barra de tarefa -- */
 
-/* Um `fieldset`: o grupo com nome, sem a moldura e a margem do navegador. */
+/*
+ * Um `fieldset`: o grupo com nome, sem a moldura e a margem do navegador.
+ *
+ * O vão entre as duas ações é o de um GRUPO, 16px, e não o respiro de 4px da
+ * borda: a secundária costuma ser a que descarta, e a principal é a que se toca
+ * toda hora. Vale nos dois eixos, porque com rótulo comprido uma fica em cima
+ * da outra (ADR-030, adendo 2.5.1).
+ */
 .co-task-bar {
   display: flex;
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: var(--co-space-4);
+  gap: var(--co-space-16);
   min-width: 0;
   margin: 0;
   border: 0;
