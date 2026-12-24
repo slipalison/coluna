@@ -298,6 +298,58 @@ describe("a vigia", () => {
     vigia.parar();
   });
 
+  describe("a página que encurta", () => {
+    function encolhida(quem: "janela" | "contêiner") {
+      const camada = camadaCom([{ x: 10 }]);
+      fundos([400, PRETO]);
+      const moldura = document.createElement("div");
+      document.body.append(moldura);
+      moldura.append(camada);
+      const alvo = quem === "janela" ? document : moldura;
+      const a = avisos();
+      const vigia = vigiarVidro(camada, a);
+      rolar(alvo, 100, 3397);
+      rolar(alvo, 3397, 3397);
+      expect(a.aoEncolher).toHaveBeenLastCalledWith(true);
+      a.aoEncolher.mockClear();
+      return { alvo, a, vigia };
+    }
+
+    it.each(["janela", "contêiner"] as const)("rolando em %s, a posição puxada para o novo fim não abre; subir depois abre", (quem) => {
+      const { alvo, a, vigia } = encolhida(quem);
+      rolar(alvo, 2835, 2835);
+      expect(a.aoEncolher).not.toHaveBeenCalled();
+      rolar(alvo, 2700, 2835);
+      expect(a.aoEncolher.mock.calls).toEqual([[false]]);
+      vigia.parar();
+    });
+
+    it("quem sobe no mesmo evento em que ela encurta abre", () => {
+      const { alvo, a, vigia } = encolhida("janela");
+      rolar(alvo, 2700, 2835);
+      expect(a.aoEncolher.mock.calls).toEqual([[false]]);
+      vigia.parar();
+    });
+
+    it("até não rolar mais, ou até perto do topo, abre", () => {
+      for (const fim of [0, 120]) {
+        const { alvo, a, vigia } = encolhida("janela");
+        rolar(alvo, fim, fim);
+        expect(a.aoEncolher.mock.calls).toEqual([[false]]);
+        vigia.parar();
+        document.body.replaceChildren();
+      }
+    });
+
+    it("descer depois de ela crescer de novo mede do fim curto, e não abre", () => {
+      const { alvo, a, vigia } = encolhida("janela");
+      rolar(alvo, 2835, 2835);
+      rolar(alvo, 2900, 3397);
+      expect(a.aoEncolher.mock.calls).toEqual([[true]]);
+      vigia.parar();
+    });
+  });
+
   describe("a letra que cresce com o app aberto (ADR-030, adendo 2.6.0)", () => {
     const observadores: Observador[] = [];
     class Observador {

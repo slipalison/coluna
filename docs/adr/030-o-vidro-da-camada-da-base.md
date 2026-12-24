@@ -136,6 +136,9 @@ E, ao encolher e ao abrir, as abas animavam junto com a cápsula: rótulos saía
 - Só o encolher anima, e só a largura da cápsula. As outras abas saem no mesmo quadro, e abrir é na hora. Isto
   substitui, nas Consequências, "encolher anima `flex-grow` e `min-width`", e o abrir deixa de ter movimento.
 
+- A página que encurta puxa a posição para o novo fim. Isso não é subir: a encolhida abria sozinha. A rolagem passa a
+  medir do fim curto, e só abre sozinha quando não sobra rolagem além dos 120 px do topo.
+
 **O que se perde.** O abrir animado e o esmaecer das abas. Com eles, algum quadro do caminho tinha um rótulo ilegível.
 
 **Como se prova.** `src/molecules/vidro-vigia.test.ts` simula o `ResizeObserver` e exige o arranjo e a tinta sem um

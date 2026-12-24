@@ -96,6 +96,17 @@ export function aoRolar(antes: Rolagem, posicao: number, fim: number): Rolagem {
   return { y, encolhida: andou > 0 && y > PERTO_DO_TOPO };
 }
 
+/**
+ * A página que encurta puxa a posição para o novo fim, e isso não é subir: a
+ * regra passa a medir dali. Encurtada até perto do topo, a cápsula abre, que
+ * não sobra rolagem para abri-la.
+ */
+export function aoEncurtar(antes: Rolagem, fim: number): Rolagem {
+  const ultimo = Math.max(fim, 0);
+  if (antes.y <= ultimo) return antes;
+  return { y: ultimo, encolhida: antes.encolhida && ultimo > PERTO_DO_TOPO };
+}
+
 /** Quem rolou, se é a janela ou um contêiner que tem a camada dentro. */
 function quemRolou(alvo: EventTarget | null, camada: HTMLElement): Element | null {
   if (alvo === document) return document.scrollingElement ?? document.documentElement;
@@ -283,9 +294,12 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
     if (velocidade < RAPIDO) agendar();
     amostrarDepois(DEPOIS_DE_PARAR);
     avisos.aoSairDoTopo(y > 2);
-    const depois = aoRolar(rolagem, y, quem.scrollHeight - quem.clientHeight);
-    if (depois !== rolagem) avisos.aoEncolher(depois.encolhida);
-    rolagem = depois;
+    const fim = quem.scrollHeight - quem.clientHeight;
+    const puxada = aoEncurtar(rolagem, fim);
+    if (puxada.encolhida !== rolagem.encolhida) avisos.aoEncolher(puxada.encolhida);
+    rolagem = aoRolar(puxada, y, fim);
+    // Sem direção nova não há aviso: a encolhida que um toque abriu fica aberta.
+    if (rolagem !== puxada) avisos.aoEncolher(rolagem.encolhida);
   };
 
   // `scroll` não borbulha, mas a captura no documento vê a janela e qualquer
