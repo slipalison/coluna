@@ -210,6 +210,31 @@ describe("a linha de baixo mostra o texto inteiro", () => {
     expect(porQueCorta(container.querySelector(".co-nav-list__description") as Element)).toEqual([]);
   });
 
+  it("no NavList, o que está à direita também desce, e só quando existe", () => {
+    const { container } = render(
+      <NavList
+        label="Você"
+        opens="detail"
+        value="meta"
+        onChange={vi.fn()}
+        items={[
+          { value: "meta", label: "Meta e ritmo", trailing: "1.917 kcal" },
+          { value: "corpo", label: "Dados do corpo" },
+        ]}
+      />,
+    );
+    const [comDireita, semDireita] = [...container.querySelectorAll(".co-nav-list__item")] as Element[];
+    const estilo = (item: Element | undefined, parte = "") =>
+      getComputedStyle(parte ? (item?.querySelector(parte) as Element) : (item as Element));
+    expect(estilo(comDireita).flexWrap).toBe("wrap");
+    expect(estilo(comDireita, ".co-nav-list__body").width).toBe("min-content");
+    expect(estilo(comDireita, ".co-nav-list__body").flexGrow).toBe("999");
+    expect(estilo(comDireita, ".co-nav-list__trailing").flexGrow).toBe("1");
+    expect(estilo(comDireita, ".co-nav-list__trailing").textAlign).toBe("right");
+    expect(estilo(semDireita).flexWrap).not.toBe("wrap");
+    expect(estilo(semDireita, ".co-nav-list__body").overflowWrap).toBe("break-word");
+  });
+
   it("é o último item do corpo, depois do que o children trouxe", () => {
     const { container } = render(<Refeicao />);
     const corpo = container.querySelector(".co-list-row__body") as Element;

@@ -125,4 +125,6 @@ desenho é o de antes (comparado elemento a elemento no Chromium e no WebKit).
 **A palavra maior que a própria linha quebra** (`break-word` no corpo, em qualquer linha), em vez de passar por baixo
 da seta. Linha sem nada à direita nem embaixo não ganha quebra de itens.
 
+**No item do `NavList` vale o mesmo** quando há `trailing`: a causa era a mesma, e o número caía por cima do rótulo.
+
 **Como se prova.** `src/linha-de-baixo.test.tsx`.

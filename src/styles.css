@@ -3626,6 +3626,7 @@ fieldset.co-nav-list {
   flex-direction: column;
   gap: var(--co-space-2);
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* A linha de baixo quebra: o texto inteiro fica à vista, com a letra ampliada
@@ -3638,6 +3639,22 @@ fieldset.co-nav-list {
 
 .co-nav-list__trailing {
   flex-shrink: 0;
+}
+
+/* Como na `ListRow`: sem largura para os dois, o que está à direita desce, em
+ * vez de ficar por cima do rótulo (adendo do ADR-015). */
+.co-nav-list__item:has(.co-nav-list__trailing) {
+  flex-wrap: wrap;
+}
+
+.co-nav-list__item:has(.co-nav-list__trailing) .co-nav-list__body {
+  flex: 999 1 auto;
+  width: min-content;
+}
+
+.co-nav-list__item:has(.co-nav-list__trailing) .co-nav-list__trailing {
+  flex-grow: 1;
+  text-align: right;
 }
 
 /*
