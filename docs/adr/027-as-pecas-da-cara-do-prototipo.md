@@ -171,3 +171,13 @@ com caneta casa e um computador com toque não casa do jeito que o app decide as
 
 Fica de fora a linha de apoio debaixo do título fechado, que o protótipo desenha ("5 tipos de dado, cada um com a sua
 finalidade"): se o #214 a quiser, é uma prop a mais aqui.
+
+## Adendo (2026-12-24) — os ícones das próximas telas
+
+Entram `search-x` (o vazio do filtro do Livro, slipalison/basalto#224), `arrow-right-left` (mover um espaço, trocar),
+`dumbbell` (a proteína reforçada), `layers` (os espaços e o que mudou) e `layout-grid` (pôr num espaço), do Lucide
+0.460 em `prototipo/tools/icons/`, convertidos como os do §4: um caminho no traço de 1,5, com cada trecho em moveto
+absoluto e os retângulos do original em arcos.
+
+Entra também o **`fill-download`**, para "Exportar" na camada de vidro (slipalison/basalto#214), onde o `download` de
+linha some. O protótipo não tem esse cheio; ele foi desenhado aqui sobre a mesma grade, no traço de 3 do `fill-undo`.
