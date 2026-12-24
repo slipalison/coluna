@@ -171,26 +171,30 @@ describe("a linha de baixo mostra o texto inteiro", () => {
     expect(porQueCorta(debaixo as Element)).toEqual([]);
   });
 
-  it("o que está à direita desce em vez de espremer o texto, só na linha com description", () => {
+  it("o que está à direita desce em vez de espremer o texto, com description ou sem", () => {
     const { container } = render(
       <>
         <Refeicao />
         <ListRow leading="12:40" trailing="612 kcal">
           Lanche
         </ListRow>
+        <ListRow leading="12:40">Ceia</ListRow>
       </>,
     );
-    const [comResumo, semResumo] = [...container.querySelectorAll(".co-list-row")] as [Element, Element];
-    const estilo = (linha: Element, parte = "") =>
-      getComputedStyle(parte ? (linha.querySelector(parte) as Element) : linha);
-    expect(estilo(comResumo).flexWrap).toBe("wrap");
-    expect(estilo(comResumo, ".co-list-row__body").width).toBe("min-content");
-    expect(estilo(comResumo, ".co-list-row__body").flexGrow).toBe("999");
-    expect(estilo(comResumo, ".co-list-row__trailing").flexGrow).toBe("1");
+    const [comResumo, semResumo, semDireita] = [...container.querySelectorAll(".co-list-row")] as Element[];
+    const estilo = (linha: Element | undefined, parte = "") =>
+      getComputedStyle(parte ? (linha?.querySelector(parte) as Element) : (linha as Element));
+    for (const linha of [comResumo, semResumo]) {
+      expect(estilo(linha).flexWrap).toBe("wrap");
+      expect(estilo(linha, ".co-list-row__body").width).toBe("min-content");
+      expect(estilo(linha, ".co-list-row__body").flexGrow).toBe("999");
+      expect(estilo(linha, ".co-list-row__trailing").flexGrow).toBe("1");
+    }
     expect(estilo(comResumo, ".co-list-row__description").minWidth).toBe("calc(14px * 7)");
-    // Sem a linha de baixo, a linha é a de antes.
-    expect(estilo(semResumo).flexWrap).not.toBe("wrap");
-    expect(estilo(semResumo, ".co-list-row__body").width).not.toBe("min-content");
+    // Sem nada à direita nem embaixo, não há o que descer: a palavra longa é que quebra.
+    expect(estilo(semDireita).flexWrap).not.toBe("wrap");
+    expect(estilo(semDireita, ".co-list-row__body").width).not.toBe("min-content");
+    expect(estilo(semDireita, ".co-list-row__body").overflowWrap).toBe("break-word");
   });
 
   it("a do NavList também: é a mesma linha", () => {
