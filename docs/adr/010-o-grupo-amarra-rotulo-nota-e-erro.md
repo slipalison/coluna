@@ -45,3 +45,22 @@ de interface, não de domínio.
 - O erro do grupo passa a ser vermelho com ícone. No Basalto ele era um texto
   no tom `status`: uma recusa de escolha é a mesma coisa que a recusa de um
   campo, e agora as duas se parecem.
+
+## Adendo 2.7.0 (2026-12-24) — o nome de cada opção do segmentado
+
+A pergunta "Quantas refeições você faz por dia?" do Basalto (slipalison/basalto#207) mostra oito números, de 1 a 8, e
+cada um precisa se dizer "N refeições" a quem só ouve. O `SegmentedControl` só tinha o `label` de cada opção, que é o
+texto e o nome ao mesmo tempo.
+
+**Cada opção ganha `accessibleLabel`, opcional.** Sem ele, a árvore é a de antes, sem `aria-label` nenhum. Com ele, é o
+nome do `radio`, e o texto à vista continua sendo o `label`, que é também o que a conta das fileiras mede.
+
+**O texto à vista está sempre no nome** (WCAG 2.5.3, rótulo no nome): quem usa comando de voz diz o que lê. Se o
+`accessibleLabel` não contém o `label` (sem ligar para a caixa), o componente escreve o `label` na frente, "Leve,
+perder devagar". É um limiar do piso, e ele mora no componente, como manda o ADR-016.
+
+A alternativa, o app escrever texto escondido dentro do `label`, não dá: o `label` é `string`, e a conta das fileiras
+contaria as letras escondidas.
+
+Oito opções a 320px já cabiam: viram duas fileiras de quatro, cada uma com 44px ou mais (`src/pecas-da-f0.test.tsx`).
+O nome não entra nessa conta.

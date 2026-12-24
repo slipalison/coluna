@@ -85,6 +85,11 @@
     "$type": "dimension",
     "$value": "52px"
   },
+  "inset-hex": {
+    "$type": "dimension",
+    "$value": "72px",
+    "$description": "Onde o fio do grupo começa quando a linha abre com o ícone em hexágono: a calha do texto (20), o hexágono (40) e o vão da linha (12)."
+  },
   "dot-size": {
     "$type": "dimension",
     "$value": "10px"

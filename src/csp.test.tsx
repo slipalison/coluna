@@ -184,6 +184,12 @@ const MONTAGENS: Record<string, () => ReactNode> = {
   Disclosure: () => (
     <>
       <coluna.Disclosure summary="Por que perguntamos">Para calcular a meta.</coluna.Disclosure>
+      <coluna.Disclosure summary="Suas autorizações" titleAs="h2" defaultOpen>
+        Retire quando quiser.
+      </coluna.Disclosure>
+      <coluna.Disclosure summary="Onde os dados ficam" alwaysOpen>
+        No servidor.
+      </coluna.Disclosure>
       <coluna.Disclosure summary="O que guardamos" wideOpen>
         O perfil e a rotina.
       </coluna.Disclosure>
@@ -226,9 +232,12 @@ const MONTAGENS: Record<string, () => ReactNode> = {
     />
   ),
   Notice: () => (
-    <coluna.Notice title="Platô" tone="status">
-      A meta foi ajustada.
-    </coluna.Notice>
+    <>
+      <coluna.Notice title="Platô" tone="status">
+        A meta foi ajustada.
+      </coluna.Notice>
+      <coluna.Notice>Sem sinal.</coluna.Notice>
+    </>
   ),
   Plate: () => (
     <coluna.Plate

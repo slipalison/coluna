@@ -751,16 +751,24 @@ div.co-sheet-overlay {
   overflow: hidden;
 }
 
+/* O embrulho do rótulo, da caixa e da nota encolhe dentro de um `grid` ou de um
+ * `flex`: sem isto a linha de baixo de uma `ListRow`, que não quebra, alarga o
+ * grupo inteiro e a página rola de lado a 320px (ADR-027, adendo). */
+.co-group__wrap {
+  min-width: 0;
+}
+
 .co-group[data-elevation="sunken"] { background: var(--co-surface-2); }
 .co-group[data-elevation="none"] { background: transparent; }
 
 /* Onde o fio começa. O valor acompanha o que existe à esquerda dentro da
- * linha: nada (`text`, 20px), um ponto de macro (`dot`, 42px) ou uma marca de
- * escolha (`mark`, 52px). */
+ * linha: nada (`text`, 20px), um ponto de macro (`dot`, 42px), uma marca de
+ * escolha (`mark`, 52px) ou o ícone em hexágono (`hex`, 72px). */
 .co-group { --co-group-inset: var(--co-inset-text); }
 .co-group[data-inset="none"] { --co-group-inset: var(--co-inset-none); }
 .co-group[data-inset="dot"] { --co-group-inset: var(--co-inset-dot); }
 .co-group[data-inset="mark"] { --co-group-inset: var(--co-inset-mark); }
+.co-group[data-inset="hex"] { --co-group-inset: var(--co-inset-hex); }
 
 .co-group > * + * {
   position: relative;
@@ -3008,6 +3016,62 @@ button.co-chip {
 
 .co-disclosure[data-wide="true"] .co-disclosure__wide-title {
   display: block;
+  margin-bottom: var(--co-space-8);
+}
+
+/* A seção (`titleAs`, ADR-027, adendo): o cabeçalho com o botão dentro, e o
+ * botão ocupa a linha inteira, com o alvo mínimo. O título quebra onde precisar
+ * a 320px com a letra no dobro, e o chevron não encolhe. */
+.co-disclosure__title {
+  margin: 0;
+  font: inherit;
+}
+
+.co-disclosure__title .co-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.co-disclosure__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--co-space-12);
+  width: 100%;
+  min-height: var(--co-target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.co-disclosure--section[data-open="true"] .co-disclosure__chevron {
+  transform: rotate(180deg);
+}
+
+/* A linha de apoio, sob o título, com a seção fechada. Ela fica fora do botão,
+ * para o nome dele ser o que se lê nele (WCAG 2.5.3), e a área do botão se
+ * estende sobre ela: o toque no resumo também abre. Ela quebra, e não corta. */
+.co-disclosure__head {
+  position: relative;
+}
+
+.co-disclosure__head .co-disclosure__toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.co-disclosure__description {
+  margin-top: calc(-1 * var(--co-space-6));
+  overflow-wrap: anywhere;
+}
+
+.co-disclosure--section[data-always-open="true"] > .co-disclosure__head,
+.co-disclosure--section[data-always-open="true"] > .co-disclosure__title {
   margin-bottom: var(--co-space-8);
 }
 

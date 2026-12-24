@@ -1,9 +1,14 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
 
 export interface NoticeProps {
-  title: string;
+  /**
+   * O título, quando o aviso precisa de um. Num aviso de uma frase só ("Sem
+   * sinal. O que você mudar sobe quando a rede voltar."), fica de fora, e a
+   * frase é o nome do aviso.
+   */
+  title?: string | undefined;
   children: ReactNode;
   tone?: "accent" | "status";
   /**
@@ -27,18 +32,41 @@ export interface NoticeProps {
  * Um erro de verdade — entrada sem significado — não é um aviso: é uma
  * mensagem junto do campo que a produziu.
  */
-export function Notice({ title, children, tone = "accent", live = "polite", className }: NoticeProps) {
+export function Notice({
+  title,
+  children,
+  tone = "accent",
+  live = "polite",
+  className,
+}: Readonly<NoticeProps>) {
   const classe = className ? `co-notice ${className}` : "co-notice";
+  const idTexto = useId();
+  const comTitulo = title !== undefined && title !== "";
   return (
-    <div className={classe} data-tone={tone} role="status" aria-live={live}>
+    <div
+      className={classe}
+      data-tone={tone}
+      role="status"
+      aria-live={live}
+      // Sem título, a região ganha o nome da própria frase: `status` não toma o
+      // nome do conteúdo, e ficaria anônima. Com título, a árvore é a de antes.
+      aria-labelledby={comTitulo ? undefined : idTexto}
+    >
       <span className="co-notice__icon">
         <Icon name="info" size={17} />
       </span>
       <div className="co-notice__body">
-        <Text variant="callout" weight="semibold">
-          {title}
-        </Text>
-        <Text variant="footnote" tone="secondary" style={{ textWrap: "pretty" }}>
+        {comTitulo ? (
+          <Text variant="callout" weight="semibold">
+            {title}
+          </Text>
+        ) : null}
+        <Text
+          id={comTitulo ? undefined : idTexto}
+          variant="footnote"
+          tone="secondary"
+          style={{ textWrap: "pretty" }}
+        >
           {children}
         </Text>
       </div>

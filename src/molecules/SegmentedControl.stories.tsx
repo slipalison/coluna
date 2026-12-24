@@ -169,3 +169,28 @@ export const ComLegenda: Story = {
     );
   },
 };
+
+const REFEICOES = NUMEROS.map((n) => ({
+  ...n,
+  accessibleLabel: n.value === "1" ? "1 refeição" : `${n.value} refeições`,
+}));
+
+/**
+ * Com `accessibleLabel`: a tela mostra só o número, e o leitor de tela diz "3
+ * refeições". O texto à vista está dentro do nome (WCAG 2.5.3), então o comando
+ * de voz "clicar em 3" continua achando a opção.
+ *
+ * Nenhuma opção vem marcada: é a pergunta que a pessoa ainda não respondeu
+ * (`value` que não casa opção nenhuma), e a primeira segura a parada do Tab.
+ */
+export const NomePorOpção: Story = {
+  name: "Com nome por opção",
+  render: () => {
+    const [valor, definir] = useState("");
+    return (
+      <A320>
+        <SegmentedControl legend full label="Refeições por dia" options={REFEICOES} value={valor} onChange={definir} />
+      </A320>
+    );
+  },
+};

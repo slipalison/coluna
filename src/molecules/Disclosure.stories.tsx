@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useRef } from "react";
+import { Button } from "../atoms/Button";
 import { Stack } from "../atoms/Stack";
 import { Text } from "../atoms/Text";
 import { Disclosure } from "./Disclosure";
@@ -134,4 +136,48 @@ export const SempreAbertaNoLargo: Story = {
     children:
       "Seu perfil, a rotina, as receitas do seu livro e o peso que você registra. Nada é vendido nem cedido, e você exporta ou apaga tudo nesta tela.",
   },
+};
+
+/**
+ * Como seção de uma tela (`titleAs`, ADR-027, adendo): o título é um cabeçalho,
+ * aberta ou fechada, e o corpo sai na letra de texto. O app leva o foco ao
+ * título por `titleRef` — o botão daqui faz o que o caminho de uma seção faz.
+ */
+export const Seção: Story = {
+  name: "Seção",
+  render: () => {
+    const titulo = useRef<HTMLHeadingElement>(null);
+    return (
+      <Stack gap={8} style={{ maxWidth: "360px" }}>
+        <Button variant="secondary" onClick={() => titulo.current?.focus()}>
+          Levar o foco a &quot;Suas autorizações&quot;
+        </Button>
+        <Disclosure
+          summary="O que guardamos e para quê"
+          titleAs="h2"
+          description="5 tipos de dado, cada um com a sua finalidade"
+        >
+          Seu perfil, a rotina, as receitas do seu livro e o peso que você registra.
+        </Disclosure>
+        <Disclosure summary="Suas autorizações" titleAs="h2" titleRef={titulo} defaultOpen>
+          Cada uma vale só para o que está escrito, e dá para retirar a qualquer momento.
+        </Disclosure>
+      </Stack>
+    );
+  },
+};
+
+/**
+ * `alwaysOpen`: o app a mantém aberta — no desktop, pela largura que ele
+ * escolher, sem depender do ponteiro. Ficam o título e o corpo, sem botão.
+ */
+export const SeçãoSempreAberta: Story = {
+  name: "Seção sempre aberta",
+  render: () => (
+    <div style={{ maxWidth: "480px" }}>
+      <Disclosure summary="Onde os dados ficam" titleAs="h2" alwaysOpen>
+        Os servidores onde ficam o seu perfil, as receitas e os registros, com cada pessoa isolada das outras.
+      </Disclosure>
+    </div>
+  ),
 };

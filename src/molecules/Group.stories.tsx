@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Dot } from "../atoms/Dot";
+import { HexIcon } from "../atoms/HexIcon";
 import { Text } from "../atoms/Text";
 import { Group } from "./Group";
 import { ListRow } from "./ListRow";
@@ -57,7 +58,7 @@ export const Padrão: Story = {
 };
 
 /**
- * Os três recuos do fio. O valor acompanha o que existe à esquerda **dentro**
+ * Os recuos do fio. O valor acompanha o que existe à esquerda **dentro**
  * da linha, para o corte cair alinhado com o texto e não com a borda do
  * cartão. Olhe onde cada fio começa.
  */
@@ -88,6 +89,18 @@ export const Recuos: Story = {
         </ListRow>
         <ListRow size="sm" leading={<Dot tone="carb" />}>
           <Text variant="body">Carboidrato</Text>
+        </ListRow>
+      </Group>
+
+      <Group label="hex — depois do ícone em hexágono, 72px" inset="hex">
+        <ListRow leading={<HexIcon icon="target" />} description="Perder peso · ritmo moderado" onClick={() => undefined}>
+          Objetivo e ritmo
+        </ListRow>
+        <ListRow leading={<HexIcon icon="ruler" />} description="82 kg · 178 cm · 32 anos" onClick={() => undefined}>
+          Dados do corpo
+        </ListRow>
+        <ListRow leading={<HexIcon icon="leaf" />} description="Equilibrado" onClick={() => undefined}>
+          Estilo de alimentação
         </ListRow>
       </Group>
 
