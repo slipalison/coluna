@@ -4475,7 +4475,12 @@ fieldset.co-nav-list {
 .co-capsule {
   display: flex;
   flex: 1 1 0;
-  min-width: calc(var(--co-target-min) + var(--co-space-24));
+  /* Encolhida, ela fica com esta largura. Os 68px não bastam com a letra no
+   * dobro: o segundo termo cresce com ela (ADR-030, adendo 2.5.2). */
+  min-width: max(
+    calc(var(--co-target-min) + var(--co-space-24)),
+    calc(var(--co-text-11) * 3.1 + var(--co-space-20))
+  );
   min-height: 60px;
   padding: var(--co-space-4);
   overflow: hidden;

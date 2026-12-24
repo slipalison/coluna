@@ -98,3 +98,19 @@ tela cresce junto (item 8). Um par de rótulos que cabia na mesma linha por meno
 
 **Como se prova.** `src/vidro.test.tsx` lê o vão da folha nos dois eixos, com três iscas: os 4 px de antes e o conserto
 num eixo só, de cada lado. A medida no navegador está no PR.
+
+## Adendo 2.5.2 (2026-12-24) — a cápsula encolhida cresce com a letra
+
+**O defeito.** Encolhida, a cápsula tinha 68 px fixos. Com a letra no dobro, o rótulo "Rotina" mede 67 px: encostava nas
+bordas, e a quina dele caía fora do vidro, no fundo cru. No Basalto, o contraste ali caiu até 1,00:1.
+
+**A decisão.** A largura mínima é o maior entre os 68 px e `3,1 × --co-text-11 + 20 px`: 68 px com a letra a 100 %,
+78 px a 170 % e 88 px a 200 %. A regra fica na cápsula, e não no estado encolhido: aberta, ela é sempre mais larga que
+isso, e encolher continua animando só o `flex-grow`. `flex-basis: auto` não serve: no WebKit a cápsula encolhida abria
+para 241 px.
+
+**O limite.** A folha não conhece o rótulo. Os 3,1 cobrem um do tamanho de "Rotina"; um mais longo com a letra no dobro
+volta a encostar na borda, e quem usa a peça mede.
+
+**Como se prova.** `src/vidro.test.tsx` avalia a largura de 100 % a 200 %, com a isca dos 68 px fixos. A medida no
+navegador está no PR.

@@ -496,6 +496,21 @@ describe("o vidro", () => {
     expect(daRegra(".co-glass")["border-radius"]).toBe("var(--co-glass-radius)");
   });
 
+  it("encolhida, a cápsula cresce com a letra, e o rótulo da ativa cabe com o halo", () => {
+    const comLetra = (minimo: string, escala: number) => avaliar(minimo.replaceAll("var(--co-text-11)", `${11 * escala}px`), SEM_AREA);
+    const minimo = daRegra(".co-capsule")["min-width"] ?? "";
+    expect([1, 1.3, 1.5].map((escala) => comLetra(minimo, escala))).toEqual([68, 68, 71.15]);
+    expect(comLetra(minimo, 1.7)).toBeCloseTo(77.97);
+    expect(comLetra(minimo, 2)).toBeCloseTo(88.2);
+    // "Rotina" mede 67px com a letra no dobro; o halo passa 6px de cada lado, e o respiro da borda são 4.
+    const cabe = (valor: string) => comLetra(valor, 2) >= 67 + 2 * 6 + 2 * 4;
+    expect(cabe(minimo)).toBe(true);
+    // A isca: os 68px fixos da 2.5.1.
+    expect(cabe("calc(var(--co-target-min) + var(--co-space-24))")).toBe(false);
+    // Encolher não troca a largura mínima: quem encolhe só deixa de crescer.
+    expect(nomes(bloco('.co-glass-layer[data-compact="true"] .co-capsule'))).toEqual(["flex-grow"]);
+  });
+
   it("separa as duas ações da barra de tarefa por 16px, lado a lado e uma sobre a outra", () => {
     // O `gap` escreve as linhas primeiro; com um valor só, ele vale nos dois eixos.
     const vaos = (gap: string) => {
