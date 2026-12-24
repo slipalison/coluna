@@ -10,6 +10,11 @@ export interface RollProps {
   format?: RollFormat;
   /** Quantas casas depois da vírgula. O padrão é 1 no `dec` e 0 nos outros. */
   decimals?: number | undefined;
+  /**
+   * A unidade presa ao número ("g", "kcal"): os dois saem como uma palavra só,
+   * e nunca um numa linha e o outro na seguinte. Ela não rola.
+   */
+  unit?: string | undefined;
   className?: string | undefined;
 }
 
@@ -61,13 +66,17 @@ function colunas(de: string, para: string): Coluna[] {
  *   com os algarismos na folha, e não no DOM), que só existe enquanto rola. O
  *   leitor de tela lê o valor final uma vez, e nenhum quadro.
  * - **Não rola ao abrir a tela**: um número que não mudou não tem o que dizer.
+ * - **A largura é a do valor novo desde o começo**: quem a dá é o texto, e o
+ *   desenho rola por cima. Ela não muda no meio da troca.
  * - **Herda a letra** de onde está (o `numeral` do `Text`, o `Stat`, uma
  *   linha), sempre com algarismos tabulares, para a largura não pular.
  * - **Com `prefers-reduced-motion`**, não rola: o valor novo esmaece em 120 ms.
  * - Se o valor muda no meio, cada coluna segue de onde está.
  */
-export function Roll({ value, format = "int", decimals, className }: Readonly<RollProps>) {
+export function Roll({ value, format = "int", decimals, unit, className }: Readonly<RollProps>) {
   const texto = rollText(value, format, decimals);
+  // O espaço inquebrável: dentro do `nowrap` da peça, número e unidade são um só.
+  const cauda = unit ? `\u00a0${unit}` : "";
   const numero = useRef<HTMLSpanElement>(null);
   const desenho = useRef<HTMLSpanElement>(null);
   const anterior = useRef(texto);
@@ -123,7 +132,7 @@ export function Roll({ value, format = "int", decimals, className }: Readonly<Ro
   return (
     <span className={className ? `co-roll ${className}` : "co-roll"} data-rolling={rolagem ? "true" : undefined}>
       <span ref={numero} className="co-roll__text">
-        {texto}
+        {texto + cauda}
       </span>
       {rolagem ? (
         <span ref={desenho} className="co-roll__art" aria-hidden="true">
@@ -134,6 +143,7 @@ export function Roll({ value, format = "int", decimals, className }: Readonly<Ro
               )}
             </span>
           ))}
+          {cauda ? <span className="co-roll__cell" data-char={cauda} /> : null}
         </span>
       ) : null}
     </span>

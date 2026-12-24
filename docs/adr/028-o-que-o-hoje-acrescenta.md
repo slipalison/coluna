@@ -95,3 +95,27 @@ Ficam em aberto:
 - **O centro do `DayDial` com só o texto a 200%, a 320 px, invade o anel.** É de antes deste cartão (ADR-026), e pede
   outro lugar para as linhas do centro.
 - Hipótese para validar com quem usa: na última opção, nada avisa que a seta leva ao "Adicionar opção".
+
+## Adendo 2.8.0 (2026-12-24) — o número que rola dentro das peças de número
+
+O Hoje e o editor de receita (slipalison/basalto#218 e #223) pedem o rolar nas kcal, nos macros e no fator que moram
+dentro do `DayDial`, da `MacroSplit` e da `MacroBar`, e as três só aceitavam texto.
+
+**Nada de modo de rolar em cada peça: elas passam a aceitar o `Roll` onde já escreviam o número.**
+
+| Peça | O que muda | O nome acessível |
+|---|---|---|
+| `DayDial` | `center` aceita nó, e não só texto | continua sendo o `label` (o centro é `aria-hidden`) |
+| `MacroSplit` | `format` pode devolver nó | a lista lê o texto do `Roll`, que é o número final |
+| `MacroBar` | `valueContent`, o que se vê no lugar do texto | continua sendo o `valueText`, em texto |
+
+A `MacroBar` é a única com prop nova, porque o `valueText` dela também é o nome da barra, e nome é texto. O `Roll` já
+cumpre o resto: o texto é o final desde o primeiro quadro (a largura não muda no meio, e nada se anuncia quadro a
+quadro), e com `prefers-reduced-motion` não rola.
+
+**O `Roll` ganha `unit`.** Ele é `inline-block`, e o navegador pode quebrar a linha ao lado de um bloco assim, mesmo
+com espaço inquebrável: "135" numa linha e "g" na outra, o defeito que o ADR-027 pagou. Com a unidade dentro da peça,
+os dois são uma palavra só. A unidade não rola.
+
+**Como se prova.** `src/pecas-da-f4.test.tsx`.
+

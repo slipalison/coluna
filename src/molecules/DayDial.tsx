@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { hourStyle } from "../theme/hour";
 import { milissegundos, movimentoReduzido, podeAnimar, tokenDeMovimento } from "./movimento";
 
@@ -36,8 +36,12 @@ export interface DayDialProps {
    * O texto do centro, em até três linhas, de quem usa: `["Meta do dia",
    * "1.950 kcal", "em 5 refeições"]`, ou, sem meta, `["5 refeições"]`. Com três
    * linhas, a do meio é o número grande; com uma ou duas, a primeira.
+   *
+   * Uma linha pode levar o número que rola (`<Roll value={1950} unit="kcal" />`,
+   * adendo do ADR-028). O centro sai `aria-hidden`: o número que o leitor de
+   * tela ouve é o do `label`.
    */
-  center: readonly string[];
+  center: readonly ReactNode[];
   /** A `key` em destaque, para ligar o arco ao item da lista sob o ponteiro ou o foco. */
   highlighted?: string | null | undefined;
   className?: string | undefined;

@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { DayDial } from "../molecules/DayDial";
+import { MacroBar } from "../molecules/MacroBar";
+import { MacroSplit } from "../molecules/MacroSplit";
 import { Stat } from "../molecules/Stat";
 import { Button } from "./Button";
 import { Roll } from "./Roll";
@@ -56,3 +59,57 @@ export const Escuro: Story = {
 
 /** Um só, para mexer no valor pelos controles. */
 export const UmValor: Story = { name: "Um valor" };
+
+/**
+ * O número rolando **dentro das peças de número**: o centro do `DayDial`, a
+ * `MacroSplit` (pelo `format`) e a `MacroBar` (pelo `valueContent`, com o
+ * `valueText` dando o nome da barra).
+ */
+function NasPecas() {
+  const [segundo, definir] = useState(false);
+  const kcal = segundo ? 2140 : 1950;
+  const proteina = segundo ? 150 : 135;
+  return (
+    <Stack gap={24}>
+      <DayDial
+        label={`Meta do dia de ${kcal} kcal`}
+        arcs={[{ key: "almoco", start: "12:30", end: "20:00", shareBp: 4000, label: "Almoço, 12:30" }]}
+        center={[
+          "Meta do dia",
+          <Roll value={kcal} unit="kcal" />,
+          "em 1 refeição",
+        ]}
+      />
+      <MacroSplit
+        protein={proteina}
+        carb={210}
+        fat={62}
+        label="Como a meta se reparte"
+        format={(gramas) => <Roll value={gramas} />}
+      />
+      <MacroBar
+        name="Proteína"
+        value={proteina}
+        target={160}
+        valueText={`${proteina} g`}
+        valueContent={<Roll value={proteina} unit="g" />}
+      />
+      <div>
+        <Button onClick={() => definir((antes) => !antes)}>Mudar</Button>
+      </div>
+    </Stack>
+  );
+}
+
+export const NasPeçasClaro: Story = {
+  name: "Nas peças de número — claro",
+  globals: { tema: "light" },
+  render: () => <NasPecas />,
+};
+
+export const NasPeçasEscuro: Story = {
+  name: "Nas peças de número — escuro",
+  globals: { tema: "dark" },
+  render: () => <NasPecas />,
+};
+

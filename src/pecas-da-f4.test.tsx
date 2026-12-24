@@ -3,7 +3,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { useState, type KeyboardEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { Roll } from "./atoms/Roll";
+import { DayDial } from "./molecules/DayDial";
 import { ListRow } from "./molecules/ListRow";
+import { MacroBar } from "./molecules/MacroBar";
+import { MacroSplit } from "./molecules/MacroSplit";
 import { RadioGroup } from "./molecules/RadioGroup";
 import { bloco } from "./test/folha";
 import "./styles.css";
@@ -274,5 +278,134 @@ describe("o RadioGroup dá o teclado do radiogroup (ADR-007, adendo)", () => {
     await pessoa.keyboard(" ");
     expect(screen.getByText("Essa refeição está cheia.")).toBeTruthy();
     expect(paradas()).toEqual(["Café"]);
+  });
+});
+
+// ------------------------------------------- o número que rola nas peças --
+
+/** Os pedidos de animação: o happy-dom não anima. */
+function comAnimacao() {
+  const pedidos: Element[] = [];
+  const proto = Element.prototype as unknown as { animate?: unknown };
+  const original = proto.animate;
+  proto.animate = function (this: Element) {
+    pedidos.push(this);
+    return { onfinish: null, cancel: () => {} };
+  };
+  return {
+    pedidos,
+    desfazer: () => {
+      if (original) proto.animate = original;
+      else delete proto.animate;
+    },
+  };
+}
+
+const texto = (no: Element | null) => no?.textContent?.replaceAll("\u00a0", " ");
+
+describe("o número rola dentro das peças de número (ADR-028, adendo)", () => {
+  it("o Roll com unidade é uma palavra só: o número e a unidade não se separam", () => {
+    const { container, rerender } = render(<Roll value={98} unit="g" />);
+    expect(texto(container.querySelector(".co-roll__text"))).toBe("98 g");
+    const animacao = comAnimacao();
+    try {
+      rerender(<Roll value={135} unit="g" />);
+      // O texto é o final desde o primeiro quadro, e é ele que dá a largura.
+      expect(texto(container.querySelector(".co-roll__text"))).toBe("135 g");
+      expect(container.querySelector(".co-roll__art")?.getAttribute("aria-hidden")).toBe("true");
+      const celulas = [...container.querySelectorAll(".co-roll__cell")];
+      expect(celulas.map((c) => c.getAttribute("data-char")).join("")).toBe("135\u00a0g");
+      expect(container.querySelectorAll(".co-roll__strip")).toHaveLength(3);
+      expect(animacao.pedidos).toHaveLength(3);
+    } finally {
+      animacao.desfazer();
+    }
+  });
+
+  const barra = (gramas: number) => (
+    <MacroBar
+      name="Proteína"
+      value={gramas}
+      target={135}
+      valueText={`${gramas} g`}
+      valueContent={<Roll value={gramas} unit="g" />}
+    />
+  );
+
+  it.each(["stacked", "inline", "compact"] as const)(
+    "MacroBar %s: o que se vê rola, e o nome da barra segue com o texto inteiro",
+    (layout) => {
+      const { container } = render(
+        <MacroBar name="Proteína" value={68} target={135} valueText="68 g" valueContent={<Roll value={68} />} layout={layout} />,
+      );
+      expect(container.querySelector(".co-macro__value .co-roll")).not.toBeNull();
+      expect(screen.getByRole("progressbar").getAttribute("aria-label")).toBe("Proteína: 68 g");
+    },
+  );
+
+  it("MacroBar: ao mudar, o nome muda uma vez para o valor final, e nada anuncia os quadros", () => {
+    const { container, rerender } = render(barra(68));
+    const animacao = comAnimacao();
+    try {
+      rerender(barra(90));
+      expect(screen.getByRole("progressbar").getAttribute("aria-label")).toBe("Proteína: 90 g");
+      expect(texto(container.querySelector(".co-macro__value .co-roll__text"))).toBe("90 g");
+      expect(container.querySelector("[aria-live]")).toBeNull();
+    } finally {
+      animacao.desfazer();
+    }
+  });
+
+  it("MacroSplit: o format aceita o Roll, e a legenda continua em texto", () => {
+    const divisao = (proteina: number) => (
+      <MacroSplit protein={proteina} carb={210} fat={62} format={(gramas) => <Roll value={gramas} />} />
+    );
+    const { container, rerender } = render(divisao(135));
+    const animacao = comAnimacao();
+    try {
+      rerender(divisao(150));
+      const itens = [...container.querySelectorAll(".co-macro-split__item")];
+      expect(texto(itens[0]?.querySelector(".co-roll__text") ?? null)).toBe("150");
+      expect(itens[0]?.querySelectorAll(".co-roll__strip")).toHaveLength(3);
+      expect(itens[1]?.querySelector(".co-roll__art")).toBeNull();
+    } finally {
+      animacao.desfazer();
+    }
+  });
+
+  it("DayDial: o centro aceita o Roll, e o nome da figura continua sendo o rótulo", () => {
+    const relogio = (kcal: number) => (
+      <DayDial
+        label={`Meta do dia de ${kcal} kcal`}
+        arcs={[]}
+        center={["Meta do dia", <Roll value={kcal} unit="kcal" />, "em 5 refeições"]}
+      />
+    );
+    const { container, rerender } = render(relogio(1950));
+    const animacao = comAnimacao();
+    try {
+      rerender(relogio(2140));
+      const numero = container.querySelector('.co-daydial__line[data-role="main"]');
+      expect(texto(numero?.querySelector(".co-roll__text") ?? null)).toBe("2.140 kcal");
+      expect(numero?.closest("[aria-hidden='true']")).not.toBeNull();
+      expect(screen.getByRole("img", { name: "Meta do dia de 2140 kcal" })).toBeTruthy();
+    } finally {
+      animacao.desfazer();
+    }
+  });
+
+  it("com prefers-reduced-motion nada rola: o valor novo só esmaece", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((consulta: string) => ({ matches: consulta.includes("reduce") })) as typeof window.matchMedia;
+    const { container, rerender } = render(barra(68));
+    const animacao = comAnimacao();
+    try {
+      rerender(barra(90));
+      expect(container.querySelector(".co-roll__art")).toBeNull();
+      expect(animacao.pedidos).toHaveLength(1);
+    } finally {
+      animacao.desfazer();
+      window.matchMedia = original;
+    }
   });
 });
