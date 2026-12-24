@@ -425,7 +425,7 @@ Alguns que merecem nota:
   régua que ele serve é **uma explicação por tela, não por cartão**. Com
   `titleAs` (ou `alwaysOpen`) ele vira uma **seção** da tela: o `summary` é um
   cabeçalho desse nível, aberta ou fechada, o corpo sai na letra de texto,
-  `titleRef` leva o foco ao título, e `alwaysOpen` a mantém aberta quando o app
+  `titleRef` leva o foco ao título, `description` resume a seção fechada, e `alwaysOpen` a mantém aberta quando o app
   decidir ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md), adendo).
 - **`Series`** desenha a linha e nada mais: nenhum eixo, nenhum rótulo, nenhum
   número. Texto dentro do SVG é onde o tema quebra — a cor fica presa no

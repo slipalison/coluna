@@ -143,6 +143,73 @@ describe("a seção que se abre no lugar", () => {
   });
 });
 
+describe("a linha de apoio debaixo do título", () => {
+  const APOIO = "5 tipos de dado, cada um com a sua finalidade";
+  const secao = (props: Readonly<{ defaultOpen?: boolean; alwaysOpen?: boolean }> = {}) => (
+    <Disclosure summary="Onde os dados ficam" titleAs="h2" description={APOIO} {...props}>
+      No servidor.
+    </Disclosure>
+  );
+
+  it("fechada, ela está à vista e descreve o botão, fora do botão e do cabeçalho", () => {
+    render(secao());
+    const botao = screen.getByRole("button", { name: "Onde os dados ficam" });
+    expect(screen.getByText(APOIO)).toBeVisible();
+    expect(botao).toHaveAccessibleDescription(APOIO);
+    expect(botao).not.toContainElement(screen.getByText(APOIO));
+    expect(titulo()).not.toContainElement(screen.getByText(APOIO));
+  });
+
+  it("aberta, ela sai, e o botão fica sem descrição; fechada de novo, volta", async () => {
+    const usuario = userEvent.setup();
+    render(secao());
+    const botao = screen.getByRole("button", { name: "Onde os dados ficam" });
+    await usuario.click(botao);
+    expect(botao).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByText(APOIO)).toBeNull();
+    expect(botao).not.toHaveAttribute("aria-describedby");
+    await usuario.click(botao);
+    expect(botao).toHaveAccessibleDescription(APOIO);
+  });
+
+  it("sempre aberta, não há seção fechada para resumir", () => {
+    render(secao({ alwaysOpen: true }));
+    expect(screen.queryByText(APOIO)).toBeNull();
+  });
+
+  it("o toque nela abre: a área do botão cobre o título e o apoio", () => {
+    const declarado = (seletor: string, p: string) => bloco(seletor).filter(([n]) => n === p).at(-1)?.[1];
+    expect(declarado(".co-disclosure__head", "position")).toBe("relative");
+    const area = ".co-disclosure__head .co-disclosure__toggle::after";
+    expect(declarado(area, "position")).toBe("absolute");
+    expect(declarado(area, "inset")).toBe("0");
+  });
+
+  it("sem ela, o botão não muda", () => {
+    render(
+      <Disclosure summary="Onde os dados ficam" titleAs="h2">
+        No servidor.
+      </Disclosure>,
+    );
+    const botao = screen.getByRole("button", { name: "Onde os dados ficam" });
+    expect(botao).not.toHaveAttribute("aria-labelledby");
+    expect(botao).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("quebra onde precisar, sem cortar", () => {
+    const declarado = (p: string) => bloco(".co-disclosure__description").filter(([n]) => n === p).at(-1)?.[1];
+    expect(declarado("overflow-wrap")).toBe("anywhere");
+    expect(declarado("white-space")).toBeUndefined();
+    expect(declarado("overflow")).toBeUndefined();
+  });
+
+  it("passa no axe", async () => {
+    const { container } = render(<main>{secao()}</main>);
+    const resultado = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+    expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
 describe("a seção sempre aberta", () => {
   it("é o título e o corpo, sem botão, sem perguntar pelo ponteiro", () => {
     const consulta = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));

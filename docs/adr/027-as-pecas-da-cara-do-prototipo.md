@@ -169,8 +169,11 @@ com caneta casa e um computador com toque não casa do jeito que o app decide as
   peça não pergunta nada ao navegador. Quem passa a prop, com qualquer valor, recebe a seção, para a árvore não trocar
   (e o corpo não remontar) quando a largura muda.
 
-Fica de fora a linha de apoio debaixo do título fechado, que o protótipo desenha ("5 tipos de dado, cada um com a sua
-finalidade"): se o #214 a quiser, é uma prop a mais aqui.
+- **`description`** é a linha de apoio sob o título, à vista só com a seção fechada, como o protótipo desenha ("5 tipos
+  de dado, cada um com a sua finalidade"). É a descrição do botão (`aria-describedby`) e fica fora dele, com a área do
+  botão estendida sobre ela para o toque abrir: dentro, com o nome só no título, o nome deixaria de conter o que se lê
+  no botão (WCAG 2.5.3, como na `ListRow`, ADR-015). O nome do botão e o do cabeçalho seguem só com o título. Quebra
+  onde precisar.
 
 ## Adendo (2026-12-24) — os ícones das próximas telas
 

@@ -42,6 +42,12 @@ export interface DisclosureProps {
    * (`tabindex="-1"`), sem entrar na ordem do Tab.
    */
   titleRef?: Ref<HTMLHeadingElement> | undefined;
+  /**
+   * Na seção: a linha de apoio sob o título, o resumo do que há dentro, à vista
+   * só com a seção fechada. O toque nela também abre; é a descrição do botão
+   * (`aria-describedby`), e não entra no nome nem no cabeçalho. Sozinha, sem `titleAs` e sem `alwaysOpen`, não vale.
+   */
+  description?: string | undefined;
   className?: string | undefined;
 }
 
@@ -96,7 +102,7 @@ function useAberta(inicial: boolean) {
 }
 
 type SecaoProps = Readonly<
-  Pick<DisclosureProps, "children" | "onToggle" | "titleRef" | "className"> & {
+  Pick<DisclosureProps, "children" | "onToggle" | "titleRef" | "description" | "className"> & {
     summary: string;
     defaultOpen: boolean;
     titleAs: "h2" | "h3" | "h4";
@@ -112,11 +118,14 @@ function Secao({
   titleAs: Titulo,
   alwaysOpen,
   titleRef,
+  description,
   className,
 }: SecaoProps) {
   const [aberta, definir] = useAberta(defaultOpen);
   const idCorpo = useId();
+  const idApoio = useId();
   const mostrada = alwaysOpen || aberta;
+  const apoiada = !mostrada && Boolean(description);
   const texto = (
     <Text as="span" variant="headline">
       {summary}
@@ -126,28 +135,43 @@ function Secao({
     definir(!aberta);
     onToggle?.(!aberta);
   }
+  const cabecalho = (
+    <Titulo ref={titleRef} className="co-disclosure__title" tabIndex={-1}>
+      {alwaysOpen ? (
+        texto
+      ) : (
+        <button
+          type="button"
+          className="co-disclosure__toggle"
+          aria-expanded={aberta}
+          aria-controls={idCorpo}
+          aria-describedby={apoiada ? idApoio : undefined}
+          onClick={alternar}
+        >
+          {texto}
+          <Icon className="co-disclosure__chevron" name="chevron-down" size={20} />
+        </button>
+      )}
+    </Titulo>
+  );
   return (
     <div
       className={["co-disclosure", "co-disclosure--section", className].filter(Boolean).join(" ")}
       data-open={mostrada ? "true" : undefined}
       data-always-open={alwaysOpen ? "true" : undefined}
     >
-      <Titulo ref={titleRef} className="co-disclosure__title" tabIndex={-1}>
-        {alwaysOpen ? (
-          texto
-        ) : (
-          <button
-            type="button"
-            className="co-disclosure__toggle"
-            aria-expanded={aberta}
-            aria-controls={idCorpo}
-            onClick={alternar}
-          >
-            {texto}
-            <Icon className="co-disclosure__chevron" name="chevron-down" size={20} />
-          </button>
-        )}
-      </Titulo>
+      {description ? (
+        <div className="co-disclosure__head">
+          {cabecalho}
+          {apoiada ? (
+            <Text as="div" variant="footnote" tone="secondary" className="co-disclosure__description" id={idApoio}>
+              {description}
+            </Text>
+          ) : null}
+        </div>
+      ) : (
+        cabecalho
+      )}
       <div className="co-disclosure__body" id={idCorpo} hidden={!mostrada}>
         <Text as="div" variant="body" style={{ textWrap: "pretty" }}>
           {children}
@@ -158,7 +182,7 @@ function Secao({
 }
 
 export function Disclosure(props: Readonly<DisclosureProps>) {
-  const { titleAs, alwaysOpen, titleRef, wideOpen, wideTitleAs, ...comum } = props;
+  const { titleAs, alwaysOpen, titleRef, description, wideOpen, wideTitleAs, ...comum } = props;
   const { summary = "por quê?", defaultOpen = false } = comum;
   if (titleAs === undefined && alwaysOpen === undefined) {
     return <Dobra {...comum} summary={summary} defaultOpen={defaultOpen} wideOpen={wideOpen} wideTitleAs={wideTitleAs} />;
@@ -171,6 +195,7 @@ export function Disclosure(props: Readonly<DisclosureProps>) {
       titleAs={titleAs ?? "h2"}
       alwaysOpen={alwaysOpen ?? false}
       titleRef={titleRef}
+      description={description}
     />
   );
 }

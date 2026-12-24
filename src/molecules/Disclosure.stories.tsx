@@ -152,7 +152,11 @@ export const Seção: Story = {
         <Button variant="secondary" onClick={() => titulo.current?.focus()}>
           Levar o foco a &quot;Suas autorizações&quot;
         </Button>
-        <Disclosure summary="O que guardamos e para quê" titleAs="h2">
+        <Disclosure
+          summary="O que guardamos e para quê"
+          titleAs="h2"
+          description="5 tipos de dado, cada um com a sua finalidade"
+        >
           Seu perfil, a rotina, as receitas do seu livro e o peso que você registra.
         </Disclosure>
         <Disclosure summary="Suas autorizações" titleAs="h2" titleRef={titulo} defaultOpen>

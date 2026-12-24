@@ -2908,6 +2908,25 @@ button.co-chip {
   transform: rotate(180deg);
 }
 
+/* A linha de apoio, sob o título, com a seção fechada. Ela fica fora do botão,
+ * para o nome dele ser o que se lê nele (WCAG 2.5.3), e a área do botão se
+ * estende sobre ela: o toque no resumo também abre. Ela quebra, e não corta. */
+.co-disclosure__head {
+  position: relative;
+}
+
+.co-disclosure__head .co-disclosure__toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.co-disclosure__description {
+  margin-top: calc(-1 * var(--co-space-6));
+  overflow-wrap: anywhere;
+}
+
+.co-disclosure--section[data-always-open="true"] > .co-disclosure__head,
 .co-disclosure--section[data-always-open="true"] > .co-disclosure__title {
   margin-bottom: var(--co-space-8);
 }
