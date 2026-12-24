@@ -111,3 +111,20 @@ só reabriria o defeito.
 letra normal e até 1014 px com a letra no dobro. Depois: 0 px cortado em todas as combinações e nada fora da linha. Na
 linha com hora e kcal, a 200 %, o que está à direita desce, e o corpo tem 248 px a 320 px e 235 px a 390 px (antes,
 26 px e 96 px).
+
+## Adendo 2.8.1 (2026-12-24) — sem `description`, o que está à direita também desce
+
+A regra de cima valia "só na linha com `description`". Medido a 320 px com a letra a 200 %, a `ListRow` só com
+`trailing` deixava o título passar por cima do que está à direita ("Jantar" sobre "alvo 495"): o corpo encolhia até
+zero (`min-width: 0`) e a palavra, que não quebra, saía dele.
+
+**Quem tem `trailing` segue a mesma regra de quem tem `description`:** a linha quebra, o corpo não fica mais estreito
+que a palavra mais longa dele, e o que está à direita desce, alinhado à direita. Enquanto tudo cabe numa linha, o
+desenho é o de antes (comparado elemento a elemento no Chromium e no WebKit).
+
+**A palavra maior que a própria linha quebra** (`break-word` no corpo, em qualquer linha), em vez de passar por baixo
+da seta. Linha sem nada à direita nem embaixo não ganha quebra de itens.
+
+**No item do `NavList` vale o mesmo** quando há `trailing`: a causa era a mesma, e o número caía por cima do rótulo.
+
+**Como se prova.** `src/linha-de-baixo.test.tsx`.

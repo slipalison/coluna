@@ -866,8 +866,9 @@ div.co-sheet-overlay {
  * A linha de baixo (`description`) é o último item do corpo, e é a do
  * `NavList`, na mesma regra (`.co-nav-list__description,
  * .co-list-row__description`, mais abaixo): quebra em quantas linhas precisar.
- * O `min-width: 0` daqui é o que deixa o corpo encolher em vez de empurrar o
- * `trailing` para fora da linha.
+ * O `min-width: 0` daqui é o que deixa o corpo encolher, e o `break-word` é o
+ * que quebra a palavra maior que a linha em vez de ela passar por cima do
+ * ícone ou da seta.
  */
 .co-list-row__body {
   flex-grow: 1;
@@ -875,6 +876,7 @@ div.co-sheet-overlay {
   flex-direction: column;
   gap: var(--co-space-2);
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .co-list-row__trailing {
@@ -886,22 +888,25 @@ div.co-sheet-overlay {
 }
 
 /*
- * Na linha com `description`, o corpo nunca fica mais estreito que a palavra
- * mais longa dele: com a letra ampliada, o que está à direita desce em vez de
- * espremer o texto a uma letra por linha (adendo do ADR-015). O `flex-grow`
- * muito maior do corpo mantém o desenho enquanto tudo cabe numa linha.
+ * Na linha com `description` ou com algo à direita, o corpo nunca fica mais
+ * estreito que a palavra mais longa dele: com a letra ampliada, o que está à
+ * direita desce em vez de espremer o texto a uma letra por linha, ou de ficar
+ * por cima dele (adendos do ADR-015). O `flex-grow` muito maior do corpo mantém
+ * o desenho enquanto tudo cabe numa linha.
  */
-.co-list-row:has(.co-list-row__description) {
+.co-list-row:has(.co-list-row__description),
+.co-list-row:has(.co-list-row__trailing) {
   flex-wrap: wrap;
 }
 
-.co-list-row:has(.co-list-row__description) .co-list-row__body {
+.co-list-row:has(.co-list-row__description) .co-list-row__body,
+.co-list-row:has(.co-list-row__trailing) .co-list-row__body {
   flex: 999 1 auto;
   width: min-content;
-  overflow-wrap: break-word;
 }
 
-.co-list-row:has(.co-list-row__description) .co-list-row__trailing {
+.co-list-row:has(.co-list-row__description) .co-list-row__trailing,
+.co-list-row:has(.co-list-row__trailing) .co-list-row__trailing {
   flex-grow: 1;
 }
 
@@ -926,7 +931,6 @@ div.co-sheet-overlay {
 .co-list-row[aria-disabled="true"] .co-list-row__body {
   flex: 999 1 auto;
   width: min-content;
-  overflow-wrap: break-word;
 }
 
 .co-list-row[aria-disabled="true"] .co-list-row__mark {
@@ -2236,6 +2240,7 @@ div.co-sheet-overlay {
   flex-direction: column;
   gap: var(--co-space-4);
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* O voltar fica à esquerda do título, na altura da primeira linha dele, e
@@ -2254,8 +2259,23 @@ div.co-sheet-overlay {
   height: var(--co-target-min);
 }
 
+/* A ação da tela desce para a linha dela quando falta largura, e ali encolhe
+ * até a largura da linha: com a letra ampliada, o rótulo quebra dentro do botão
+ * em vez de passar do cabeçalho (adendo do ADR-027). */
 .co-screen-header__screen-action {
   display: flex;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.co-screen-header__screen-action > .co-button {
+  min-width: 0;
+  padding-block: var(--co-space-2);
+  line-height: var(--co-leading-title);
+  overflow-wrap: anywhere;
+}
+
+.co-screen-header__screen-action > .co-button > .co-icon {
   flex-shrink: 0;
 }
 
@@ -3622,6 +3642,7 @@ fieldset.co-nav-list {
   flex-direction: column;
   gap: var(--co-space-2);
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* A linha de baixo quebra: o texto inteiro fica à vista, com a letra ampliada
@@ -3634,6 +3655,22 @@ fieldset.co-nav-list {
 
 .co-nav-list__trailing {
   flex-shrink: 0;
+}
+
+/* Como na `ListRow`: sem largura para os dois, o que está à direita desce, em
+ * vez de ficar por cima do rótulo (adendo do ADR-015). */
+.co-nav-list__item:has(.co-nav-list__trailing) {
+  flex-wrap: wrap;
+}
+
+.co-nav-list__item:has(.co-nav-list__trailing) .co-nav-list__body {
+  flex: 999 1 auto;
+  width: min-content;
+}
+
+.co-nav-list__item:has(.co-nav-list__trailing) .co-nav-list__trailing {
+  flex-grow: 1;
+  text-align: right;
 }
 
 /*
