@@ -60,13 +60,15 @@ export const Escuro: Story = {
 /** Um só, para mexer no valor pelos controles. */
 export const UmValor: Story = { name: "Um valor" };
 
+const gramasQueRolam = (gramas: number) => <Roll value={gramas} />;
+
 /**
  * O número rolando **dentro das peças de número**: o centro do `DayDial`, a
  * `MacroSplit` (pelo `format`) e a `MacroBar` (pelo `valueContent`, com o
  * `valueText` dando o nome da barra).
  */
 function NasPecas() {
-  const [segundo, definir] = useState(false);
+  const [segundo, setSegundo] = useState(false);
   const kcal = segundo ? 2140 : 1950;
   const proteina = segundo ? 150 : 135;
   return (
@@ -76,7 +78,7 @@ function NasPecas() {
         arcs={[{ key: "almoco", start: "12:30", end: "20:00", shareBp: 4000, label: "Almoço, 12:30" }]}
         center={[
           "Meta do dia",
-          <Roll value={kcal} unit="kcal" />,
+          <Roll key="kcal" value={kcal} unit="kcal" />,
           "em 1 refeição",
         ]}
       />
@@ -85,7 +87,7 @@ function NasPecas() {
         carb={210}
         fat={62}
         label="Como a meta se reparte"
-        format={(gramas) => <Roll value={gramas} />}
+        format={gramasQueRolam}
       />
       <MacroBar
         name="Proteína"
@@ -95,7 +97,7 @@ function NasPecas() {
         valueContent={<Roll value={proteina} unit="g" />}
       />
       <div>
-        <Button onClick={() => definir((antes) => !antes)}>Mudar</Button>
+        <Button onClick={() => setSegundo((antes) => !antes)}>Mudar</Button>
       </div>
     </Stack>
   );

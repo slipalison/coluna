@@ -703,13 +703,13 @@ describe.each(TEMAS)("o ponto de alimento, no tema %s", (_nome, tema) => {
       expect(r, `o contorno do ponto sobre ${fundo} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
     }
   });
+});
 
-  it("a isca: no claro, a cor do papel sozinha fica abaixo de 3:1", () => {
-    if (_nome !== "claro") return;
-    for (const papel of PAPEIS) {
-      expect(razao(valor(papel), valor("surface")), papel).toBeLessThan(PISO_DESENHO);
-    }
-  });
+it("a isca do ponto de alimento: no claro, a cor do papel sozinha fica abaixo de 3:1", () => {
+  const valor = (token: string) => cor(cru(claro[token]));
+  for (const papel of PAPEIS) {
+    expect(razao(valor(papel), valor("surface")), papel).toBeLessThan(PISO_DESENHO);
+  }
 });
 
 describe.each(TEMAS)("o prato, no tema %s: a célula vazia se vê", (_nome, tema) => {

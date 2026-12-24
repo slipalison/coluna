@@ -286,16 +286,16 @@ export const ComDescricaoNoTelefone: Story = {
  * andam. Sem escolha, o Tab não marca nada.
  */
 function Indisponivel() {
-  const [escolhida, definir] = useState<string | null>(null);
+  const [escolhida, setEscolhida] = useState<string | null>(null);
   return (
     <RadioGroup label="Em qual refeição?">
-      <ListRow mark="single" selected={escolhida === "cafe"} onClick={() => definir("cafe")}>
+      <ListRow mark="single" selected={escolhida === "cafe"} onClick={() => setEscolhida("cafe")}>
         Café da manhã
       </ListRow>
-      <ListRow mark="single" unavailable="Já está aqui" onClick={() => definir("almoco")}>
+      <ListRow mark="single" unavailable="Já está aqui" onClick={() => setEscolhida("almoco")}>
         Almoço
       </ListRow>
-      <ListRow mark="single" selected={escolhida === "jantar"} onClick={() => definir("jantar")}>
+      <ListRow mark="single" selected={escolhida === "jantar"} onClick={() => setEscolhida("jantar")}>
         Jantar
       </ListRow>
     </RadioGroup>
