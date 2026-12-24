@@ -72,3 +72,19 @@ export const ComoOProdutoFala: Story = {
     </Stack>
   ),
 };
+
+/**
+ * Sem título, para o aviso de uma frase só. A frase é o nome do aviso, e o
+ * ícone e o fundo continuam dizendo que é um aviso.
+ */
+export const UmaFraseSó: Story = {
+  name: "Uma frase só",
+  render: () => (
+    <div style={{ maxWidth: "360px" }}>
+      <Stack gap={12}>
+        <Notice>Sem sinal. O que você mudar sobe quando a rede voltar.</Notice>
+        <Notice tone="status">Guardado.</Notice>
+      </Stack>
+    </div>
+  ),
+};

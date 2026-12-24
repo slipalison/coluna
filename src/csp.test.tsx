@@ -232,9 +232,12 @@ const MONTAGENS: Record<string, () => ReactNode> = {
     />
   ),
   Notice: () => (
-    <coluna.Notice title="Platô" tone="status">
-      A meta foi ajustada.
-    </coluna.Notice>
+    <>
+      <coluna.Notice title="Platô" tone="status">
+        A meta foi ajustada.
+      </coluna.Notice>
+      <coluna.Notice>Sem sinal.</coluna.Notice>
+    </>
   ),
   Plate: () => (
     <coluna.Plate
