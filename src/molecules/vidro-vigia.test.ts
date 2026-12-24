@@ -297,4 +297,106 @@ describe("a vigia", () => {
     expect(document.documentElement.style.getPropertyValue("--co-glass-height")).toBe("");
     vigia.parar();
   });
+
+  describe("a letra que cresce com o app aberto (ADR-030, adendo 2.6.0)", () => {
+    const observadores: Observador[] = [];
+    class Observador {
+      readonly alvos = new Set<Element>();
+      constructor(private readonly avisar: () => void) {
+        observadores.push(this);
+      }
+      observe(alvo: Element) {
+        this.alvos.add(alvo);
+      }
+      unobserve(alvo: Element) {
+        this.alvos.delete(alvo);
+      }
+      disconnect() {
+        this.alvos.clear();
+      }
+      /** O navegador avisa antes da pintura, só quem observa o alvo. */
+      static mudou(alvo: Element) {
+        for (const o of observadores) if (o.alvos.has(alvo)) o.avisar();
+      }
+    }
+
+    beforeEach(() => {
+      observadores.length = 0;
+      vi.stubGlobal("ResizeObserver", Observador);
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "requestAnimationFrame", "cancelAnimationFrame"] });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    function capsula() {
+      const camada = camadaCom([]);
+      delete camada.dataset["position"];
+      camada.innerHTML = '<div class="co-capsule"><button class="co-glass-item"><span class="co-glass-ink"><span class="co-glass-label">Hoje</span></span></button></div>';
+      const tinta = camada.querySelector(".co-glass-ink") as HTMLElement;
+      (camada.querySelector(".co-glass-label") as HTMLElement).getBoundingClientRect = () => caixa(10, 726, 40, 12);
+      const medida = { alto: 40, largo: 34 };
+      Object.defineProperties(tinta, {
+        offsetHeight: { configurable: true, get: () => medida.alto },
+        offsetWidth: { configurable: true, get: () => medida.largo },
+      });
+      Object.defineProperty(camada, "clientWidth", { value: 80 });
+      camada.getBoundingClientRect = () => caixa(0, 0, 300, 96);
+      const crescer = () => {
+        Object.assign(medida, { alto: 55, largo: 67 });
+        Observador.mudou(tinta);
+      };
+      return { camada, tinta, crescer };
+    }
+
+    it("o arranjo e a tinta mudam no próprio aviso, sem esperar um quadro", () => {
+      const { camada, crescer } = capsula();
+      fundos([400, PRETO]);
+      const vigia = vigiarVidro(camada, avisos());
+      const item = camada.querySelector(".co-glass-item") as HTMLElement;
+      expect(item.dataset["ink"]).toBe("light");
+      fundos([400, BRANCO]);
+      vi.advanceTimersByTime(1000);
+      crescer();
+      expect("tall" in camada.dataset).toBe(true);
+      expect(camada.dataset["tight"]).toBe("label");
+      vi.advanceTimersByTime(0);
+      expect(item.dataset["ink"]).toBe("dark");
+      vigia.parar();
+    });
+
+    it("a camada sai da observação durante o aviso e volta no quadro seguinte", () => {
+      const { camada, crescer } = capsula();
+      fundos([400, PRETO]);
+      const vigia = vigiarVidro(camada, avisos());
+      const observada = () => observadores.some((o) => o.alvos.has(camada));
+      expect(observada()).toBe(true);
+      crescer();
+      expect(observada()).toBe(false);
+      vi.advanceTimersToNextFrame();
+      expect(observada()).toBe(true);
+      vigia.parar();
+      expect(observada()).toBe(false);
+    });
+
+    it("encolhida, o canto e o aperto acompanham a letra, e a reserva não muda", () => {
+      const { camada, crescer } = capsula();
+      camada.dataset["compact"] = "true";
+      fundos([400, PRETO]);
+      const vigia = vigiarVidro(camada, avisos());
+      crescer();
+      expect("tall" in camada.dataset).toBe(true);
+      vi.advanceTimersToNextFrame();
+      expect(document.documentElement.style.getPropertyValue("--co-glass-height")).toBe("");
+      vigia.parar();
+    });
+
+    it("a janela que muda de largura arruma no próprio evento", () => {
+      const { camada, tinta } = capsula();
+      fundos([400, PRETO]);
+      const vigia = vigiarVidro(camada, avisos());
+      Object.defineProperty(tinta, "offsetHeight", { value: 55 });
+      window.dispatchEvent(new Event("resize"));
+      expect("tall" in camada.dataset).toBe(true);
+      vigia.parar();
+    });
+  });
 });
