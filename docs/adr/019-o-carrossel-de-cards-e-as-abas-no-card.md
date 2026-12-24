@@ -117,3 +117,30 @@ A medida no navegador (Chromium do Playwright, claro e escuro, 393px com toque
 e 1280px com ponteiro): o painel com uma linha de texto, ou com um passo de
 preparo, mede 44px (antes, 22,5px); num card de 100px de altura em coluna flex,
 44px (antes, 0); com seis linhas, 238px, antes e depois.
+
+## Adendo (2026-12-24) — a fileira diz que há mais abas
+
+**O defeito.** A fileira rolava de lado, como decidido acima, mas nada dizia que rolava: nas abas da receita aparecia
+"Prepar", e "Relógio do dia" passava da borda (visto no uso, em slipalison/basalto#245).
+
+**A decisão.** O lado que ainda tem abas esmaece para o fundo da fileira e leva uma seta (40 px). O aviso mora numa
+moldura nova em volta da fileira (`.co-tabs__strip`), porque dentro dela rolaria junto; é desenho (`aria-hidden`), sem
+alvo próprio, e o toque atravessa. A aba aberta e a focada rolam para fora do aviso: ao montar, ao trocar de aba (também
+por quem controla o `value`), ao receber o foco e quando as medidas mudam (`ResizeObserver`: letra ampliada, janela que
+gira, painel que deixa de estar escondido). Quando a aba não cabe entre os dois avisos, fica no meio. Só a fileira rola,
+nunca a página (nada de `scrollIntoView`). A posição do aviso sai de estado do React, sem estilo injetado (ADR-024).
+
+**O contraste.** A aba aberta e a focada se leem fora do aviso, com as cores de sempre; não há máscara nem opacidade na
+fileira. As outras aparecem pela metade sob o aviso, de propósito: é o que diz que continuam.
+
+**O que se recusou.** Quebrar a fileira em várias linhas mostraria todas as abas, mas desfaria a decisão de rolar dentro
+de si e mudaria a altura de cards que já existem. A sombra só em CSS (`background-attachment: local`) fica atrás do
+texto e da aba aberta, e não se vê quando o corte cai no vão. Setas com 44 px de alvo tomariam 88 px de uma fileira
+de 288 px.
+
+**Como se prova.** `src/carrossel-e-abas.test.tsx`, com as medidas postas à mão (o happy-dom não faz layout).
+**Medido** (Chromium e WebKit, 320, 390 e 760 px, a 100 % e 200 %). Antes, nenhum aviso: a 320 px com a letra no dobro,
+"Preparo" perdia 23 px, "Relógio do dia" 99 px e a fileira de quatro abas sobrava 458 px. Depois: o aviso aparece só
+no lado que tem conteúdo, e a aba focada por seta, Home ou End fica inteira fora dele. A exceção é a aba mais larga que
+o vão entre os dois avisos ("Modo de preparo", 243 de 288 px a 320 px e 200 %): fica no meio, com cerca de 18 px de
+respiro interno sob cada um e o nome inteiro à vista.

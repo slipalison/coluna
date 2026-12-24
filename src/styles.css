@@ -2022,11 +2022,23 @@ div.co-sheet-overlay {
   max-width: 100%;
 }
 
-/* A fileira tem o limite de controle, como o segmentado. Nome comprido a 200%
- * rola de lado DENTRO da fileira, e não na página. */
-.co-tabs__list {
-  display: flex;
+/*
+ * A moldura de fora só segura o aviso de "há mais abas" sobre a fileira: o
+ * aviso não pode morar dentro dela, porque rolaria junto (adendo do ADR-019).
+ */
+.co-tabs__strip {
+  --co-tabs-more: 40px;
+  position: relative;
   flex-shrink: 0;
+  min-width: 0;
+}
+
+/* A fileira tem o limite de controle, como o segmentado. Nome comprido a 200%
+ * rola de lado DENTRO da fileira, e não na página. `position` faz dela a
+ * origem do `offsetLeft` das abas, que é a conta de para onde rolar. */
+.co-tabs__list {
+  position: relative;
+  display: flex;
   gap: var(--co-space-2);
   min-width: 0;
   padding: var(--co-space-2);
@@ -2034,6 +2046,37 @@ div.co-sheet-overlay {
   border: var(--co-control-width) solid var(--co-control);
   border-radius: var(--co-radius-control);
   background: var(--co-surface);
+}
+
+/*
+ * O lado que ainda tem abas esmaece para o fundo da fileira e leva uma seta:
+ * o corte no meio de um nome, sozinho, não dizia que havia mais. A aba aberta
+ * e a focada rolam para fora do aviso, e é nelas que o nome é lido; as outras
+ * aparecem pela metade de propósito. O toque atravessa o aviso.
+ */
+.co-tabs__more {
+  position: absolute;
+  top: var(--co-control-width);
+  bottom: var(--co-control-width);
+  display: flex;
+  align-items: center;
+  width: var(--co-tabs-more);
+  color: var(--co-ink);
+  pointer-events: none;
+}
+
+.co-tabs__more[data-side="start"] {
+  left: var(--co-control-width);
+  justify-content: flex-start;
+  border-radius: var(--co-radius-inset) 0 0 var(--co-radius-inset);
+  background: linear-gradient(to right, var(--co-surface) 45%, transparent);
+}
+
+.co-tabs__more[data-side="end"] {
+  right: var(--co-control-width);
+  justify-content: flex-end;
+  border-radius: 0 var(--co-radius-inset) var(--co-radius-inset) 0;
+  background: linear-gradient(to left, var(--co-surface) 45%, transparent);
 }
 
 .co-tabs__tab {
