@@ -1,11 +1,11 @@
 /// <reference types="vite/client" />
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Deck, DECK_GIRO_MAX, DECK_LIMIAR, giroDoDeck } from "./molecules/Deck";
-import { Tabs } from "./molecules/Tabs";
+import { Tabs, TABS_MORE, tabScrollLeft } from "./molecules/Tabs";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import "./styles.css";
 import { REGRAS, avaliar, bloco, dentroDe, lugar, raiz, ultimoComposto, classe, SEM_AREA } from "./test/folha";
@@ -368,6 +368,166 @@ describe("Tabs, as abas dentro do card", () => {
     const aba = Object.fromEntries(bloco(".co-tabs__tab"));
     expect(aba["font"]).toBe("inherit");
     expect(avaliar(aba["font-size"] ?? "", SEM_AREA)).toBeGreaterThanOrEqual(14);
+  });
+});
+
+describe("Tabs, quando as abas não cabem", () => {
+  const FILEIRA = 200;
+  const ABA = 100;
+  const rolado = new WeakMap<Element, number>();
+  const observadores: Array<() => void> = [];
+
+  /**
+   * O happy-dom não faz layout. A fileira mede 200px, cada aba 100px, uma ao
+   * lado da outra, e `largura` troca as medidas no meio do teste.
+   */
+  let largura = ABA;
+  const originais = new Map<string, PropertyDescriptor | undefined>();
+  const medida = (nome: string, leitura: (no: HTMLElement) => number, escrita?: (no: HTMLElement, v: number) => void) => {
+    originais.set(nome, Object.getOwnPropertyDescriptor(HTMLElement.prototype, nome));
+    Object.defineProperty(HTMLElement.prototype, nome, {
+      configurable: true,
+      get() {
+        return leitura(this as HTMLElement);
+      },
+      set(v: number) {
+        escrita?.(this as HTMLElement, v);
+      },
+    });
+  };
+  const posicao = (no: HTMLElement) => [...(no.parentElement?.children ?? [])].indexOf(no);
+  const fileira = (no: HTMLElement) => no.classList.contains("co-tabs__list");
+
+  beforeEach(() => {
+    largura = ABA;
+    observadores.length = 0;
+    medida("clientWidth", (no) => (fileira(no) ? FILEIRA : 0));
+    medida("scrollWidth", (no) => (fileira(no) ? no.children.length * largura : 0));
+    medida(
+      "scrollLeft",
+      (no) => rolado.get(no) ?? 0,
+      (no, v) => rolado.set(no, Math.max(0, Math.min(v, no.children.length * largura - FILEIRA))),
+    );
+    medida("offsetWidth", (no) => (no.getAttribute("role") === "tab" ? largura : 0));
+    medida("offsetLeft", (no) => (no.getAttribute("role") === "tab" ? posicao(no) * largura : 0));
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(aoMudar: () => void) {
+          observadores.push(aoMudar);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    for (const [nome, descritor] of originais) {
+      if (descritor) Object.defineProperty(HTMLElement.prototype, nome, descritor);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[nome];
+    }
+    originais.clear();
+  });
+
+  const QUATRO = ["Ingredientes", "Preparo", "Macros", "Trocas"].map((nome) => ({
+    value: nome,
+    label: nome,
+    content: <p>{nome}</p>,
+  }));
+  const lista = () => screen.getByRole("tablist");
+  const avisos = () => [...document.querySelectorAll(".co-tabs__more")].map((a) => a.getAttribute("data-side"));
+
+  it("no começo, só o fim avisa; no meio, os dois; no fim, só o começo", () => {
+    render(<Tabs label="Receita" items={QUATRO} />);
+    expect(avisos()).toEqual(["end"]);
+    lista().scrollLeft = 100;
+    fireEvent.scroll(lista());
+    expect(avisos()).toEqual(["start", "end"]);
+    lista().scrollLeft = 200;
+    fireEvent.scroll(lista());
+    expect(avisos()).toEqual(["start"]);
+  });
+
+  it("o aviso é desenho: fora da árvore de leitura e sem controle", () => {
+    render(<Tabs label="Receita" items={QUATRO} />);
+    const aviso = document.querySelector(".co-tabs__more") as HTMLElement;
+    expect(aviso).toHaveAttribute("aria-hidden", "true");
+    expect(aviso.querySelector("button, a, [tabindex]")).toBeNull();
+    expect(aviso.querySelector("svg")).not.toBeNull();
+    expect(screen.getAllByRole("tab")).toHaveLength(4);
+  });
+
+  it("quando tudo cabe, não há aviso", () => {
+    largura = 40;
+    render(<Tabs label="Receita" items={QUATRO} />);
+    expect(avisos()).toEqual([]);
+  });
+
+  it("a aba aberta já entra à vista, fora do aviso", () => {
+    render(<Tabs label="Receita" items={QUATRO} defaultValue="Macros" />);
+    // Começa em 200, mede 100: para sobrar os 40 do aviso à direita, rola 140.
+    expect(lista().scrollLeft).toBe(200 + ABA + TABS_MORE - FILEIRA);
+    expect(avisos()).toEqual(["start", "end"]);
+  });
+
+  it("a aba focada e a aberta pelo teclado rolam para dentro da vista", async () => {
+    const usuario = userEvent.setup();
+    render(<Tabs label="Receita" items={QUATRO} />);
+    await usuario.tab();
+    await usuario.keyboard("{End}");
+    expect(lista().scrollLeft).toBe(200);
+    expect(avisos()).toEqual(["start"]);
+    await usuario.keyboard("{Home}");
+    expect(lista().scrollLeft).toBe(0);
+    expect(avisos()).toEqual(["end"]);
+    // Focar sem abrir também traz a aba.
+    screen.getByRole("tab", { name: "Macros" }).focus();
+    expect(lista().scrollLeft).toBe(200 + ABA + TABS_MORE - FILEIRA);
+  });
+
+  it("a letra que cresce muda as medidas, e a aba focada volta à vista", () => {
+    render(<Tabs label="Receita" items={QUATRO} defaultValue="Macros" />);
+    largura = 190;
+    act(() => observadores.forEach((aoMudar) => aoMudar()));
+    // Não cabe entre os dois avisos: fica no meio.
+    expect(lista().scrollLeft).toBe(2 * 190 - (FILEIRA - 190) / 2);
+    screen.getByRole("tab", { name: "Preparo" }).focus();
+    act(() => observadores.forEach((aoMudar) => aoMudar()));
+    expect(lista().scrollLeft).toBe(190 - (FILEIRA - 190) / 2);
+  });
+
+  it("para onde rolar: parada se já cabe, e o começo do nome se não cabe na fileira", () => {
+    const base = { width: 80, visible: 300, scrolled: 50 };
+    expect(tabScrollLeft({ ...base, start: 120 })).toBe(50);
+    expect(tabScrollLeft({ ...base, start: 60 })).toBe(60 - TABS_MORE);
+    expect(tabScrollLeft({ ...base, start: 400 })).toBe(400 + 80 + TABS_MORE - 300);
+    expect(tabScrollLeft({ ...base, start: 400, width: 260 })).toBe(400 - (300 - 260) / 2);
+    expect(tabScrollLeft({ ...base, start: 400, width: 340 })).toBe(400);
+  });
+
+  it("o aviso mora fora da fileira, deixa o toque passar e não esmaece a letra da aba", () => {
+    expect(Object.fromEntries(bloco(".co-tabs__strip"))["--co-tabs-more"]).toBe(`${TABS_MORE}px`);
+    expect(Object.fromEntries(bloco(".co-tabs__strip"))["position"]).toBe("relative");
+    expect(Object.fromEntries(bloco(".co-tabs__more"))["pointer-events"]).toBe("none");
+    // A isca: máscara ou opacidade na fileira apagariam a letra que se lê.
+    const apagam = REGRAS.filter((r) => r.seletores.some((s) => /\.co-tabs__(list|tab|strip)\b/.test(s))).flatMap((r) =>
+      r.declaracoes.filter(([p]) => /^(-webkit-)?mask|^opacity$|^filter$/.test(p)),
+    );
+    expect(apagam).toEqual([]);
+    const { container } = render(<Tabs label="Receita" items={QUATRO} />);
+    expect(container.querySelector(".co-tabs__list .co-tabs__more")).toBeNull();
+  });
+
+  it.each(["light", "dark"] as const)("no tema %s, a fileira com aviso passa no axe", async (tema) => {
+    const { container } = render(
+      <ThemeProvider theme={tema} attachTo="element" storageKey={null}>
+        <Tabs label="Receita" items={QUATRO} />
+      </ThemeProvider>,
+    );
+    expect(avisos()).toEqual(["end"]);
+    expect(await varrer(container)).toEqual([]);
   });
 });
 

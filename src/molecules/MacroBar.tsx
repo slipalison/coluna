@@ -60,6 +60,16 @@ export interface MacroBarProps {
   className?: string | undefined;
 }
 
+/** O espaço entre o último número e a unidade curta que fecha o texto. */
+const ANTES_DA_UNIDADE = /(\d) (?=[^\d\s]{1,4}$)/u;
+
+/**
+ * O número e a unidade não se separam: "46 g" nunca vira "46" numa linha e "g"
+ * na outra. O espaço inquebrável só entra no que se vê; o nome da barra, para o
+ * leitor de tela, segue com o texto recebido.
+ */
+const comUnidadePresa = (text: string) => text.replace(ANTES_DA_UNIDADE, "$1\u00a0");
+
 /**
  * Ponto, nome e número — os três, sempre. A barra é opcional; o texto não é.
  *
@@ -88,6 +98,7 @@ export function MacroBar({
   const fracao = target > 0 ? value / target : 0;
   const classe = className ? `co-macro ${className}` : "co-macro";
   const texto = valueText ?? `${value} de ${target} ${unit}`;
+  const visivel = comUnidadePresa(texto);
 
   const barra = bar ? (
     <Slat
@@ -117,7 +128,7 @@ export function MacroBar({
           </Text>
         </div>
         <Text className="co-macro__value" variant="callout" numeric>
-          {texto}
+          {visivel}
         </Text>
         {barra}
         {conta}
@@ -134,8 +145,8 @@ export function MacroBar({
         </Text>
         {barra}
         <div className="co-macro__figure">
-          <Text variant="callout" numeric>
-            {texto}
+          <Text className="co-macro__value" variant="callout" numeric>
+            {visivel}
           </Text>
           {conta}
         </div>
@@ -148,9 +159,11 @@ export function MacroBar({
       <Dot tone={kind} />
       <div className="co-macro__body">
         <div className="co-macro__head">
-          <Text variant="body">{name}</Text>
-          <Text variant="callout" tone="secondary" numeric>
-            {texto}
+          <Text className="co-macro__name" variant="body">
+            {name}
+          </Text>
+          <Text className="co-macro__value" variant="callout" tone="secondary" numeric>
+            {visivel}
           </Text>
         </div>
         {barra}

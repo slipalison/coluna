@@ -857,10 +857,9 @@ div.co-sheet-overlay {
 /*
  * A linha de baixo (`description`) é o último item do corpo, e é a do
  * `NavList`, na mesma regra (`.co-nav-list__description,
- * .co-list-row__description`, mais abaixo): uma linha, e o que passa vira
- * reticências. Ser item do corpo em coluna é o que faz dela um bloco, que o
- * `text-overflow` exige; o `min-width: 0` daqui é o que a deixa encolher em
- * vez de empurrar o `trailing` para fora da linha.
+ * .co-list-row__description`, mais abaixo): quebra em quantas linhas precisar.
+ * O `min-width: 0` daqui é o que deixa o corpo encolher em vez de empurrar o
+ * `trailing` para fora da linha.
  */
 .co-list-row__body {
   flex-grow: 1;
@@ -876,6 +875,33 @@ div.co-sheet-overlay {
   align-items: flex-end;
   gap: var(--co-space-2);
   flex-shrink: 0;
+}
+
+/*
+ * Na linha com `description`, o corpo nunca fica mais estreito que a palavra
+ * mais longa dele: com a letra ampliada, o que está à direita desce em vez de
+ * espremer o texto a uma letra por linha (adendo do ADR-015). O `flex-grow`
+ * muito maior do corpo mantém o desenho enquanto tudo cabe numa linha.
+ */
+.co-list-row:has(.co-list-row__description) {
+  flex-wrap: wrap;
+}
+
+.co-list-row:has(.co-list-row__description) .co-list-row__body {
+  flex: 999 1 auto;
+  width: min-content;
+  overflow-wrap: break-word;
+}
+
+.co-list-row:has(.co-list-row__description) .co-list-row__trailing {
+  flex-grow: 1;
+}
+
+/* A palavra mais longa só não basta: a 390 px e a 200 % sobravam 123 px para o
+ * resumo, em mais de vinte linhas. Abaixo de sete letras de largura, o que está
+ * à direita desce. */
+.co-list-row__body > .co-list-row__description {
+  min-width: calc(var(--co-text-14) * 7);
 }
 
 .co-list-row__chevron {
@@ -1562,11 +1588,37 @@ div.co-sheet-overlay {
   min-width: 0;
 }
 
+/*
+ * Nome e número dividem a linha; quando a palavra mais longa do nome e o número
+ * não cabem juntos, o número desce inteiro para a linha de baixo, à direita
+ * (adendo do ADR-013). A conta é a mesma do campo em linha: o `flex-grow` muito
+ * maior do nome deixa o número do tamanho dele enquanto os dois estão juntos.
+ */
 .co-macro__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--co-space-12);
+  gap: var(--co-space-4) var(--co-space-12);
+}
+
+.co-macro__head .co-macro__name {
+  flex: 999 1 auto;
+  width: min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.co-macro__head .co-macro__value {
+  flex: 1 0 auto;
+  max-width: 100%;
+  text-align: right;
+}
+
+/* "46 g" é uma palavra só (o espaço é inquebrável): só parte se sozinho não
+ * couber na linha, e nunca porque um ancestral pediu `anywhere`. */
+.co-macro .co-macro__value {
+  overflow-wrap: break-word;
 }
 
 /*
@@ -1575,6 +1627,16 @@ div.co-sheet-overlay {
  * barras de três macros começarem e terminarem nos mesmos pontos, sem que
  * cada linha precise saber quanto mede a vizinha.
  */
+/* Numa coluna estreita a linha não cabe, e o grupo cortava o número: ele desce
+ * para baixo da barra. Onde cabe, nada muda (adendo do ADR-013). */
+.co-macro[data-layout="inline"] {
+  flex-wrap: wrap;
+}
+
+.co-macro[data-layout="inline"] .co-macro__figure {
+  margin-left: auto;
+}
+
 .co-macro[data-layout="inline"] .co-macro__name {
   flex-shrink: 0;
   width: var(--co-macro-name-width, 112px);
@@ -1622,6 +1684,11 @@ div.co-sheet-overlay {
 .co-macro[data-layout="compact"] .co-text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* O nome comprido quebra onde precisar; o número, não. */
+.co-macro[data-layout="compact"] .co-macro__value {
+  overflow-wrap: break-word;
 }
 
 /* ------------------------------------------------------------------ aviso --- */
@@ -1971,11 +2038,23 @@ div.co-sheet-overlay {
   max-width: 100%;
 }
 
-/* A fileira tem o limite de controle, como o segmentado. Nome comprido a 200%
- * rola de lado DENTRO da fileira, e não na página. */
-.co-tabs__list {
-  display: flex;
+/*
+ * A moldura de fora só segura o aviso de "há mais abas" sobre a fileira: o
+ * aviso não pode morar dentro dela, porque rolaria junto (adendo do ADR-019).
+ */
+.co-tabs__strip {
+  --co-tabs-more: 40px;
+  position: relative;
   flex-shrink: 0;
+  min-width: 0;
+}
+
+/* A fileira tem o limite de controle, como o segmentado. Nome comprido a 200%
+ * rola de lado DENTRO da fileira, e não na página. `position` faz dela a
+ * origem do `offsetLeft` das abas, que é a conta de para onde rolar. */
+.co-tabs__list {
+  position: relative;
+  display: flex;
   gap: var(--co-space-2);
   min-width: 0;
   padding: var(--co-space-2);
@@ -1983,6 +2062,37 @@ div.co-sheet-overlay {
   border: var(--co-control-width) solid var(--co-control);
   border-radius: var(--co-radius-control);
   background: var(--co-surface);
+}
+
+/*
+ * O lado que ainda tem abas esmaece para o fundo da fileira e leva uma seta:
+ * o corte no meio de um nome, sozinho, não dizia que havia mais. A aba aberta
+ * e a focada rolam para fora do aviso, e é nelas que o nome é lido; as outras
+ * aparecem pela metade de propósito. O toque atravessa o aviso.
+ */
+.co-tabs__more {
+  position: absolute;
+  top: var(--co-control-width);
+  bottom: var(--co-control-width);
+  display: flex;
+  align-items: center;
+  width: var(--co-tabs-more);
+  color: var(--co-ink);
+  pointer-events: none;
+}
+
+.co-tabs__more[data-side="start"] {
+  left: var(--co-control-width);
+  justify-content: flex-start;
+  border-radius: var(--co-radius-inset) 0 0 var(--co-radius-inset);
+  background: linear-gradient(to right, var(--co-surface) 45%, transparent);
+}
+
+.co-tabs__more[data-side="end"] {
+  right: var(--co-control-width);
+  justify-content: flex-end;
+  border-radius: 0 var(--co-radius-inset) var(--co-radius-inset) 0;
+  background: linear-gradient(to left, var(--co-surface) 45%, transparent);
 }
 
 .co-tabs__tab {
@@ -2370,22 +2480,33 @@ div.co-sheet-overlay {
   padding: var(--co-space-8) var(--co-space-12) var(--co-space-8) var(--co-inset-text);
 }
 
+/*
+ * O nome quebra entre palavras; quando a palavra mais longa não cabe ao lado
+ * do campo (letra ampliada, linha estreita), o campo desce para baixo do nome
+ * e ocupa a linha (adendo do ADR-009). O `width: min-content` é o que faz a
+ * conta da quebra pela palavra mais longa, e não pela dica inteira; o
+ * `flex-grow` muito maior que o do campo deixa o campo nos 128px enquanto os
+ * dois dividem a linha.
+ */
 .co-field__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--co-space-12);
 }
 
 .co-field__text {
   display: flex;
-  flex: 1 1 auto;
+  flex: 999 1 auto;
   flex-direction: column;
   gap: var(--co-space-2);
+  width: min-content;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .co-field__control {
-  flex: 0 0 var(--co-field-row-control);
+  flex: 1 0 var(--co-field-row-control);
   min-width: 0;
 }
 
@@ -3377,14 +3498,12 @@ fieldset.co-nav-list {
   min-width: 0;
 }
 
-/* A linha de baixo é uma linha: o que passa vira reticências, e a lista não
- * muda de altura porque uma seção guardou um valor comprido. A da `ListRow`
+/* A linha de baixo quebra: o texto inteiro fica à vista, com a letra ampliada
+ * também (WCAG 1.4.4 e 1.4.10; adendo do ADR-015). A da `ListRow`
  * (`description`) é a mesma linha, e mora na mesma regra para não divergir. */
 .co-nav-list__description,
 .co-list-row__description {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .co-nav-list__trailing {
@@ -5016,11 +5135,15 @@ fieldset.co-nav-list {
   background-image: repeating-linear-gradient(90deg, var(--co-role-mark) 0 1px, transparent 1px 3px);
 }
 
-/* A legenda em três colunas, como no protótipo: a amostra e o nome, e os
- * gramas embaixo. O nome comprido quebra dentro da coluna. */
+/*
+ * A legenda em três colunas, como no protótipo: a amostra e o nome, e os gramas
+ * embaixo. O nome comprido quebra dentro da coluna. O número e a unidade não se
+ * separam: quando um deles não cabe em um terço, a coluna dele alarga, e, se as
+ * três não couberem, a última desce (adendo do ADR-027).
+ */
 .co-macro-split__legend {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--co-space-12) var(--co-space-8);
   margin: 0;
   padding: 0;
@@ -5028,11 +5151,13 @@ fieldset.co-nav-list {
 }
 
 .co-macro-split__item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
   align-items: center;
   gap: var(--co-space-2) var(--co-space-6);
-  min-width: 0;
+  min-width: min-content;
 }
 
 .co-macro-split__swatch {
@@ -5043,6 +5168,7 @@ fieldset.co-nav-list {
 }
 
 .co-macro-split__name {
+  flex: 1 1 0;
   min-width: 0;
   font-size: var(--co-text-14);
   font-weight: 600;
@@ -5052,7 +5178,8 @@ fieldset.co-nav-list {
 }
 
 .co-macro-split__grams {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
+  white-space: nowrap;
   font-family: var(--co-font-num);
   font-size: var(--co-text-24);
   font-weight: 700;

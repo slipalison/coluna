@@ -150,3 +150,14 @@ já media 44. Com ponteiro, o título anda 4 px para a direita.
 
 **Como se prova.** `src/botao.test.tsx` mede o voltar no estilo computado dos dois aparelhos;
 `src/cara-do-prototipo.test.tsx`, o padrão e o secundário.
+
+## Adendo (2026-12-24) — a legenda da `MacroSplit` não separa o número da unidade
+
+As três colunas fixas partiam "46 g" com a letra no dobro. A legenda passa a ser uma fileira que quebra: as colunas
+continuam iguais enquanto cabem; a que tem um número mais largo que um terço alarga, e, se as três não couberem, a
+última desce. Os gramas e a unidade não quebram (`white-space: nowrap`).
+
+**Como se prova.** `src/numero-e-unidade.test.tsx`.
+
+**Medido** (Chromium, 320 a 760 px). Antes: os gramas em duas linhas a 320 px com a letra no dobro ("135 g", "246 g",
+"1.072 g" numa faixa de 256 px). Depois, em Chromium e WebKit: uma linha e nada fora, a 100 % e 200 %.

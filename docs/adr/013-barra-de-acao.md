@@ -808,3 +808,21 @@ reduzido.
   Quatro delas rodaram também com o teste sem as expectativas de texto (ou com
   elas mudadas junto), para só a cascata poder morder: sem quem lê, o véu
   livre, a `inline` e o portal. As quatro cascatas mordem sozinhas.
+
+## Adendo (2026-12-24) — o número e a unidade dos macros ficam juntos
+
+**O defeito.** Com a letra no dobro, a `MacroBar` empilhada escrevia "46" numa linha e "g" na outra; a em linha, numa
+coluna estreita, tinha o número cortado pelo `Group` (visto no uso, em slipalison/basalto#245).
+
+**A decisão.** Nos três layouts, o espaço antes da unidade que fecha o texto é inquebrável (só no que se vê; o nome da
+barra segue com o texto recebido), e o número não herda `anywhere`. Na empilhada, quando a palavra mais longa do nome e
+o número não cabem juntos, o número desce inteiro, à direita. Na em linha, a figura desce para baixo da barra. A
+compacta continua quebrando o nome onde precisar (acima), mas não o número. Um número mais largo que a coluna inteira
+ainda parte, em vez de vazar sobre o vizinho.
+
+**Como se prova.** `src/numero-e-unidade.test.tsx`.
+
+**Medido** (Chromium e WebKit, 320, 390 e 760 px, a 100 % e 200 %). Antes: "46 g" em duas linhas na empilhada a 320 e a
+390 px com a letra no dobro; na em linha, o número passava 18 px da borda do grupo a 320 px. Depois: uma linha e nada
+fora. **Limite:** na compacta, uma coluna de 64 px (mais estreita que os 79 px da faixa de três num telefone de 320 px)
+ainda parte "135 g" a 200 %, como antes.

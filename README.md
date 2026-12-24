@@ -273,9 +273,9 @@ Alguns que merecem nota:
 - **`ListRow`** vira `<button>` quando recebe `onClick`, e `<div>` quando não
   recebe. Nunca um `<div>` com `onClick`: não pega foco, não responde a Enter,
   não aparece como acionável para o leitor de tela. A `description` é a linha
-  de baixo — o resumo da refeição sob o nome —, numa linha só, como a do
-  `NavList`: o que passa vira reticências, e a linha não muda de altura. O
-  texto inteiro continua no DOM e no nome do botão
+  de baixo — o resumo da refeição sob o nome —, como a do `NavList`: quebra em
+  quantas linhas precisar, e nada se perde com a letra ampliada. O texto inteiro
+  entra no nome do botão
   ([ADR-015](docs/adr/015-a-linha-de-baixo-da-lista.md)).
 - **`Stack`** é como **todo** grupo de irmãos deve ser espaçado. Espaço feito de
   `margin` no filho some quando alguém reordena, remove ou duplica um item;
@@ -338,7 +338,9 @@ Alguns que merecem nota:
   setas que dão a volta, Home e End, e a aba focada abre. O painel rola por
   dentro quando o conteúdo não cabe (letra grande, 320px) e é uma parada do
   Tab, para rolar pelo teclado — por isso é um alvo, e nunca mede menos que
-  `--co-target-min`; a fileira de nomes compridos rola de lado dentro de si. A página nunca rola de lado
+  `--co-target-min`; a fileira de nomes compridos rola de lado dentro de si, o
+  lado que ainda tem abas esmaece e leva uma seta, e a aba aberta e a focada
+  rolam para a vista. A página nunca rola de lado
   ([ADR-019](docs/adr/019-o-carrossel-de-cards-e-as-abas-no-card.md)).
 - **`Rail`** é a contraparte da `TabBar`, e as duas existem porque a diferença
   entre telefone e desktop não é de tamanho, é de quantidade: embaixo cabem
@@ -429,7 +431,9 @@ Alguns que merecem nota:
   em HTML.
 - **`Field layout="row"`** é a medida dentro de um `Group`: nome e nota à
   esquerda, campo à direita, erro embaixo da linha inteira — com a mesma altura
-  e a mesma calha da `ListRow`, para as duas dividirem o grupo.
+  e a mesma calha da `ListRow`, para as duas dividirem o grupo. O nome quebra
+  entre palavras; quando a mais longa não cabe ao lado do campo, o campo desce e
+  ocupa a linha.
 - **`Ruler`** põe várias estimativas do mesmo número numa escala só, com a
   faixa entre elas pintada: a incerteza desenhada, e não descrita. A marca
   usada muda de forma, não só de cor, e os rótulos são HTML, fora do desenho.
@@ -468,7 +472,9 @@ Alguns que merecem nota:
   tracejado, faixa.
 - **`MacroBar layout="inline"`** põe ponto, nome, barra e número numa linha só,
   para a coluna larga. As colunas se alinham por `--co-macro-name-width` e
-  `--co-macro-figure-width`, escritas uma vez no `Group`.
+  `--co-macro-figure-width`, escritas uma vez no `Group`. Numa coluna estreita,
+  o número desce para baixo da barra. Nos três layouts o número e a unidade
+  ("46 g") não se separam.
 - **`MacroBar layout="compact"`** empilha ponto e nome, o número e a barra
   curta numa coluna de uns 104px — a faixa de três macros do telefone —, sem a
   altura mínima nem o respiro da linha de lista. O texto comprido quebra
