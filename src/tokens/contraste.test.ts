@@ -687,6 +687,31 @@ describe.each(TEMAS)("os papéis do alimento no tema %s", (_nome, tema) => {
   });
 });
 
+describe.each(TEMAS)("o ponto de alimento, no tema %s", (_nome, tema) => {
+  const valor = (token: string) => cor(cru(tema[token]));
+
+  it("o contorno do Dot passa em 3:1 sobre todo fundo, para os seis grupos se verem", () => {
+    for (const papel of PAPEIS) {
+      const grupo = papel.replace("role-", "");
+      const traco = REGRAS.filter((r) => r.seletores.includes(`.co-dot[data-tone="${grupo}"]`))
+        .flatMap((r) => r.declaracoes)
+        .filter(([propriedade]) => propriedade === "border");
+      expect(traco, grupo).toEqual([["border", "var(--co-border-width) solid var(--co-control)"]]);
+    }
+    for (const fundo of ["bg", "surface", "surface-2"]) {
+      const r = razao(valor("control"), valor(fundo));
+      expect(r, `o contorno do ponto sobre ${fundo} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
+    }
+  });
+
+  it("a isca: no claro, a cor do papel sozinha fica abaixo de 3:1", () => {
+    if (_nome !== "claro") return;
+    for (const papel of PAPEIS) {
+      expect(razao(valor(papel), valor("surface")), papel).toBeLessThan(PISO_DESENHO);
+    }
+  });
+});
+
 describe.each(TEMAS)("o prato, no tema %s: a célula vazia se vê", (_nome, tema) => {
   const valor = (token: string) => cor(cru(tema[token]));
 

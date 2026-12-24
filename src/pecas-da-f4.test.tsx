@@ -3,13 +3,14 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { useState, type KeyboardEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { Dot } from "./atoms/Dot";
 import { Roll } from "./atoms/Roll";
 import { DayDial } from "./molecules/DayDial";
 import { ListRow } from "./molecules/ListRow";
 import { MacroBar } from "./molecules/MacroBar";
 import { MacroSplit } from "./molecules/MacroSplit";
 import { RadioGroup } from "./molecules/RadioGroup";
-import { bloco } from "./test/folha";
+import { bloco, REGRAS } from "./test/folha";
 import "./styles.css";
 
 /**
@@ -407,5 +408,29 @@ describe("o número rola dentro das peças de número (ADR-028, adendo)", () => 
       animacao.desfazer();
       window.matchMedia = original;
     }
+  });
+});
+
+// ------------------------------------------------- os tons do prato no Dot --
+
+const GRUPOS = ["protein", "carb", "veg", "fruit", "dairy", "fat"] as const;
+
+describe("o Dot com os seis grupos do prato (ADR-025, adendo)", () => {
+  it.each(GRUPOS)("%s usa a cor do papel do alimento, e continua decorativo", (grupo) => {
+    const { container } = render(<Dot tone={grupo} />);
+    const ponto = container.querySelector(".co-dot");
+    expect(ponto?.getAttribute("data-tone")).toBe(grupo);
+    expect(ponto?.getAttribute("aria-hidden")).toBe("true");
+    expect(regra(`.co-dot[data-tone="${grupo}"]`)).toMatchObject({ background: `var(--co-role-${grupo})` });
+  });
+
+  // No claro, a cor do papel mede de 1,7 a 2,7:1 sobre os fundos: quem faz o
+  // ponto se ver é o contorno, provado a 3:1 em `tokens/contraste.test.ts`.
+  it.each(GRUPOS)("%s tem o contorno que se vê sobre o fundo nos dois temas", (grupo) => {
+    const contorno = REGRAS.filter((r) => r.seletores.includes(`.co-dot[data-tone="${grupo}"]`)).flatMap(
+      (r) => r.declaracoes,
+    );
+    expect(contorno).toContainEqual(["box-sizing", "border-box"]);
+    expect(contorno).toContainEqual(["border", "var(--co-border-width) solid var(--co-control)"]);
   });
 });

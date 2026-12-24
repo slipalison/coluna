@@ -1006,7 +1006,23 @@ div.co-sheet-overlay {
 
 .co-dot[data-tone="protein"] { background: var(--co-role-protein); }
 .co-dot[data-tone="carb"] { background: var(--co-role-carb); }
+.co-dot[data-tone="veg"] { background: var(--co-role-veg); }
+.co-dot[data-tone="fruit"] { background: var(--co-role-fruit); }
+.co-dot[data-tone="dairy"] { background: var(--co-role-dairy); }
 .co-dot[data-tone="fat"] { background: var(--co-role-fat); }
+
+/* No claro, a cor do papel mede de 1,7 a 2,7:1 sobre os fundos: o contorno de
+ * controle é o que faz o ponto de um alimento se ver (3:1, WCAG 1.4.11). A
+ * borda entra na medida, e o ponto não muda de tamanho. */
+.co-dot[data-tone="protein"],
+.co-dot[data-tone="carb"],
+.co-dot[data-tone="veg"],
+.co-dot[data-tone="fruit"],
+.co-dot[data-tone="dairy"],
+.co-dot[data-tone="fat"] {
+  box-sizing: border-box;
+  border: var(--co-border-width) solid var(--co-control);
+}
 /* O ponto da hora é marca de estado: a tinta, 3:1 sobre os fundos de texto o
  * dia inteiro, e não o preenchimento, que no claro some na pedra. */
 .co-dot[data-tone="accent"] { background: var(--co-hora-ink); }
