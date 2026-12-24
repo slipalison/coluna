@@ -55,7 +55,12 @@ violação, o PR não entra.
   `prefers-reduced-motion`, nada anda com o dedo (WCAG 2.5.1, 2.5.7; ADR-019).
 - **O painel que rola por dentro é uma parada do Tab**, como o das `Tabs`, com o anel por dentro, e a fileira de abas
   rola de lado dentro de si: a página nunca rola de lado (ADR-019). Parada do Tab é alvo: o painel nunca mede menos
-  que `--co-target-min`, por menor que seja o conteúdo (adendo do ADR-019).
+  que `--co-target-min`, por menor que seja o conteúdo (adendo do ADR-019). Quando as abas não cabem, o lado que
+  ainda tem conteúdo se diz (borda esmaecida e seta), e a aba aberta e a focada rolam para fora do aviso, onde o nome
+  se lê inteiro.
+- **Texto e número não se cortam**: a linha de baixo da `ListRow` e do `NavList` quebra (sem reticências), o número e a
+  unidade dos macros ficam juntos, e o rótulo do campo em linha quebra entre palavras ou o campo desce (adendos dos
+  ADR-009, 013, 015 e 027).
 - **A folha de altura cheia não pula e rola inteira**: com `size="full"`, a altura da `Sheet` não muda com o
   conteúdo, o cabeçalho e o rodapé ficam fixos, e quem rola é o corpo — nada direto nele encolhe para rolar por
   dentro com uma linha de altura. Dentro de um card do `Deck`, o dedo de lado é do carrossel também sobre o painel
