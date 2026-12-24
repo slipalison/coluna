@@ -84,3 +84,30 @@ desta mudança.
   do `children` e vai para `description`; o texto do botão, e com ele o nome
   acessível, é o mesmo de hoje, na mesma ordem. Muda a letra do resumo, de
   `footnote` `muted` para a do `NavList`.
+
+## Adendo (2026-12-24) — a linha de baixo quebra
+
+**O defeito.** Com a letra no dobro, a linha única cortava a descrição com reticências, e não havia onde ler o resto
+(WCAG 1.4.4 e 1.4.10; visto no uso, em slipalison/basalto#245).
+
+**A decisão, que substitui a de "uma linha".** A `description` da `ListRow` e a do `NavList` quebram em quantas linhas
+precisarem (`overflow-wrap: break-word`, sem `nowrap`, sem `overflow: hidden` e sem reticências). Continuam na mesma
+regra da folha, para não divergirem. A premissa antiga, de a lista não mudar de altura com o conteúdo, cede ao piso: a
+linha com um resumo comprido agora é mais alta. Nada muda na API nem na árvore.
+
+**A linha estreita.** Com a letra no dobro, o que está nas pontas (a hora, as kcal) deixava o corpo com poucas dezenas
+de pixels, e o texto quebraria a uma letra por linha. Só na linha com `description`, o corpo não encolhe abaixo da
+palavra mais longa dele (`width: min-content` como base da quebra) nem a descrição abaixo de sete letras de largura
+(`min-width: calc(var(--co-text-14) * 7)`, 98 px a 100 % e 196 px a 200 %), e o que está à direita desce para a linha
+de baixo.
+Onde tudo cabe, o desenho é o de antes.
+
+**O que se recusou.** Cortar em duas ou três linhas (`line-clamp`) também perde texto. Uma prop para voltar a uma linha
+só reabriria o defeito.
+
+**Como se prova.** `src/linha-de-baixo.test.tsx`: a regra computada das duas linhas, com a isca da linha única.
+
+**Medido** (Chromium e WebKit, 320, 390 e 760 px, a 100 % e 200 %). Antes, o resumo perdia até 406 px a 320 px com a
+letra normal e até 1014 px com a letra no dobro. Depois: 0 px cortado em todas as combinações e nada fora da linha. Na
+linha com hora e kcal, a 200 %, o que está à direita desce, e o corpo tem 248 px a 320 px e 235 px a 390 px (antes,
+26 px e 96 px).

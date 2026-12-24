@@ -347,6 +347,20 @@ describe("o cabeçalho de tela", () => {
     expect(document.activeElement).toHaveTextContent("conteúdo");
   });
 
+  it("a ação da tela é a principal, como sempre, e pode pedir o peso secundário", () => {
+    const cabecalho = (variant?: "primary" | "secondary") => (
+      <ScreenHeader
+        title="Receita"
+        screenAction={{ label: "Editar", onClick: vi.fn(), ...(variant ? { variant } : {}) }}
+      />
+    );
+    const { rerender } = render(cabecalho());
+    const botao = () => screen.getByRole("button", { name: "Editar" });
+    expect(botao()).toHaveAttribute("data-variant", "primary");
+    rerender(cabecalho("secondary"));
+    expect(botao()).toHaveAttribute("data-variant", "secondary");
+  });
+
   it("o título é o title-lg no toque (26px, o do protótipo) e 40px com ponteiro fino", () => {
     expect(noTopo(".co-screen-header .co-screen-header__title", "font-size")).toBeUndefined();
     render(<ScreenHeader title="Hoje" />);

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button, type ButtonProps } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { GlassLayer, type GlassPosition } from "./GlassLayer";
@@ -35,6 +36,10 @@ export interface TaskBarProps {
  * da `TabBar`) ou no `actionBar` dela: nos dois é a última coisa da tela, e a
  * tela reserva o espaço. Um rótulo comprido quebra em linhas; ele nunca é
  * cortado, e a barra cresce com ele.
+ *
+ * Trocar o rótulo ("Guardar", "Guardando…") não troca o botão: o foco fica
+ * nele, e ele se arma de novo, sem aceitar ponteiro por 400ms. Outro `type` ou
+ * `form` é outro botão.
  */
 export function TaskBar({
   label = "Ações da tela",
@@ -54,19 +59,45 @@ export function TaskBar({
       className={className}
     >
       <fieldset className="co-glass co-task-bar" aria-label={label}>
-        {secondary === undefined ? null : <Secundaria key={`secundaria ${secondary.label}`} {...secondary} />}
-        <Button key={`principal ${rotulo}`} {...principal} className="co-task-bar__action" size="lg">
-          <span className="co-task-bar__label">{rotulo}</span>
-        </Button>
+        {secondary === undefined ? null : <Secundaria key={chaveDe("secundaria", secondary)} {...secondary} />}
+        <Principal key={chaveDe("principal", primary)} rotulo={rotulo} {...principal} />
       </fieldset>
     </GlassLayer>
   );
 }
 
+/**
+ * A chave não leva o rótulo, para a troca dele não remontar o botão e derrubar
+ * o foco. Leva o que muda o que o clique FAZ: um "Editar" que vira o envio de
+ * um formulário no mesmo nó enviaria o formulário no próprio clique.
+ */
+const chaveDe = (lugar: string, { type = "button", form = "" }: TaskAction) => `${lugar} ${type} ${form}`;
+
+/**
+ * O rearme (ADR-013, adendo 1.8.1): a ação que troca de rótulo pode ser outra,
+ * embaixo do dedo que tocou a anterior. A cada troca o atributo alterna, a folha
+ * troca o nome da animação, e ela recomeça no mesmo nó.
+ */
+function useRearme(rotulo: string): "true" | undefined {
+  const [{ anterior, impar }, guardar] = useState({ anterior: rotulo, impar: false });
+  if (anterior !== rotulo) guardar({ anterior: rotulo, impar: !impar });
+  return impar ? "true" : undefined;
+}
+
+function Principal({ rotulo, ...resto }: Readonly<Omit<TaskAction, "label"> & { rotulo: string }>) {
+  const rearme = useRearme(rotulo);
+  return (
+    <Button {...resto} className="co-task-bar__action" size="lg" data-rearm={rearme}>
+      <span className="co-task-bar__label">{rotulo}</span>
+    </Button>
+  );
+}
+
 /** A secundária não tem fundo: a tinta dela se adapta ao que passa por baixo do vidro. */
 function Secundaria({ label, icon, ...resto }: Readonly<TaskAction>) {
+  const rearme = useRearme(label);
   return (
-    <Button {...resto} variant="ghost" size="lg" className="co-glass-item co-task-bar__action">
+    <Button {...resto} variant="ghost" size="lg" className="co-glass-item co-task-bar__action" data-rearm={rearme}>
       <span className="co-glass-ink co-task-bar__ink">
         {icon ? <Icon name={icon} size={18} /> : null}
         <span className="co-glass-label co-task-bar__label">{label}</span>

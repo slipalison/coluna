@@ -46,7 +46,7 @@ de interface, não de domínio.
   no tom `status`: uma recusa de escolha é a mesma coisa que a recusa de um
   campo, e agora as duas se parecem.
 
-## Adendo (2026-12-24) — o nome de cada opção do segmentado
+## Adendo 2.7.0 (2026-12-24) — o nome de cada opção do segmentado
 
 A pergunta "Quantas refeições você faz por dia?" do Basalto (slipalison/basalto#207) mostra oito números, de 1 a 8, e
 cada um precisa se dizer "N refeições" a quem só ouve. O `SegmentedControl` só tinha o `label` de cada opção, que é o

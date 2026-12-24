@@ -75,7 +75,7 @@ verdade, e nada muda de cor.
   mesma dependência com outro nome, e o acoplamento voltaria pela porta dos
   fundos.
 
-## Adendo (2026-12-24) — o aviso de uma frase só não precisa de título
+## Adendo 2.7.0 (2026-12-24) — o aviso de uma frase só não precisa de título
 
 "Sem sinal. O que você mudar sobe quando a rede voltar." é um aviso inteiro, e um título em cima dele repete a
 primeira frase. **O `title` do `Notice` passa a ser opcional.** Sem ele, a frase é o nome da região, por

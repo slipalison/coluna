@@ -136,7 +136,33 @@ achou um defeito do piso e dois menores, todos consertados neste PR:
 Fica como hipótese para validar com quem usa: a faixa da `MacroSplit` reparte pela energia, e a legenda mostra gramas.
 Se alguém ler a faixa como gramas, a legenda ganha a parte da energia.
 
-## Adendo (2026-12-24) — o fio do grupo depois do hexágono
+## Adendo 2.6.0 (2026-12-24) — o peso da ação da tela e o alvo do voltar
+
+**O peso.** A `screenAction` saía sempre como a principal. Numa tela cujo conteúdo já tem a ação principal, ficavam
+duas dominantes, e o piso pede uma. Ela ganha `variant`, `"primary"` (o padrão, e o que já era) ou `"secondary"` (a
+superfície com o limite de controle). `ghost` e `danger` ficam de fora: no cabeçalho, a ação sem caixa vira texto solto,
+e apagar pede o lugar longe das ações frequentes.
+
+**O voltar.** Ele é um `IconButton`, e com ponteiro fino media 40 × 40 px. Passa nos 24 px do WCAG 2.5.8, mas o app que
+usa a peça pede 44 também por ponteiro. Só o voltar do cabeçalho muda, para `--co-target-min` nos dois aparelhos; os
+outros botões de ícone e a `screenAction` seguem a escala do ADR-022. Nada no cabeçalho dependia dos 40 px: no toque ele
+já media 44. Com ponteiro, o título anda 4 px para a direita.
+
+**Como se prova.** `src/botao.test.tsx` mede o voltar no estilo computado dos dois aparelhos;
+`src/cara-do-prototipo.test.tsx`, o padrão e o secundário.
+
+## Adendo (2026-12-24) — a legenda da `MacroSplit` não separa o número da unidade
+
+As três colunas fixas partiam "46 g" com a letra no dobro. A legenda passa a ser uma fileira que quebra: as colunas
+continuam iguais enquanto cabem; a que tem um número mais largo que um terço alarga, e, se as três não couberem, a
+última desce. Os gramas e a unidade não quebram (`white-space: nowrap`).
+
+**Como se prova.** `src/numero-e-unidade.test.tsx`.
+
+**Medido** (Chromium, 320 a 760 px). Antes: os gramas em duas linhas a 320 px com a letra no dobro ("135 g", "246 g",
+"1.072 g" numa faixa de 256 px). Depois, em Chromium e WebKit: uma linha e nada fora, a 100 % e 200 %.
+
+## Adendo 2.7.0 (2026-12-24) — o fio do grupo depois do hexágono
 
 O menu de Você (slipalison/basalto#212) abre cada linha com o `HexIcon`. O texto começa em 72px (a calha de 20, o
 hexágono de 40 e o vão de 12), e o fio do `Group` começava em 20, cortando por baixo do hexágono.
@@ -146,10 +172,10 @@ quem monta a lista diz o que abre a linha. O grupo não olha os filhos para adiv
 refaz a soma pela folha, e reprova se a calha, o hexágono ou o vão mudarem sem o token.
 
 O embrulho do `Group` com rótulo ganha `min-width: 0` (`.co-group__wrap`). Medido a 320px com a letra no dobro, dentro
-de um `grid`, a linha de baixo das linhas em hexágono, que não quebra, alargava o grupo para 461px e a página rolava de
-lado; agora ela corta em reticências, como o ADR-015 manda.
+de um `grid`, a linha de baixo das linhas em hexágono, quando ainda não quebrava, alargava o grupo para 461px e a página
+rolava de lado. A linha agora quebra (ADR-015, adendo), e o embrulho segue sem crescer com o conteúdo.
 
-## Adendo (2026-12-24) — a `Disclosure` como seção de uma tela
+## Adendo 2.7.0 (2026-12-24) — a `Disclosure` como seção de uma tela
 
 Privacidade (slipalison/basalto#214) troca três subtelas por seções que se abrem no lugar. A dobra do §8 não serve de
 seção: fechada, ela não tem cabeçalho (quem navega por cabeçalhos não acha a seção), não há como levar o foco ao
@@ -175,7 +201,7 @@ com caneta casa e um computador com toque não casa do jeito que o app decide as
   no botão (WCAG 2.5.3, como na `ListRow`, ADR-015). O nome do botão e o do cabeçalho seguem só com o título. Quebra
   onde precisar.
 
-## Adendo (2026-12-24) — os ícones das próximas telas
+## Adendo 2.7.0 (2026-12-24) — os ícones das próximas telas
 
 Entram `search-x` (o vazio do filtro do Livro, slipalison/basalto#224), `arrow-right-left` (mover um espaço, trocar),
 `dumbbell` (a proteína reforçada), `layers` (os espaços e o que mudou) e `layout-grid` (pôr num espaço), do Lucide

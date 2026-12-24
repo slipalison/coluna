@@ -236,15 +236,13 @@ const REFEICOES = [
  * embaixo, em `description` (ADR-015).
  *
  * A moldura tem 361px — um telefone de 393px menos a calha de 16px de cada
- * lado. O resumo do almoço é comprido de propósito: ele fica numa linha só, o
- * que passa vira reticências, e a linha do almoço tem a mesma altura que a do
- * café, de resumo curto. Como segundo filho, o mesmo texto quebrava em três ou
- * quatro linhas.
+ * lado. O resumo do almoço é comprido de propósito: ele quebra em quantas linhas
+ * precisar, e nada dele se perde, com a letra ampliada também (adendo do
+ * ADR-015).
  *
- * As reticências são desenho: o texto inteiro está no DOM, e o nome do botão
- * é a linha inteira, na ordem da tela ("12:40 Almoço Arroz, tipo 1, cozido ·
- * … 612 kcal") — o nome contém o que se lê nele. Sem alimento, não há resumo,
- * e a linha do lanche é a de antes.
+ * O nome do botão é a linha inteira, na ordem da tela ("12:40 Almoço Arroz,
+ * tipo 1, cozido · … 612 kcal") — o nome contém o que se lê nele. Sem alimento,
+ * não há resumo, e a linha do lanche é a de antes.
  */
 export const ComDescricaoNoTelefone: Story = {
   name: "Com descrição comprida, no telefone",

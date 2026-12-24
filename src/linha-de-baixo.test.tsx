@@ -16,14 +16,13 @@ import "./styles.css";
  *
  * - SÓ COM A PROP. Sem `description`, a árvore é a da 1.9.0, letra por letra —
  *   a mesma string de HTML que a versão anterior produzia.
- * - UMA LINHA. O happy-dom não faz layout (`scrollWidth` é 0 em tudo), então
- *   a prova é a regra computada, como em `fontes.test.tsx`: a linha não quebra,
- *   corta com reticências, e mora num corpo que encolhe. O número em pixel, no
- *   navegador, está na medição do ADR-015.
+ * - O TEXTO INTEIRO. O happy-dom não faz layout (`scrollWidth` é 0 em tudo),
+ *   então a prova é a regra computada, como em `fontes.test.tsx`: a linha
+ *   quebra, não corta, e mora num corpo que encolhe. O número em pixel, no
+ *   navegador, está no adendo do ADR-015.
  * - A TIPOGRAFIA DO NAVLIST. O mesmo tamanho, a mesma cor e o mesmo corte da
  *   descrição dele, nos dois temas.
- * - O NOME DO BOTÃO. O texto inteiro chega ao leitor de tela, cortado só no
- *   desenho, e entra no nome, na ordem da tela — e não na descrição, como no
+ * - O NOME DO BOTÃO. O texto inteiro chega ao leitor de tela, e entra no nome, na ordem da tela — e não na descrição, como no
  *   `NavList`: o nome tem de conter o que se lê no botão (WCAG 2.5.3, ADR-015).
  */
 
@@ -103,36 +102,42 @@ describe("a linha de baixo só existe com a prop", () => {
     );
     const debaixo = container.querySelectorAll(".co-list-row__description");
     expect(debaixo).toHaveLength(1);
-    // Reticências são desenho: o texto que o leitor de tela lê é o inteiro.
+    // O texto que o leitor de tela lê é o inteiro.
     expect(debaixo[0]).toHaveTextContent(RESUMO, { normalizeWhitespace: false });
   });
 });
 
-// ------------------------------------------------------------- uma linha --
+// ------------------------------------------------------- o texto inteiro --
 
 /**
- * O que impede o elemento de ser uma linha só que encolhe com a largura, um
- * item por defeito. Vazio é uma linha.
+ * O que faz o elemento perder texto, um item por defeito. Vazio é a linha que
+ * quebra e mostra tudo.
  *
- * - não quebra (`white-space: nowrap`), corta (`overflow: hidden`) e mostra
- *   que cortou (`text-overflow: ellipsis`);
- * - é item de um corpo em coluna — o `flex` faz do `<span>` um bloco, e o
- *   bloco é o que o `text-overflow` precisa — que encolhe (`min-width: 0`).
- *   Sem o encolher, o corpo cresce até o texto inteiro e empurra o `trailing`.
+ * - quebra (`white-space` não é `nowrap`), não corta (`overflow` à vista) e não
+ *   troca o fim por reticências;
+ * - a palavra que não cabe sozinha quebra (`overflow-wrap: break-word`);
+ * - é item de um corpo em coluna que encolhe (`min-width: 0`). Sem o encolher,
+ *   o corpo cresce até o texto inteiro e empurra o `trailing`.
  */
-function porQueNaoEUmaLinha(elemento: Element): string[] {
+function porQueCorta(elemento: Element): string[] {
   const proprio = getComputedStyle(elemento);
   const corpo = elemento.parentElement ? getComputedStyle(elemento.parentElement) : undefined;
   const defeitos: string[] = [];
-  if (proprio.whiteSpace !== "nowrap") defeitos.push(`quebra (white-space: ${proprio.whiteSpace})`);
-  if (proprio.overflow !== "hidden") defeitos.push(`não corta (overflow: ${proprio.overflow})`);
-  if (proprio.textOverflow !== "ellipsis") defeitos.push(`sem reticências (text-overflow: ${proprio.textOverflow})`);
+  if (proprio.whiteSpace === "nowrap") defeitos.push("não quebra (white-space: nowrap)");
+  if (proprio.overflow === "hidden") defeitos.push("corta (overflow: hidden)");
+  if (proprio.textOverflow === "ellipsis") defeitos.push("reticências (text-overflow: ellipsis)");
+  if (proprio.overflowWrap !== "break-word") {
+    defeitos.push(`a palavra comprida vaza (overflow-wrap: ${proprio.overflowWrap})`);
+  }
   if (corpo?.display !== "flex" || corpo.flexDirection !== "column") {
     defeitos.push(`o corpo não é coluna (display: ${corpo?.display}, flex-direction: ${corpo?.flexDirection})`);
   }
   if (!["0", "0px"].includes(corpo?.minWidth ?? "")) defeitos.push(`o corpo não encolhe (min-width: ${corpo?.minWidth})`);
   return defeitos;
 }
+
+/** Só o nome de cada defeito, sem o valor medido. */
+const nomes = (defeitos: string[]) => defeitos.map((d) => d.split(" (")[0]);
 
 /** A refeição do diário no telefone: horário, nome, kcal, seta e o resumo. */
 function Refeicao({ resumoComoFilho = false }: Readonly<{ resumoComoFilho?: boolean }>) {
@@ -158,12 +163,47 @@ function Refeicao({ resumoComoFilho = false }: Readonly<{ resumoComoFilho?: bool
   );
 }
 
-describe("a linha de baixo é uma linha", () => {
-  it("não quebra, corta com reticências, e mora num corpo que encolhe", () => {
+describe("a linha de baixo mostra o texto inteiro", () => {
+  it("quebra, não corta, e mora num corpo que encolhe", () => {
     const { container } = render(<Refeicao />);
     const debaixo = container.querySelector(".co-list-row__description");
     expect(debaixo).not.toBeNull();
-    expect(porQueNaoEUmaLinha(debaixo as Element)).toEqual([]);
+    expect(porQueCorta(debaixo as Element)).toEqual([]);
+  });
+
+  it("o que está à direita desce em vez de espremer o texto, só na linha com description", () => {
+    const { container } = render(
+      <>
+        <Refeicao />
+        <ListRow leading="12:40" trailing="612 kcal">
+          Lanche
+        </ListRow>
+      </>,
+    );
+    const [comResumo, semResumo] = [...container.querySelectorAll(".co-list-row")] as [Element, Element];
+    const estilo = (linha: Element, parte = "") =>
+      getComputedStyle(parte ? (linha.querySelector(parte) as Element) : linha);
+    expect(estilo(comResumo).flexWrap).toBe("wrap");
+    expect(estilo(comResumo, ".co-list-row__body").width).toBe("min-content");
+    expect(estilo(comResumo, ".co-list-row__body").flexGrow).toBe("999");
+    expect(estilo(comResumo, ".co-list-row__trailing").flexGrow).toBe("1");
+    expect(estilo(comResumo, ".co-list-row__description").minWidth).toBe("calc(14px * 7)");
+    // Sem a linha de baixo, a linha é a de antes.
+    expect(estilo(semResumo).flexWrap).not.toBe("wrap");
+    expect(estilo(semResumo, ".co-list-row__body").width).not.toBe("min-content");
+  });
+
+  it("a do NavList também: é a mesma linha", () => {
+    const { container } = render(
+      <NavList
+        label="Você"
+        opens="detail"
+        value="corpo"
+        onChange={vi.fn()}
+        items={[{ value: "corpo", label: "Dados do corpo", description: RESUMO }]}
+      />,
+    );
+    expect(porQueCorta(container.querySelector(".co-nav-list__description") as Element)).toEqual([]);
   });
 
   it("é o último item do corpo, depois do que o children trouxe", () => {
@@ -173,12 +213,22 @@ describe("a linha de baixo é uma linha", () => {
     expect(corpo.firstElementChild).toHaveTextContent("Almoço");
   });
 
-  it("a isca: o resumo como segundo filho — o jeito de antes no diário — quebra", () => {
-    render(<Refeicao resumoComoFilho />);
-    // Só o nome do defeito: o happy-dom não escreve o valor inicial de uma
-    // propriedade que nenhuma regra declarou (devolve "", e não `normal`).
-    const defeitos = porQueNaoEUmaLinha(screen.getByTestId("resumo-filho")).map((d) => d.split(" (")[0]);
-    expect(defeitos).toEqual(["quebra", "não corta", "sem reticências"]);
+  it("a isca: a linha única com reticências da 2.5.2 reprova", () => {
+    const isca = document.createElement("style");
+    isca.dataset["isca"] = "";
+    isca.textContent =
+      ".isca-linha .co-list-row__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }";
+    document.head.append(isca);
+    const { container } = render(
+      <div className="isca-linha">
+        <Refeicao />
+      </div>,
+    );
+    expect(nomes(porQueCorta(container.querySelector(".co-list-row__description") as Element))).toEqual([
+      "não quebra",
+      "corta",
+      "reticências",
+    ]);
   });
 
   it("a isca: sem o min-width: 0 do corpo, a linha não encolhe", () => {
@@ -191,7 +241,7 @@ describe("a linha de baixo é uma linha", () => {
         <Refeicao />
       </div>,
     );
-    expect(porQueNaoEUmaLinha(container.querySelector(".co-list-row__description") as Element)).toEqual([
+    expect(porQueCorta(container.querySelector(".co-list-row__description") as Element)).toEqual([
       "o corpo não encolhe (min-width: auto)",
     ]);
   });
@@ -199,7 +249,7 @@ describe("a linha de baixo é uma linha", () => {
 
 // --------------------------------------------------- a tipografia do NavList --
 
-/** O que faz duas linhas de baixo parecerem a mesma: letra, cor e corte. */
+/** O que faz duas linhas de baixo parecerem a mesma: letra, cor e quebra. */
 const TIPOGRAFIA = [
   "font-family",
   "font-size",
@@ -210,6 +260,7 @@ const TIPOGRAFIA = [
   "white-space",
   "overflow",
   "text-overflow",
+  "overflow-wrap",
 ] as const;
 
 const tipografia = (elemento: Element) => {
@@ -239,7 +290,7 @@ describe.each(["light", "dark"])("a tipografia é a da descrição do NavList, n
     return { daLista, daLinha };
   }
 
-  it("mesma letra, mesma cor, mesmo corte — e o mesmo degrau da rampa", () => {
+  it("mesma letra, mesma cor, mesma quebra — e o mesmo degrau da rampa", () => {
     const { daLista, daLinha } = asDuas();
     expect(tipografia(daLinha)).toEqual(tipografia(daLista));
     expect(daLinha).toHaveAttribute("data-variant", daLista.getAttribute("data-variant"));

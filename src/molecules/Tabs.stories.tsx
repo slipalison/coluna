@@ -101,3 +101,24 @@ export const Estreito: Story = {
     </div>
   ),
 };
+
+const QUATRO = ["Ingredientes", "Modo de preparo", "Macros", "Substituições"].map((nome) => ({
+  value: nome,
+  label: nome,
+  content: <Text tone="body">{nome}</Text>,
+}));
+
+/**
+ * Mais abas do que cabem. A borda do lado que ainda tem abas esmaece e leva uma
+ * seta; a aba aberta e a focada rolam para fora dela (adendo do ADR-019). A
+ * seta é desenho: o toque atravessa. Ande com End e Home, ou role a fileira.
+ */
+export const NãoCabem: Story = {
+  name: "Mais abas do que cabem",
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "288px" }}>
+      <Tabs label="Partes da receita" items={QUATRO} />
+      <Tabs label="Partes da receita, no meio" items={QUATRO} defaultValue="Macros" />
+    </div>
+  ),
+};
