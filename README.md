@@ -231,7 +231,7 @@ quantidade vão sempre ao lado.
 `IconButton` `Icon` `HexIcon` `HourChip` `Brand` `Badge` `Slat` `Chip` `Input`
 `SearchField` `Series` `Switch` `Roll` `VisuallyHidden`
 
-**Moléculas** — `Group` `ListRow` `Reckoning` `MacroBar` `Stat` `Notice`
+**Moléculas** — `Group` `ListRow` `RadioGroup` `Reckoning` `MacroBar` `Stat` `Notice`
 `SegmentedControl` `Stepper` `ScreenHeader` `PageHeader` `TabBar` `Rail`
 `NavList` `Pager` `Field` `Sheet` `Legend` `Ruler` `Disclosure` `EmptyState`
 `Diff` `Deck` `Tabs` `Plate` `RecipeCard` `Toast` `Skeleton` `DayLine`

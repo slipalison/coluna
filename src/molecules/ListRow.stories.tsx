@@ -4,6 +4,7 @@ import { Stack } from "../atoms/Stack";
 import { Text } from "../atoms/Text";
 import { Group } from "./Group";
 import { ListRow } from "./ListRow";
+import { RadioGroup } from "./RadioGroup";
 
 /**
  * A linha repetida do sistema: refeição no diário, alimento na busca, fórmula
@@ -280,11 +281,14 @@ export const ComDescricaoNoTelefone: Story = {
  * A opção que não dá para escolher agora **diz por quê** (`unavailable`): o
  * motivo fica à vista e entra no nome, o foco continua chegando nela, e o toque
  * não faz nada. Nada de opção apagada sem explicação.
+ *
+ * **Pelo teclado** (`RadioGroup`): um Tab entra no grupo e as setas, Home e End
+ * andam. Sem escolha, o Tab não marca nada.
  */
 function Indisponivel() {
   const [escolhida, definir] = useState<string | null>(null);
   return (
-    <Group role="radiogroup" label="Em qual refeição?" inset="mark">
+    <RadioGroup label="Em qual refeição?">
       <ListRow mark="single" selected={escolhida === "cafe"} onClick={() => definir("cafe")}>
         Café da manhã
       </ListRow>
@@ -294,7 +298,7 @@ function Indisponivel() {
       <ListRow mark="single" selected={escolhida === "jantar"} onClick={() => definir("jantar")}>
         Jantar
       </ListRow>
-    </Group>
+    </RadioGroup>
   );
 }
 

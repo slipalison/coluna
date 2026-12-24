@@ -217,6 +217,16 @@ const MONTAGENS: Record<string, () => ReactNode> = {
       Almoço
     </coluna.ListRow>
   ),
+  RadioGroup: () => (
+    <coluna.RadioGroup label="Em qual refeição?">
+      <coluna.ListRow mark="single" selected onClick={nada}>
+        Café
+      </coluna.ListRow>
+      <coluna.ListRow mark="single" unavailable="Já está aqui" onClick={nada}>
+        Almoço
+      </coluna.ListRow>
+    </coluna.RadioGroup>
+  ),
   MacroBar: () => <coluna.MacroBar name="Proteína" value={68} target={135} kind="protein" />,
   // As frações da faixa vão em propriedades personalizadas pelo CSSOM.
   MacroSplit: () => <coluna.MacroSplit protein={135} carb={210} fat={62} label="Como a meta se reparte" />,
