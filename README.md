@@ -483,7 +483,7 @@ Alguns que merecem nota:
   cápsula das abas é a `TabBar` com `variant="glass"`, com `action` (a ação da
   tela, o mesmo objeto do `screenAction`) e `solid` (o "Menu sólido"). Na tela
   de tarefa, a `TaskBar` fica no lugar dela, com `primary` e no máximo uma
-  `secondary`, a 16px uma da outra. As duas barras vão no `tabBar` da `Screen`,
+  `secondary`, a 16px uma da outra. Trocar o rótulo ("Guardar", "Guardando…") não remonta o botão: o foco fica nele. As duas barras vão no `tabBar` da `Screen`,
   que reserva o espaço:
 
   ```tsx

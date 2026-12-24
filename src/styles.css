@@ -548,6 +548,22 @@ div.co-sheet-overlay {
   animation: co-acao-armando 400ms step-end;
 }
 
+/* A ação da barra de tarefa que troca de rótulo se arma de novo sem remontar,
+ * para o foco ficar nela: o outro nome recomeça a animação (ADR-030, adendo
+ * 2.6.0). Os quadros são os mesmos. */
+.co-glass-layer .co-task-bar__action[data-rearm] {
+  animation-name: co-acao-rearmando;
+}
+
+@keyframes co-acao-rearmando {
+  from {
+    pointer-events: none;
+  }
+  to {
+    pointer-events: auto;
+  }
+}
+
 :root:has(.co-sheet-overlay) .co-tabbar .co-tabbar__item,
 :root:has(.co-sheet-overlay) .co-glass-layer .co-glass-item,
 :root:has(.co-sheet-overlay) .co-glass-layer .co-task-bar__action,

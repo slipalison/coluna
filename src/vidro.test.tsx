@@ -374,6 +374,75 @@ describe("a barra de tarefa", () => {
   });
 });
 
+describe("a ação da barra de tarefa que troca de rótulo (ADR-030, adendo 2.6.0)", () => {
+  const REARME = '.co-glass-layer .co-task-bar__action[data-rearm]';
+  const barra = (primaria: string, secundaria = "Descartar") => (
+    <TaskBar primary={{ label: primaria }} secondary={{ label: secundaria }} />
+  );
+
+  it("é o mesmo botão, e o foco fica nele: a principal e a secundária", () => {
+    const { rerender } = render(barra("Guardar"));
+    const guardar = aba("Guardar");
+    guardar.focus();
+    rerender(barra("Guardando…"));
+    expect(aba("Guardando…")).toBe(guardar);
+    expect(guardar).toHaveFocus();
+
+    const descartar = aba("Descartar");
+    descartar.focus();
+    rerender(barra("Guardando…", "Cancelar"));
+    expect(aba("Cancelar")).toBe(descartar);
+    expect(descartar).toHaveFocus();
+  });
+
+  it("e se arma de novo a cada troca, sem remontar: o nome da animação se alterna", () => {
+    const { rerender } = render(barra("Guardar"));
+    const marcas = (principal: string) => [principal, "Descartar"].map((nome) => aba(nome).hasAttribute("data-rearm"));
+    expect(marcas("Guardar")).toEqual([false, false]);
+    rerender(barra("Guardando…"));
+    expect(marcas("Guardando…"), "a que mudou, e só ela").toEqual([true, false]);
+    rerender(barra("Guardando…"));
+    expect(marcas("Guardando…"), "o mesmo rótulo não arma").toEqual([true, false]);
+    rerender(barra("Guardar"));
+    expect(marcas("Guardar")).toEqual([false, false]);
+  });
+
+  it("a folha troca o nome da animação, com os mesmos quadros, e a folha aberta ainda a desliga", () => {
+    expect(bloco(REARME)).toEqual([["animation-name", "co-acao-rearmando"]]);
+    const quadros = (nome: string) => dentroDe(`@keyframes ${nome}`).map((r) => [r.seletores, r.declaracoes]);
+    expect(quadros("co-acao-rearmando")).toEqual(quadros("co-acao-armando"));
+    expect(quadros("co-acao-rearmando")).toHaveLength(2);
+    // `animation: none` da folha overlay vence por especificidade, e não pela ordem.
+    const classes = (seletor: string) => seletor.match(/\.[\w-]+|\[[^\]]+\]|:root/g)?.length ?? 0;
+    expect(classes(":root:has(.co-sheet-overlay) .co-glass-layer .co-task-bar__action")).toBeGreaterThan(classes(REARME));
+  });
+
+  it("outro `type` ou `form` é outro botão: o clique que troca a ação não envia o formulário", async () => {
+    const usuario = userEvent.setup();
+    const enviar = vi.fn((evento: { preventDefault: () => void }) => evento.preventDefault());
+    function Editor() {
+      const [editando, editar] = useState(false);
+      return (
+        <>
+          <form id="receita" onSubmit={enviar} />
+          <TaskBar
+            primary={
+              editando
+                ? { label: "Guardar", type: "submit", form: "receita" }
+                : { label: "Editar", onClick: () => editar(true) }
+            }
+          />
+        </>
+      );
+    }
+    render(<Editor />);
+    const editar = aba("Editar");
+    await usuario.click(editar);
+    expect(aba("Guardar")).not.toBe(editar);
+    expect(enviar).not.toHaveBeenCalled();
+  });
+});
+
 // ------------------------------------------------------------ na folha --
 
 const SOLIDO = [

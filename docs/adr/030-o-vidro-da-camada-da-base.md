@@ -141,3 +141,24 @@ E, ao encolher e ao abrir, as abas animavam junto com a cápsula: rótulos saía
 **Como se prova.** `src/molecules/vidro-vigia.test.ts` simula o `ResizeObserver` e exige o arranjo e a tinta sem um
 quadro de espera, encolhida inclusive; `src/vidro.test.tsx` exige que só o encolher tenha transição. A medida no
 WebKit está no PR.
+
+## Adendo 2.6.0 (2026-12-24) — a ação que troca de rótulo continua o mesmo botão
+
+**O defeito.** A `TaskBar` usava o rótulo como `key`. De "Guardar" para "Guardando…", o React montava outro botão, e o
+foco caía no `body`: quem usa teclado ou leitor de tela perdia o lugar no meio do envio.
+
+**O que a `key` fazia.** Montar um nó novo é o que arma a ação contra o toque duplo (ADR-013, adendo 1.8.1): o rótulo
+novo pode ser outra ação, embaixo do dedo que tocou a anterior. Só tirar o rótulo da chave traria o toque duplo de
+volta.
+
+**A decisão.** A chave é o lugar (principal ou secundária) com o `type` e o `form`. A cada troca de rótulo o botão
+alterna o `data-rearm`, e a folha troca o `animation-name` para `co-acao-rearmando`, com os mesmos quadros: a animação
+recomeça no mesmo nó, e os 400 ms sem ponteiro valem como antes. Nenhum estilo injetado.
+
+O `type` e o `form` ficam na chave porque mudam o que o clique faz. Um "Editar" (`button`) que vira "Guardar"
+(`submit`) no mesmo nó enviaria o formulário no próprio clique que o trocou.
+
+**O que não muda.** A API é a mesma. A ação ao lado da cápsula continua com o nome como `key` (`GlassTabBar`).
+
+**Como se prova.** `src/vidro.test.tsx`: o foco sobrevive à troca nas duas ações, o atributo alterna só quando o rótulo
+muda, os dois `@keyframes` são iguais, e o `type` novo não envia o formulário.
