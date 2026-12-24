@@ -96,6 +96,17 @@ export function aoRolar(antes: Rolagem, posicao: number, fim: number): Rolagem {
   return { y, encolhida: andou > 0 && y > PERTO_DO_TOPO };
 }
 
+/**
+ * A página que encurta puxa a posição para o novo fim, e isso não é subir: a
+ * regra passa a medir dali. Encurtada até perto do topo, a cápsula abre, que
+ * não sobra rolagem para abri-la.
+ */
+export function aoEncurtar(antes: Rolagem, fim: number): Rolagem {
+  const ultimo = Math.max(fim, 0);
+  if (antes.y <= ultimo) return antes;
+  return { y: ultimo, encolhida: antes.encolhida && ultimo > PERTO_DO_TOPO };
+}
+
 /** Quem rolou, se é a janela ou um contêiner que tem a camada dentro. */
 function quemRolou(alvo: EventTarget | null, camada: HTMLElement): Element | null {
   if (alvo === document) return document.scrollingElement ?? document.documentElement;
@@ -139,10 +150,12 @@ export function arranjar(larguraDaCamada: number, larguraDaAcao: number, rotulos
   return { empilha, aperto: maior + HALO_ESFUMADO > porAba ? "halo" : undefined };
 }
 
-function medir(camada: HTMLElement) {
-  // Encolhida, ela não diz quanto ocupa aberta: a reserva fica a de aberta, e
-  // a página não muda de altura no meio da rolagem.
-  if (camada.dataset["compact"] === "true") return;
+/**
+ * O canto, o empilhado e o aperto. Vale também encolhida: a letra que cresce
+ * com a cápsula encolhida precisa do canto menor na hora, senão a quina do
+ * rótulo fica fora do vidro.
+ */
+function arrumar(camada: HTMLElement) {
   const acao = camada.querySelector<HTMLElement>(".co-glass-action");
   const tintas = Array.from(camada.querySelectorAll<HTMLElement>(".co-capsule .co-glass-ink"));
   const rotulos = tintas.map((t) => t.offsetWidth);
@@ -151,6 +164,13 @@ function medir(camada: HTMLElement) {
   camada.toggleAttribute("data-stacked", empilha);
   if (aperto === undefined) delete camada.dataset["tight"];
   else camada.dataset["tight"] = aperto;
+}
+
+/** A altura para a reserva da tela e o recuo da rolagem. */
+function reservar(camada: HTMLElement) {
+  // Encolhida, ela não diz quanto ocupa aberta: a reserva fica a de aberta, e
+  // a página não muda de altura no meio da rolagem.
+  if (camada.dataset["compact"] === "true") return;
   const raiz = document.documentElement.style;
   const altura = Math.ceil(camada.getBoundingClientRect().height);
   if (camada.dataset["position"] === undefined && altura > ALTURA_DE_REPOUSO) {
@@ -158,6 +178,57 @@ function medir(camada: HTMLElement) {
   } else {
     raiz.removeProperty("--co-glass-height");
   }
+}
+
+function medir(camada: HTMLElement) {
+  arrumar(camada);
+  reservar(camada);
+}
+
+// ------------------------------------------------------------ o tamanho --
+
+/**
+ * Observa o tamanho da camada e o de cada tinta, e devolve como parar.
+ *
+ * A TINTA muda de tamanho quando a letra muda, e a resposta vem no próprio
+ * aviso, antes da pintura: adiada um quadro, esse quadro sairia com o arranjo
+ * antigo, um rótulo sobre o vizinho ou fora do vidro (ADR-030, adendo 2.6.0).
+ * Arrumar muda a altura da camada, e mudar um observado mais raso dentro do
+ * aviso faz o navegador acusar um laço: por isso ela deixa de ser observada até
+ * o quadro seguinte, e a reserva, que mexe na página, fica para ele também.
+ *
+ * A CAMADA muda de tamanho pelo próprio arranjo, e a resposta espera o quadro
+ * seguinte.
+ */
+function observarTamanho(camada: HTMLElement, amostrar: () => void): () => void {
+  if (typeof ResizeObserver === "undefined") return () => undefined;
+  let quadro = 0;
+  let volta = 0;
+  const daCamada = new ResizeObserver(() => {
+    cancelAnimationFrame(quadro);
+    quadro = requestAnimationFrame(() => {
+      medir(camada);
+      amostrar();
+    });
+  });
+  const daLetra = new ResizeObserver(() => {
+    daCamada.unobserve(camada);
+    arrumar(camada);
+    amostrar();
+    cancelAnimationFrame(volta);
+    volta = requestAnimationFrame(() => {
+      reservar(camada);
+      daCamada.observe(camada);
+    });
+  });
+  daCamada.observe(camada);
+  for (const tinta of camada.querySelectorAll(".co-glass-ink")) daLetra.observe(tinta);
+  return () => {
+    daCamada.disconnect();
+    daLetra.disconnect();
+    cancelAnimationFrame(quadro);
+    cancelAnimationFrame(volta);
+  };
 }
 
 // --------------------------------------------------------------- a vigia --
@@ -223,15 +294,24 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
     if (velocidade < RAPIDO) agendar();
     amostrarDepois(DEPOIS_DE_PARAR);
     avisos.aoSairDoTopo(y > 2);
-    const depois = aoRolar(rolagem, y, quem.scrollHeight - quem.clientHeight);
-    if (depois !== rolagem) avisos.aoEncolher(depois.encolhida);
-    rolagem = depois;
+    const fim = quem.scrollHeight - quem.clientHeight;
+    const puxada = aoEncurtar(rolagem, fim);
+    if (puxada.encolhida !== rolagem.encolhida) avisos.aoEncolher(puxada.encolhida);
+    rolagem = aoRolar(puxada, y, fim);
+    // Sem direção nova não há aviso: a encolhida que um toque abriu fica aberta.
+    if (rolagem !== puxada) avisos.aoEncolher(rolagem.encolhida);
   };
 
   // `scroll` não borbulha, mas a captura no documento vê a janela e qualquer
   // contêiner que role com a camada dentro.
   document.addEventListener("scroll", rolou, { capture: true, passive: true });
-  window.addEventListener("resize", mudou);
+  // A janela que muda de largura troca o arranjo, e o evento vem antes da
+  // pintura: arrumar aqui poupa o quadro com o arranjo da largura antiga.
+  const redimensionou = () => {
+    arrumar(camada);
+    mudou();
+  };
+  window.addEventListener("resize", redimensionou);
   const midias = typeof window.matchMedia === "function" ? MIDIAS.map((m) => window.matchMedia(m)) : [];
   for (const midia of midias) midia.addEventListener("change", mudou);
   // O conteúdo que chega sem rolagem (a resposta da API, a folha que fecha) e o
@@ -239,18 +319,7 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
   const conteudo = new MutationObserver(mudou);
   conteudo.observe(document.body, { childList: true, subtree: true });
   conteudo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  // No quadro seguinte: medir muda a camada, e mudá-la dentro do aviso faz o
-  // navegador acusar um laço de observação.
-  let quadro = 0;
-  const tamanho =
-    typeof ResizeObserver === "undefined"
-      ? undefined
-      : new ResizeObserver(() => {
-          cancelAnimationFrame(quadro);
-          quadro = requestAnimationFrame(() => medir(camada));
-        });
-  tamanho?.observe(camada);
-  for (const rotulo of camada.querySelectorAll(".co-glass-ink")) tamanho?.observe(rotulo);
+  const pararDeObservar = observarTamanho(camada, amostrar);
 
   medir(camada);
   amostrar();
@@ -262,11 +331,10 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
       clearTimeout(agendada);
       clearTimeout(final);
       document.removeEventListener("scroll", rolou, { capture: true });
-      window.removeEventListener("resize", mudou);
+      window.removeEventListener("resize", redimensionou);
       for (const midia of midias) midia.removeEventListener("change", mudou);
       conteudo.disconnect();
-      tamanho?.disconnect();
-      cancelAnimationFrame(quadro);
+      pararDeObservar();
       document.documentElement.style.removeProperty("--co-glass-height");
     },
   };

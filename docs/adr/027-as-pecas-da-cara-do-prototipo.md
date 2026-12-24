@@ -136,6 +136,21 @@ achou um defeito do piso e dois menores, todos consertados neste PR:
 Fica como hipótese para validar com quem usa: a faixa da `MacroSplit` reparte pela energia, e a legenda mostra gramas.
 Se alguém ler a faixa como gramas, a legenda ganha a parte da energia.
 
+## Adendo 2.6.0 (2026-12-24) — o peso da ação da tela e o alvo do voltar
+
+**O peso.** A `screenAction` saía sempre como a principal. Numa tela cujo conteúdo já tem a ação principal, ficavam
+duas dominantes, e o piso pede uma. Ela ganha `variant`, `"primary"` (o padrão, e o que já era) ou `"secondary"` (a
+superfície com o limite de controle). `ghost` e `danger` ficam de fora: no cabeçalho, a ação sem caixa vira texto solto,
+e apagar pede o lugar longe das ações frequentes.
+
+**O voltar.** Ele é um `IconButton`, e com ponteiro fino media 40 × 40 px. Passa nos 24 px do WCAG 2.5.8, mas o app que
+usa a peça pede 44 também por ponteiro. Só o voltar do cabeçalho muda, para `--co-target-min` nos dois aparelhos; os
+outros botões de ícone e a `screenAction` seguem a escala do ADR-022. Nada no cabeçalho dependia dos 40 px: no toque ele
+já media 44. Com ponteiro, o título anda 4 px para a direita.
+
+**Como se prova.** `src/botao.test.tsx` mede o voltar no estilo computado dos dois aparelhos;
+`src/cara-do-prototipo.test.tsx`, o padrão e o secundário.
+
 ## Adendo (2026-12-24) — a legenda da `MacroSplit` não separa o número da unidade
 
 As três colunas fixas partiam "46 g" com a letra no dobro. A legenda passa a ser uma fileira que quebra: as colunas

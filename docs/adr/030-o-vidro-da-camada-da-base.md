@@ -114,3 +114,54 @@ volta a encostar na borda, e quem usa a peça mede.
 
 **Como se prova.** `src/vidro.test.tsx` avalia a largura de 100 % a 200 %, com a isca dos 68 px fixos. A medida no
 navegador está no PR.
+
+## Adendo 2.6.0 (2026-12-24) — nenhum quadro com o rótulo ilegível ou fora do vidro
+
+**O defeito.** Com o app aberto, a letra que crescia deixava quadros com o rótulo abaixo de 4,5:1. A guarda de UX do
+Basalto mediu 3,27:1 e 3,26:1 num runner lento. No WebKit, quadro a quadro, três causas:
+
+1. a vigia respondia à mudança de tamanho da tinta um quadro depois: o primeiro quadro saía com o arranjo antigo, um
+   rótulo sobre o vizinho ou além do canto (até 1,0:1);
+2. essa resposta só media o arranjo, e não refazia a amostra da tinta e do halo, que ficavam os do lugar antigo;
+3. encolhida, a medida era pulada inteira: o canto, o empilhado e o aperto ficavam os da letra menor.
+
+E, ao encolher e ao abrir, as abas animavam junto com a cápsula: rótulos saíam do vidro ou ficavam meio transparentes.
+
+**A decisão.**
+
+- O aviso do `ResizeObserver` de cada tinta arruma e amostra na hora, antes da pintura. A camada deixa de ser observada
+  até o quadro seguinte, para o navegador não acusar um laço, e a reserva da tela fica para ele.
+- O arranjo vale também encolhida. Só a reserva continua a da cápsula aberta.
+- A janela que muda de largura arruma no próprio evento.
+- Só o encolher anima, e só a largura da cápsula. As outras abas saem no mesmo quadro, e abrir é na hora. Isto
+  substitui, nas Consequências, "encolher anima `flex-grow` e `min-width`", e o abrir deixa de ter movimento.
+
+- A página que encurta puxa a posição para o novo fim. Isso não é subir: a encolhida abria sozinha. A rolagem passa a
+  medir do fim curto, e só abre sozinha quando não sobra rolagem além dos 120 px do topo.
+
+**O que se perde.** O abrir animado e o esmaecer das abas. Com eles, algum quadro do caminho tinha um rótulo ilegível.
+
+**Como se prova.** `src/molecules/vidro-vigia.test.ts` simula o `ResizeObserver` e exige o arranjo e a tinta sem um
+quadro de espera, encolhida inclusive; `src/vidro.test.tsx` exige que só o encolher tenha transição. A medida no
+WebKit está no PR.
+
+## Adendo 2.6.0 (2026-12-24) — a ação que troca de rótulo continua o mesmo botão
+
+**O defeito.** A `TaskBar` usava o rótulo como `key`. De "Guardar" para "Guardando…", o React montava outro botão, e o
+foco caía no `body`: quem usa teclado ou leitor de tela perdia o lugar no meio do envio.
+
+**O que a `key` fazia.** Montar um nó novo é o que arma a ação contra o toque duplo (ADR-013, adendo 1.8.1): o rótulo
+novo pode ser outra ação, embaixo do dedo que tocou a anterior. Só tirar o rótulo da chave traria o toque duplo de
+volta.
+
+**A decisão.** A chave é o lugar (principal ou secundária) com o `type` e o `form`. A cada troca de rótulo o botão
+alterna o `data-rearm`, e a folha troca o `animation-name` para `co-acao-rearmando`, com os mesmos quadros: a animação
+recomeça no mesmo nó, e os 400 ms sem ponteiro valem como antes. Nenhum estilo injetado.
+
+O `type` e o `form` ficam na chave porque mudam o que o clique faz. Um "Editar" (`button`) que vira "Guardar"
+(`submit`) no mesmo nó enviaria o formulário no próprio clique que o trocou.
+
+**O que não muda.** A API é a mesma. A ação ao lado da cápsula continua com o nome como `key` (`GlassTabBar`).
+
+**Como se prova.** `src/vidro.test.tsx`: o foco sobrevive à troca nas duas ações, o atributo alterna só quando o rótulo
+muda, os dois `@keyframes` são iguais, e o `type` novo não envia o formulário.
