@@ -841,10 +841,9 @@ div.co-sheet-overlay {
 /*
  * A linha de baixo (`description`) é o último item do corpo, e é a do
  * `NavList`, na mesma regra (`.co-nav-list__description,
- * .co-list-row__description`, mais abaixo): uma linha, e o que passa vira
- * reticências. Ser item do corpo em coluna é o que faz dela um bloco, que o
- * `text-overflow` exige; o `min-width: 0` daqui é o que a deixa encolher em
- * vez de empurrar o `trailing` para fora da linha.
+ * .co-list-row__description`, mais abaixo): quebra em quantas linhas precisar.
+ * O `min-width: 0` daqui é o que deixa o corpo encolher em vez de empurrar o
+ * `trailing` para fora da linha.
  */
 .co-list-row__body {
   flex-grow: 1;
@@ -860,6 +859,33 @@ div.co-sheet-overlay {
   align-items: flex-end;
   gap: var(--co-space-2);
   flex-shrink: 0;
+}
+
+/*
+ * Na linha com `description`, o corpo nunca fica mais estreito que a palavra
+ * mais longa dele: com a letra ampliada, o que está à direita desce em vez de
+ * espremer o texto a uma letra por linha (adendo do ADR-015). O `flex-grow`
+ * muito maior do corpo mantém o desenho enquanto tudo cabe numa linha.
+ */
+.co-list-row:has(.co-list-row__description) {
+  flex-wrap: wrap;
+}
+
+.co-list-row:has(.co-list-row__description) .co-list-row__body {
+  flex: 999 1 auto;
+  width: min-content;
+  overflow-wrap: break-word;
+}
+
+.co-list-row:has(.co-list-row__description) .co-list-row__trailing {
+  flex-grow: 1;
+}
+
+/* A palavra mais longa só não basta: a 390 px e a 200 % sobravam 123 px para o
+ * resumo, em mais de vinte linhas. Abaixo de sete letras de largura, o que está
+ * à direita desce. */
+.co-list-row__body > .co-list-row__description {
+  min-width: calc(var(--co-text-14) * 7);
 }
 
 .co-list-row__chevron {
@@ -3406,14 +3432,12 @@ fieldset.co-nav-list {
   min-width: 0;
 }
 
-/* A linha de baixo é uma linha: o que passa vira reticências, e a lista não
- * muda de altura porque uma seção guardou um valor comprido. A da `ListRow`
+/* A linha de baixo quebra: o texto inteiro fica à vista, com a letra ampliada
+ * também (WCAG 1.4.4 e 1.4.10; adendo do ADR-015). A da `ListRow`
  * (`description`) é a mesma linha, e mora na mesma regra para não divergir. */
 .co-nav-list__description,
 .co-list-row__description {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .co-nav-list__trailing {

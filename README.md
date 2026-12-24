@@ -273,9 +273,9 @@ Alguns que merecem nota:
 - **`ListRow`** vira `<button>` quando recebe `onClick`, e `<div>` quando não
   recebe. Nunca um `<div>` com `onClick`: não pega foco, não responde a Enter,
   não aparece como acionável para o leitor de tela. A `description` é a linha
-  de baixo — o resumo da refeição sob o nome —, numa linha só, como a do
-  `NavList`: o que passa vira reticências, e a linha não muda de altura. O
-  texto inteiro continua no DOM e no nome do botão
+  de baixo — o resumo da refeição sob o nome —, como a do `NavList`: quebra em
+  quantas linhas precisar, e nada se perde com a letra ampliada. O texto inteiro
+  entra no nome do botão
   ([ADR-015](docs/adr/015-a-linha-de-baixo-da-lista.md)).
 - **`Stack`** é como **todo** grupo de irmãos deve ser espaçado. Espaço feito de
   `margin` no filho some quando alguém reordena, remove ou duplica um item;
