@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "../atoms/Button";
+import { Button, type ButtonVariant } from "../atoms/Button";
 import { Icon, type IconName } from "../atoms/Icon";
 import { IconButton } from "../atoms/IconButton";
 import { Text } from "../atoms/Text";
@@ -25,8 +25,16 @@ export interface ScreenHeaderProps {
    * de vidro de baixo: no desktop, com o `Rail`, a ação que no celular fica ao
    * lado da cápsula vem para cá (ADR-027). Quem decide se é desktop é o app,
    * que já decide entre o `Rail` e a `TabBar`; a peça desenha o que recebe.
+   *
+   * `variant` é o peso: `primary` (o padrão) ou `secondary`, para a tela cujo
+   * conteúdo já tem a ação principal dela (uma só por tela).
    */
-  screenAction?: { label: string; icon?: IconName; onClick: () => void };
+  screenAction?: {
+    label: string;
+    icon?: IconName;
+    onClick: () => void;
+    variant?: Extract<ButtonVariant, "primary" | "secondary">;
+  };
   /** O elemento do título. `h1` quando a tela é a página; `h2` dentro de outra. */
   as?: "h1" | "h2";
   className?: string | undefined;
@@ -98,7 +106,7 @@ export function ScreenHeader({
       )}
       {screenAction === undefined ? null : (
         <div className="co-screen-header__screen-action">
-          <Button {...iconeDaAcao} onClick={screenAction.onClick}>
+          <Button {...iconeDaAcao} variant={screenAction.variant ?? "primary"} onClick={screenAction.onClick}>
             {screenAction.label}
           </Button>
         </div>

@@ -548,6 +548,22 @@ div.co-sheet-overlay {
   animation: co-acao-armando 400ms step-end;
 }
 
+/* A ação da barra de tarefa que troca de rótulo se arma de novo sem remontar,
+ * para o foco ficar nela: o outro nome recomeça a animação (ADR-030, adendo
+ * 2.6.0). Os quadros são os mesmos. */
+.co-glass-layer .co-task-bar__action[data-rearm] {
+  animation-name: co-acao-rearmando;
+}
+
+@keyframes co-acao-rearmando {
+  from {
+    pointer-events: none;
+  }
+  to {
+    pointer-events: auto;
+  }
+}
+
 :root:has(.co-sheet-overlay) .co-tabbar .co-tabbar__item,
 :root:has(.co-sheet-overlay) .co-glass-layer .co-glass-item,
 :root:has(.co-sheet-overlay) .co-glass-layer .co-task-bar__action,
@@ -2049,6 +2065,13 @@ div.co-sheet-overlay {
   flex-shrink: 0;
   align-self: flex-start;
   margin-left: -10px;
+}
+
+/* O voltar tem o alvo de 44px também com ponteiro fino, onde o botão-ícone desce
+ * a 40 (ADR-027, adendo 2.6.0). As duas classes vencem a regra daquele bloco. */
+.co-screen-header .co-screen-header__back {
+  width: var(--co-target-min);
+  height: var(--co-target-min);
 }
 
 .co-screen-header__screen-action {
@@ -4466,12 +4489,6 @@ fieldset.co-nav-list {
 
 /* -------------------------------------------------------------- a cápsula -- */
 
-/*
- * Encolher e abrir são UM movimento: a largura da cápsula e a das abas, no
- * mesmo tempo e na mesma curva. A largura anima, e a exceção à regra de só
- * animar `transform` e `opacity` é medida (ADR-030): a camada está fora do
- * fluxo, e nada do conteúdo se move com ela.
- */
 .co-capsule {
   display: flex;
   flex: 1 1 0;
@@ -4487,7 +4504,6 @@ fieldset.co-nav-list {
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  transition: flex-grow var(--co-duration-slow) var(--co-ease-settle);
 }
 
 .co-capsule__item,
@@ -4512,9 +4528,6 @@ fieldset.co-nav-list {
   min-height: 52px;
   padding: 0;
   border-radius: calc(var(--co-glass-radius) - var(--co-space-4));
-  transition: flex-grow var(--co-duration-slow) var(--co-ease-settle),
-    min-width var(--co-duration-slow) var(--co-ease-settle),
-    opacity var(--co-duration-quick) var(--co-ease-settle);
 }
 
 /*
@@ -4542,8 +4555,17 @@ fieldset.co-nav-list {
   color: var(--co-glass-solid-current, var(--co-glass-item-accent));
 }
 
+/*
+ * Só o ENCOLHER anda, e só a largura da cápsula: as outras abas saem no mesmo
+ * quadro, e a atual fica sozinha no meio do vidro até o fim. Com as abas
+ * animando junto, ou o abrir animado, um rótulo saía do vidro ou ficava meio
+ * transparente no caminho (ADR-030, adendo 2.6.0). A largura anima, e a
+ * exceção à regra de só animar `transform` e `opacity` continua medida: a
+ * camada está fora do fluxo, e nada do conteúdo se move com ela.
+ */
 .co-glass-layer[data-compact="true"] .co-capsule {
   flex-grow: 0;
+  transition: flex-grow var(--co-duration-slow) var(--co-ease-settle);
 }
 
 .co-glass-layer[data-compact="true"] .co-capsule__item:not([aria-current="page"]) {

@@ -90,3 +90,17 @@ export const NoDesktop: Story = {
     screenAction: { label: "Exportar meus dados", icon: "download", onClick: () => undefined },
   },
 };
+
+/**
+ * Quando o conteúdo da tela já tem a ação principal, a do cabeçalho vem com o
+ * peso secundário: uma ação dominante por tela.
+ */
+export const NoDesktopSecundária: Story = {
+  name: "No desktop, com a ação secundária",
+  args: {
+    eyebrow: "Livro",
+    title: "Arroz com lentilha",
+    subtitle: undefined,
+    screenAction: { label: "Editar receita", variant: "secondary", onClick: () => undefined },
+  },
+};
