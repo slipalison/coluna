@@ -733,6 +733,75 @@ describe.each(TEMAS)("o prato, no tema %s: a célula vazia se vê", (_nome, tema
   });
 });
 
+// --------------------------------- o cabeçalho tingido (ADR-027, adendo) --
+
+describe.each(TEMAS)("o ScreenHeader tingido pela hora, no tema %s", (_nome, tema) => {
+  const valor = (token: string) => cor(cru(tema[token]));
+  const numero = (token: string) => Number(cru(tema[token]));
+
+  /** O lavado da hora num minuto, nos dois jeitos de voltar ao sRGB. */
+  const lavado = (minuto: number) => {
+    // Só o matiz é da hora: a luminosidade e o croma do lavado são do tema.
+    const { h } = hourVars(minuto);
+    return Object.values(oklchNosDoisCaminhos(numero("hora-soft-l"), numero("hora-soft-c"), h));
+  };
+
+  /** O pior contraste de uma tinta sobre o gradiente, do canto cheio ao fim transparente. */
+  const pior = (frente: (minuto: number) => Rgb[], fundoDoLavado = lavado) => {
+    let menor = { r: Number.POSITIVE_INFINITY, hora: "" };
+    for (let minuto = 0; minuto < 24 * 60; minuto += 1) {
+      for (const soft of fundoDoLavado(minuto)) {
+        for (const tela of [valor("bg"), valor("surface")]) {
+          for (const alfa of [0, 0.25, 0.5, 0.75, 1]) {
+            const fundo = composta(soft, alfa, tela);
+            for (const tinta of frente(minuto)) {
+              const r = razao(tinta, fundo);
+              if (r < menor.r) {
+                menor = { r, hora: `${Math.floor(minuto / 60)}:${String(minuto % 60).padStart(2, "0")}` };
+              }
+            }
+          }
+        }
+      }
+    }
+    return menor;
+  };
+
+  const fixa = (token: string) => () => [valor(token)];
+  const tintaDaHora = (minuto: number) => {
+    const { h, c } = hourVars(minuto);
+    return Object.values(oklchNosDoisCaminhos(numero("hora-ink-l"), c, h));
+  };
+
+  it.each([
+    ["o título", "ink"],
+    ["o voltar e a ação de ícone", "ink-2"],
+    ["o subtítulo", "ink-3"],
+  ])("%s (%s) passa em 4,5:1 em todo minuto do dia", (_papel, token) => {
+    const { r, hora } = pior(fixa(token));
+    expect(r, `${token} às ${hora} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_TEXTO);
+  });
+
+  it("a sobrancelha, na tinta da hora, passa em 4,5:1 em todo minuto do dia", () => {
+    const { r, hora } = pior(tintaDaHora);
+    expect(r, `hora-ink às ${hora} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_TEXTO);
+  });
+
+  it.each(["control", "focus"])("o limite do botão e o anel de foco (%s) passam em 3:1", (token) => {
+    const { r, hora } = pior(fixa(token));
+    expect(r, `${token} às ${hora} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
+  });
+
+  it("a isca: a fissura sobre o lavado não passa, e o subtítulo sobre o preenchimento da hora também não", () => {
+    expect(pior(fixa("line")).r).toBeLessThan(PISO_DESENHO);
+    const cheio = (minuto: number) => {
+      const { h, c } = hourVars(minuto);
+      return Object.values(oklchNosDoisCaminhos(numero("hora-l"), c, h));
+    };
+    expect(pior(fixa("ink-3"), cheio).r).toBeLessThan(PISO_TEXTO);
+  });
+});
+
 // ------------------------------------------- a cara do protótipo (ADR-027) --
 
 /** Do sRGB linear ao sRGB com gama, e de volta: o navegador compõe a opacidade no espaço com gama. */

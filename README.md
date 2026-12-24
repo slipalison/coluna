@@ -523,6 +523,12 @@ Alguns que merecem nota:
   (`StepProgress`, "Passo N de M"), a divisão dos macros (`MacroSplit`), a
   seção sempre aberta no largo (`Disclosure wideOpen`), o número grande
   (`Stat size="display"`, 64 e 80px) e o interruptor (`Switch`).
+- **O que as telas da F4 pedem** (adendos dos ADR-007, 025, 027 e 028): o
+  `RadioGroup` (um Tab só, setas, Home e End; `arrows="focus"` quando escolher
+  já age) e a opção indisponível com o motivo (`ListRow unavailable`); o número
+  que rola no `DayDial` (`center`), na `MacroSplit` (`format`) e na `MacroBar`
+  (`valueContent`), com `Roll unit`; o `Dot` com os seis grupos do prato; e o
+  `ScreenHeader` tingido pela cor da hora (`hour`).
 - **O que o Hoje acrescenta** ([ADR-028](docs/adr/028-o-que-o-hoje-acrescenta.md)):
   o número que rola quando muda (`Roll`, inteiro, decimal e com sinal, em
   pt-BR; o texto é sempre o número final); no `Deck`, o selo da opção de hoje

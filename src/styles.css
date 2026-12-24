@@ -2216,6 +2216,20 @@ div.co-sheet-overlay {
   padding: 0 var(--co-space-4) var(--co-space-20);
 }
 
+/* O lavado da hora (`hour`, adendo do ADR-027): a tinta continua a da tela, e o
+ * contraste é provado a cada minuto sobre o gradiente inteiro. O respiro de
+ * baixo vira margem, para o lavado não encostar no conteúdo. */
+.co-screen-header[data-tint="hora"] {
+  margin-bottom: var(--co-space-16);
+  padding: var(--co-space-16);
+  border-radius: var(--co-radius-container);
+  background: linear-gradient(135deg, var(--co-hora-soft), transparent 75%);
+}
+
+.co-screen-header[data-tint="hora"] .co-screen-header__eyebrow {
+  color: var(--co-hora-ink);
+}
+
 .co-screen-header__body {
   display: flex;
   flex: 1 1 12rem;

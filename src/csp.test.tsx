@@ -318,6 +318,7 @@ const MONTAGENS: Record<string, () => ReactNode> = {
       back={{ onClick: nada }}
       action={{ icon: "calendar", label: "Dias", onClick: nada }}
       screenAction={{ label: "Exportar meus dados", icon: "download", onClick: nada }}
+      hour="12:30"
     />
   ),
   SegmentedControl: () => (

@@ -9,8 +9,10 @@ import { DayDial } from "./molecules/DayDial";
 import { ListRow } from "./molecules/ListRow";
 import { MacroBar } from "./molecules/MacroBar";
 import { MacroSplit } from "./molecules/MacroSplit";
+import { ScreenHeader } from "./molecules/ScreenHeader";
 import { RadioGroup } from "./molecules/RadioGroup";
 import { bloco, REGRAS } from "./test/folha";
+import { hourVars } from "./theme/hour";
 import "./styles.css";
 
 /**
@@ -432,5 +434,42 @@ describe("o Dot com os seis grupos do prato (ADR-025, adendo)", () => {
     );
     expect(contorno).toContainEqual(["box-sizing", "border-box"]);
     expect(contorno).toContainEqual(["border", "var(--co-border-width) solid var(--co-control)"]);
+  });
+});
+
+// ------------------------------------------- o cabeçalho tingido pela hora --
+
+describe("o ScreenHeader tingido pela cor da hora (ADR-027, adendo)", () => {
+  it("com hour, leva o matiz e o croma da hora pelo CSSOM", () => {
+    const { container } = render(<ScreenHeader title="Almoço" eyebrow="12:30 · alvo 580 kcal" hour="12:30" />);
+    const cabecalho = container.querySelector("header") as HTMLElement;
+    expect(cabecalho.getAttribute("data-tint")).toBe("hora");
+    const { h, c } = hourVars("12:30");
+    expect(cabecalho.style.getPropertyValue("--co-hora-h")).toBe(String(h));
+    expect(cabecalho.style.getPropertyValue("--co-hora-c")).toBe(String(c));
+  });
+
+  it("sem hour, a árvore é a de antes: nem atributo, nem estilo", () => {
+    const { container } = render(<ScreenHeader title="Almoço" />);
+    const cabecalho = container.querySelector("header") as HTMLElement;
+    expect(cabecalho.hasAttribute("data-tint")).toBe(false);
+    expect(cabecalho.hasAttribute("style")).toBe(false);
+  });
+
+  it("a hora que não existe é erro, como no resto da Coluna", () => {
+    const calado = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<ScreenHeader title="Almoço" hour="25:00" />)).toThrow(RangeError);
+    calado.mockRestore();
+  });
+
+  it("o lavado nasce no canto e some, com respiro em volta do texto", () => {
+    expect(regra('.co-screen-header[data-tint="hora"]')).toMatchObject({
+      background: "linear-gradient(135deg, var(--co-hora-soft), transparent 75%)",
+      padding: "var(--co-space-16)",
+      "border-radius": "var(--co-radius-container)",
+    });
+    expect(regra('.co-screen-header[data-tint="hora"] .co-screen-header__eyebrow')).toMatchObject({
+      color: "var(--co-hora-ink)",
+    });
   });
 });
