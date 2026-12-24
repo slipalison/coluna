@@ -2067,6 +2067,13 @@ div.co-sheet-overlay {
   margin-left: -10px;
 }
 
+/* O voltar tem o alvo de 44px também com ponteiro fino, onde o botão-ícone desce
+ * a 40 (ADR-027, adendo 2.6.0). As duas classes vencem a regra daquele bloco. */
+.co-screen-header .co-screen-header__back {
+  width: var(--co-target-min);
+  height: var(--co-target-min);
+}
+
 .co-screen-header__screen-action {
   display: flex;
   flex-shrink: 0;

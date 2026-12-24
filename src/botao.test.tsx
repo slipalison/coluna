@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Button } from "./atoms/Button";
 import { IconButton } from "./atoms/IconButton";
+import { ScreenHeader } from "./molecules/ScreenHeader";
 import "./styles.css";
 import { avaliar, dentroDe, REGRAS, type Regra, type Valores } from "./test/folha";
 import tokensCss from "./tokens/tokens.css?raw";
@@ -129,5 +130,15 @@ describe("a altura do botão, no estilo computado de cada aparelho", () => {
   it("o projeto de ponteiro (pointer: fine) mede 40 e 46px", () => {
     aparelho(0);
     expect(medir()).toEqual({ comum: 40, principal: 46, icone: 40, iconeGrande: 46 });
+  });
+
+  it.each([
+    ["toque", 5],
+    ["ponteiro", 0],
+  ])("o voltar do cabeçalho mede 44 × 44px no projeto de %s (ADR-027, adendo 2.6.0)", (_, toques) => {
+    aparelho(toques);
+    const { getByRole } = render(<ScreenHeader title="Privacidade" back={{ onClick: () => undefined }} />);
+    const { width, height } = getComputedStyle(getByRole("button", { name: "Voltar" }));
+    expect([Number.parseFloat(width), Number.parseFloat(height)]).toEqual([44, 44]);
   });
 });
