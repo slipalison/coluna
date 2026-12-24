@@ -76,3 +76,20 @@ continua sendo escolha única. Quebra APARÊNCIA — quem já usava `mark` vê a
 marca virar redonda. Se a lista era de marcar várias (e estava com o `role`
 errado junto), a correção é `mark="multiple"`, que devolve o quadrado e ainda
 conserta o que o leitor de tela anunciava.
+
+## Adendo 2.8.0 (2026-12-24) — a opção indisponível diz o motivo
+
+"Pôr num espaço" (slipalison/basalto#216) lista as refeições, e a que já tem a receita não pode ser escolhida. A
+`ListRow` não tinha como dizer isso: ou a linha sumia, ou o app a deixava escolhível e recusava depois.
+
+**A `ListRow` ganha `unavailable`, que é o motivo, e não um booleano.** Assim não se desliga uma opção sem explicar.
+Com o texto, ele aparece sob o conteúdo, com o ícone de informação, e entra no nome do botão, na ordem da tela (a mesma
+regra da linha de baixo, ADR-015). O botão ganha `aria-disabled`, e não `disabled`: o foco continua chegando, e quem
+usa leitor de tela ouve o motivo. O toque não chama `onClick`. Ausente ou vazio, a linha é a de antes.
+
+**Sem opacidade.** O `Button` desligado esmaece a 45%, e aqui isso apagaria o próprio motivo. A linha indisponível se
+diz pelo texto, pela tinta 2 (4,5:1 em todo fundo) e pela moldura tracejada da marca, que continua no limite de
+controle (3:1). Com o motivo, o que está à direita desce em vez de espremer o texto.
+
+**Como se prova.** `src/pecas-da-f4.test.tsx`.
+

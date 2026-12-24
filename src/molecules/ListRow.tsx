@@ -40,6 +40,16 @@ export interface ListRowProps {
    */
   mark?: boolean | "single" | "multiple";
   selected?: boolean;
+  /**
+   * Por que esta opção não pode ser escolhida agora: "Já está aqui". Com o
+   * motivo, a linha fica indisponível: o texto aparece sob o conteúdo e entra
+   * no nome do botão, que ganha `aria-disabled` (continua no foco, para o
+   * leitor de tela chegar no motivo) e não chama `onClick`.
+   *
+   * Não há como desligar a linha sem dizer por quê: sem texto (ausente ou
+   * vazio), ela é a de sempre.
+   */
+  unavailable?: string | undefined;
   /** Abre e fecha conteúdo abaixo. Liga a seta e o `aria-expanded`. */
   expanded?: boolean;
   size?: "sm" | "md" | "lg";
@@ -59,6 +69,17 @@ function LinhaDeBaixo({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <Text as="span" className="co-list-row__description" variant="callout" tone="subtle">
       {children}
+    </Text>
+  );
+}
+
+/** O motivo da opção indisponível, com o ícone; sem ele, nenhum nó a mais. */
+function Motivo({ children }: Readonly<{ children: string | undefined }>) {
+  if (children === undefined) return null;
+  return (
+    <Text as="span" className="co-list-row__reason" variant="callout" tone="secondary">
+      <Icon name="info" size={15} />
+      <span>{children}</span>
     </Text>
   );
 }
@@ -85,6 +106,7 @@ export function ListRow({
   mark = false,
   selected = false,
   expanded,
+  unavailable,
   size = "md",
   align = "center",
   onClick,
@@ -92,6 +114,8 @@ export function ListRow({
 }: ListRowProps) {
   const classe = className ? `co-list-row ${className}` : "co-list-row";
   const interativa = onClick !== undefined;
+  // Texto vazio não explica nada, e por isso não desliga.
+  const motivo = unavailable || undefined;
 
   // `mark` chegou booleano antes de saber contar. `true` continua querendo
   // dizer escolha única — que era o `role` que ele já entregava —, e agora a
@@ -109,6 +133,7 @@ export function ListRow({
       <span className="co-list-row__body">
         {children}
         <LinhaDeBaixo>{description}</LinhaDeBaixo>
+        <Motivo>{motivo}</Motivo>
       </span>
       {trailing === undefined ? null : <span className="co-list-row__trailing">{trailing}</span>}
       {expanded === undefined ? null : (
@@ -144,7 +169,9 @@ export function ListRow({
       role={marca === undefined ? undefined : marca === "single" ? "radio" : "checkbox"}
       aria-checked={marca === undefined ? undefined : selected}
       aria-expanded={expanded}
-      onClick={onClick}
+      // `aria-disabled`, e não `disabled`: o foco continua chegando, e com ele o motivo.
+      aria-disabled={motivo === undefined ? undefined : true}
+      onClick={motivo === undefined ? onClick : undefined}
     >
       {conteudo}
     </button>

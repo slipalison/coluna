@@ -275,3 +275,37 @@ export const ComDescricaoNoTelefone: Story = {
     </div>
   ),
 };
+
+/**
+ * A opção que não dá para escolher agora **diz por quê** (`unavailable`): o
+ * motivo fica à vista e entra no nome, o foco continua chegando nela, e o toque
+ * não faz nada. Nada de opção apagada sem explicação.
+ */
+function Indisponivel() {
+  const [escolhida, definir] = useState<string | null>(null);
+  return (
+    <Group role="radiogroup" label="Em qual refeição?" inset="mark">
+      <ListRow mark="single" selected={escolhida === "cafe"} onClick={() => definir("cafe")}>
+        Café da manhã
+      </ListRow>
+      <ListRow mark="single" unavailable="Já está aqui" onClick={() => definir("almoco")}>
+        Almoço
+      </ListRow>
+      <ListRow mark="single" selected={escolhida === "jantar"} onClick={() => definir("jantar")}>
+        Jantar
+      </ListRow>
+    </Group>
+  );
+}
+
+export const OpçãoIndisponívelClaro: Story = {
+  name: "Opção indisponível, com o motivo — claro",
+  globals: { tema: "light" },
+  render: () => <Indisponivel />,
+};
+
+export const OpçãoIndisponívelEscuro: Story = {
+  name: "Opção indisponível, com o motivo — escuro",
+  globals: { tema: "dark" },
+  render: () => <Indisponivel />,
+};

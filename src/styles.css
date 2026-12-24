@@ -912,6 +912,38 @@ div.co-sheet-overlay {
   min-width: calc(var(--co-text-14) * 7);
 }
 
+/*
+ * A opção indisponível (`unavailable`, adendo do ADR-007): sem opacidade, porque
+ * o motivo tem de se ler. Diz-se indisponível pelo texto do motivo, pela tinta 2
+ * e pela moldura tracejada da marca.
+ */
+.co-list-row[aria-disabled="true"] {
+  flex-wrap: wrap;
+  color: var(--co-ink-2);
+  cursor: not-allowed;
+}
+
+.co-list-row[aria-disabled="true"] .co-list-row__body {
+  flex: 999 1 auto;
+  width: min-content;
+  overflow-wrap: break-word;
+}
+
+.co-list-row[aria-disabled="true"] .co-list-row__mark {
+  border-style: dashed;
+}
+
+.co-list-row__reason {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--co-space-6);
+  min-width: calc(var(--co-text-14) * 7);
+}
+
+.co-list-row__reason > .co-icon {
+  flex-shrink: 0;
+}
+
 .co-list-row__chevron {
   display: flex;
   flex-shrink: 0;
