@@ -3,7 +3,16 @@ import { Text } from "../atoms/Text";
 
 export interface SegmentedOption<T extends string> {
   value: T;
+  /** O texto à vista na opção. */
   label: string;
+  /**
+   * O nome falado da opção, quando o texto à vista é curto demais para quem só
+   * ouve: "3" na tela, "3 refeições" no leitor de tela. O texto à vista tem de
+   * estar no nome (WCAG 2.5.3): quem diz "clicar em 3" acha a opção. Se ele não
+   * estiver, o nome sai com o texto à vista na frente. Sem isto, o nome é o
+   * próprio `label`.
+   */
+  accessibleLabel?: string | undefined;
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -26,6 +35,16 @@ export interface SegmentedControlProps<T extends string> {
    * quando há `legend`, que é o que ocupa o lugar do controle na tela.
    */
   className?: string | undefined;
+}
+
+/**
+ * O nome da opção, com o texto à vista sempre dentro dele (WCAG 2.5.3). Sem
+ * `accessibleLabel`, nenhum `aria-label`: o nome é o conteúdo do botão.
+ */
+function nomeDaOpcao(rotulo: string, nome: string | undefined): string | undefined {
+  if (nome === undefined) return undefined;
+  const minusculas = (texto: string) => texto.toLocaleLowerCase("pt-BR");
+  return minusculas(nome).includes(minusculas(rotulo)) ? nome : `${rotulo}, ${nome}`;
 }
 
 /**
@@ -131,6 +150,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={marcado}
+            aria-label={nomeDaOpcao(opcao.label, opcao.accessibleLabel)}
             // Só uma opção entra na ordem do Tab; as outras se alcançam pelas
             // setas. É o que faz o grupo custar um Tab, e não N — e `noTab`
             // garante que essa uma exista mesmo sem resposta escolhida.
