@@ -135,3 +135,13 @@ achou um defeito do piso e dois menores, todos consertados neste PR:
 
 Fica como hipótese para validar com quem usa: a faixa da `MacroSplit` reparte pela energia, e a legenda mostra gramas.
 Se alguém ler a faixa como gramas, a legenda ganha a parte da energia.
+
+## Adendo (2026-12-24) — a legenda da `MacroSplit` não separa o número da unidade
+
+As três colunas fixas partiam "46 g" com a letra no dobro. A legenda passa a ser uma fileira que quebra: as colunas
+continuam iguais enquanto cabem; a que tem um número mais largo que um terço alarga, e, se as três não couberem, a
+última desce. Os gramas e a unidade não quebram (`white-space: nowrap`).
+
+**Como se prova.** `src/numero-e-unidade.test.tsx`.
+**Medido** (Chromium, 320 a 760 px). Antes: os gramas em duas linhas a 320 px com a letra no dobro ("135 g", "246 g",
+"1.072 g" numa faixa de 256 px). Depois, em Chromium e WebKit: uma linha e nada fora, a 100 % e 200 %.

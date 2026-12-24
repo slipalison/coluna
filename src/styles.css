@@ -1546,11 +1546,37 @@ div.co-sheet-overlay {
   min-width: 0;
 }
 
+/*
+ * Nome e número dividem a linha; quando a palavra mais longa do nome e o número
+ * não cabem juntos, o número desce inteiro para a linha de baixo, à direita
+ * (adendo do ADR-013). A conta é a mesma do campo em linha: o `flex-grow` muito
+ * maior do nome deixa o número do tamanho dele enquanto os dois estão juntos.
+ */
 .co-macro__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--co-space-12);
+  gap: var(--co-space-4) var(--co-space-12);
+}
+
+.co-macro__head .co-macro__name {
+  flex: 999 1 auto;
+  width: min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.co-macro__head .co-macro__value {
+  flex: 1 0 auto;
+  max-width: 100%;
+  text-align: right;
+}
+
+/* "46 g" é uma palavra só (o espaço é inquebrável): só parte se sozinho não
+ * couber na linha, e nunca porque um ancestral pediu `anywhere`. */
+.co-macro .co-macro__value {
+  overflow-wrap: break-word;
 }
 
 /*
@@ -1559,6 +1585,16 @@ div.co-sheet-overlay {
  * barras de três macros começarem e terminarem nos mesmos pontos, sem que
  * cada linha precise saber quanto mede a vizinha.
  */
+/* Numa coluna estreita a linha não cabe, e o grupo cortava o número: ele desce
+ * para baixo da barra. Onde cabe, nada muda (adendo do ADR-013). */
+.co-macro[data-layout="inline"] {
+  flex-wrap: wrap;
+}
+
+.co-macro[data-layout="inline"] .co-macro__figure {
+  margin-left: auto;
+}
+
 .co-macro[data-layout="inline"] .co-macro__name {
   flex-shrink: 0;
   width: var(--co-macro-name-width, 112px);
@@ -1606,6 +1642,11 @@ div.co-sheet-overlay {
 .co-macro[data-layout="compact"] .co-text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* O nome comprido quebra onde precisar; o número, não. */
+.co-macro[data-layout="compact"] .co-macro__value {
+  overflow-wrap: break-word;
 }
 
 /* ------------------------------------------------------------------ aviso --- */
@@ -5005,11 +5046,15 @@ fieldset.co-nav-list {
   background-image: repeating-linear-gradient(90deg, var(--co-role-mark) 0 1px, transparent 1px 3px);
 }
 
-/* A legenda em três colunas, como no protótipo: a amostra e o nome, e os
- * gramas embaixo. O nome comprido quebra dentro da coluna. */
+/*
+ * A legenda em três colunas, como no protótipo: a amostra e o nome, e os gramas
+ * embaixo. O nome comprido quebra dentro da coluna. O número e a unidade não se
+ * separam: quando um deles não cabe em um terço, a coluna dele alarga, e, se as
+ * três não couberem, a última desce (adendo do ADR-027).
+ */
 .co-macro-split__legend {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--co-space-12) var(--co-space-8);
   margin: 0;
   padding: 0;
@@ -5017,11 +5062,13 @@ fieldset.co-nav-list {
 }
 
 .co-macro-split__item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
   align-items: center;
   gap: var(--co-space-2) var(--co-space-6);
-  min-width: 0;
+  min-width: min-content;
 }
 
 .co-macro-split__swatch {
@@ -5032,6 +5079,7 @@ fieldset.co-nav-list {
 }
 
 .co-macro-split__name {
+  flex: 1 1 0;
   min-width: 0;
   font-size: var(--co-text-14);
   font-weight: 600;
@@ -5041,7 +5089,8 @@ fieldset.co-nav-list {
 }
 
 .co-macro-split__grams {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
+  white-space: nowrap;
   font-family: var(--co-font-num);
   font-size: var(--co-text-24);
   font-weight: 700;

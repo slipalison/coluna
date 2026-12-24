@@ -470,7 +470,9 @@ Alguns que merecem nota:
   tracejado, faixa.
 - **`MacroBar layout="inline"`** põe ponto, nome, barra e número numa linha só,
   para a coluna larga. As colunas se alinham por `--co-macro-name-width` e
-  `--co-macro-figure-width`, escritas uma vez no `Group`.
+  `--co-macro-figure-width`, escritas uma vez no `Group`. Numa coluna estreita,
+  o número desce para baixo da barra. Nos três layouts o número e a unidade
+  ("46 g") não se separam.
 - **`MacroBar layout="compact"`** empilha ponto e nome, o número e a barra
   curta numa coluna de uns 104px — a faixa de três macros do telefone —, sem a
   altura mínima nem o respiro da linha de lista. O texto comprido quebra
