@@ -2875,6 +2875,43 @@ button.co-chip {
   margin-bottom: var(--co-space-8);
 }
 
+/* A seção (`titleAs`, ADR-027, adendo): o cabeçalho com o botão dentro, e o
+ * botão ocupa a linha inteira, com o alvo mínimo. O título quebra onde precisar
+ * a 320px com a letra no dobro, e o chevron não encolhe. */
+.co-disclosure__title {
+  margin: 0;
+  font: inherit;
+}
+
+.co-disclosure__title .co-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.co-disclosure__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--co-space-12);
+  width: 100%;
+  min-height: var(--co-target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.co-disclosure--section[data-open="true"] .co-disclosure__chevron {
+  transform: rotate(180deg);
+}
+
+.co-disclosure--section[data-always-open="true"] > .co-disclosure__title {
+  margin-bottom: var(--co-space-8);
+}
+
 /* ------------------------------------------------------------------ vazio --- */
 
 .co-empty {

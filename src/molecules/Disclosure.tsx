@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
 
@@ -21,6 +21,27 @@ export interface DisclosureProps {
    * da tela.
    */
   wideTitleAs?: "h2" | "h3" | "h4";
+  /**
+   * Faz da peça uma SEÇÃO da tela (ADR-027, adendo): o `summary` vira um
+   * cabeçalho deste nível, presente aberta e fechada, com o botão que abre e
+   * fecha dentro dele, e o corpo sai na letra de texto, e não na nota. Sem
+   * `titleAs` e sem `alwaysOpen`, é a dobra de sempre.
+   */
+  titleAs?: "h2" | "h3" | "h4" | undefined;
+  /**
+   * Na seção: o app a mantém aberta, e não há nada para tocar — fica o título e
+   * o corpo. Quem decide quando (o desktop, pela largura que ele escolher) é o
+   * app. Quem passa esta prop, `true` ou `false`, recebe a seção, com `h2` se
+   * `titleAs` não vier: a árvore não troca quando o valor muda, e o que está no
+   * corpo não se perde. Na seção, `wideOpen` e `wideTitleAs` não valem.
+   */
+  alwaysOpen?: boolean | undefined;
+  /**
+   * Na seção: o cabeçalho, para o app levar o foco ao título (`focus()`), ao
+   * abrir um caminho que aponta para a seção. Ele recebe foco por programa
+   * (`tabindex="-1"`), sem entrar na ordem do Tab.
+   */
+  titleRef?: Ref<HTMLHeadingElement> | undefined;
   className?: string | undefined;
 }
 
@@ -41,6 +62,10 @@ export interface DisclosureProps {
  * anúncio no leitor de tela, busca da página encontrando o texto fechado e
  * impressão abrindo tudo. Reimplementar isso é assinar a manutenção de quatro
  * comportamentos para ganhar zero.
+ *
+ * A exceção é a SEÇÃO (`titleAs`, ADR-027, adendo): há leitor de tela que lê o
+ * `<summary>` como botão e perde o nível do cabeçalho que está dentro. Ali o desenho é o do padrão de acordeão do WAI-ARIA — o cabeçalho com
+ * o `<button aria-expanded>` dentro —, e o teclado continua o do botão.
  */
 /** O largo, a mesma pergunta do título de tela e do número grande: o ponteiro fino. */
 export const DISCLOSURE_WIDE_QUERY = "(pointer: fine)";
@@ -59,15 +84,115 @@ function useLargo(ligado: boolean): boolean {
   return ligado && largo;
 }
 
-export function Disclosure({
-  summary = "por quê?",
+/**
+ * A seção aberta ou fechada. Como no `<details>`, uma troca de `defaultOpen`
+ * depois de montada reaplica o valor: é o que acontece quando o caminho do app
+ * passa a apontar para a seção.
+ */
+function useAberta(inicial: boolean) {
+  const [estado, definir] = useState({ inicial, aberta: inicial });
+  if (estado.inicial !== inicial) definir({ inicial, aberta: inicial });
+  return [estado.aberta, (aberta: boolean) => definir({ inicial, aberta })] as const;
+}
+
+type SecaoProps = Readonly<
+  Pick<DisclosureProps, "children" | "onToggle" | "titleRef" | "className"> & {
+    summary: string;
+    defaultOpen: boolean;
+    titleAs: "h2" | "h3" | "h4";
+    alwaysOpen: boolean;
+  }
+>;
+
+function Secao({
+  summary,
   children,
-  defaultOpen = false,
+  defaultOpen,
+  onToggle,
+  titleAs: Titulo,
+  alwaysOpen,
+  titleRef,
+  className,
+}: SecaoProps) {
+  const [aberta, definir] = useAberta(defaultOpen);
+  const idCorpo = useId();
+  const mostrada = alwaysOpen || aberta;
+  const texto = (
+    <Text as="span" variant="headline">
+      {summary}
+    </Text>
+  );
+  function alternar() {
+    definir(!aberta);
+    onToggle?.(!aberta);
+  }
+  return (
+    <div
+      className={["co-disclosure", "co-disclosure--section", className].filter(Boolean).join(" ")}
+      data-open={mostrada ? "true" : undefined}
+      data-always-open={alwaysOpen ? "true" : undefined}
+    >
+      <Titulo ref={titleRef} className="co-disclosure__title" tabIndex={-1}>
+        {alwaysOpen ? (
+          texto
+        ) : (
+          <button
+            type="button"
+            className="co-disclosure__toggle"
+            aria-expanded={aberta}
+            aria-controls={idCorpo}
+            onClick={alternar}
+          >
+            {texto}
+            <Icon className="co-disclosure__chevron" name="chevron-down" size={20} />
+          </button>
+        )}
+      </Titulo>
+      <div className="co-disclosure__body" id={idCorpo} hidden={!mostrada}>
+        <Text as="div" variant="body" style={{ textWrap: "pretty" }}>
+          {children}
+        </Text>
+      </div>
+    </div>
+  );
+}
+
+export function Disclosure(props: Readonly<DisclosureProps>) {
+  const { titleAs, alwaysOpen, titleRef, wideOpen, wideTitleAs, ...comum } = props;
+  const { summary = "por quê?", defaultOpen = false } = comum;
+  if (titleAs === undefined && alwaysOpen === undefined) {
+    return <Dobra {...comum} summary={summary} defaultOpen={defaultOpen} wideOpen={wideOpen} wideTitleAs={wideTitleAs} />;
+  }
+  return (
+    <Secao
+      {...comum}
+      summary={summary}
+      defaultOpen={defaultOpen}
+      titleAs={titleAs ?? "h2"}
+      alwaysOpen={alwaysOpen ?? false}
+      titleRef={titleRef}
+    />
+  );
+}
+
+type DobraProps = Readonly<
+  Pick<DisclosureProps, "children" | "onToggle" | "className"> & {
+    summary: string;
+    defaultOpen: boolean;
+    wideOpen: boolean | undefined;
+    wideTitleAs: DisclosureProps["wideTitleAs"] | undefined;
+  }
+>;
+
+function Dobra({
+  summary,
+  children,
+  defaultOpen,
   onToggle,
   wideOpen = false,
   wideTitleAs = "h2",
   className,
-}: DisclosureProps) {
+}: DobraProps) {
   const ref = useRef<HTMLDetailsElement>(null);
   const largo = useLargo(wideOpen);
   useEffect(() => {

@@ -148,3 +148,26 @@ refaz a soma pela folha, e reprova se a calha, o hexágono ou o vão mudarem sem
 O embrulho do `Group` com rótulo ganha `min-width: 0` (`.co-group__wrap`). Medido a 320px com a letra no dobro, dentro
 de um `grid`, a linha de baixo das linhas em hexágono, que não quebra, alargava o grupo para 461px e a página rolava de
 lado; agora ela corta em reticências, como o ADR-015 manda.
+
+## Adendo (2026-12-24) — a `Disclosure` como seção de uma tela
+
+Privacidade (slipalison/basalto#214) troca três subtelas por seções que se abrem no lugar. A dobra do §8 não serve de
+seção: fechada, ela não tem cabeçalho (quem navega por cabeçalhos não acha a seção), não há como levar o foco ao
+título, o corpo sai inteiro na nota de 14px apagada, e o "sempre aberta" depende de `(pointer: fine)`, que um tablet
+com caneta casa e um computador com toque não casa do jeito que o app decide as colunas.
+
+**Com `titleAs` ou `alwaysOpen`, a peça é uma seção.** O padrão, sem as duas, é o de antes.
+
+- **O título é um cabeçalho do nível pedido**, aberta e fechada, com o `<button aria-expanded aria-controls>` dentro: o
+  padrão de acordeão do WAI-ARIA. Há leitor de tela que lê o `<summary>` como botão e
+  perde o nível de um `<h2>` que esteja dentro. O preço é a busca da página não abrir a seção fechada; o `<details>` continua na dobra.
+- **`titleRef`** entrega o cabeçalho, com `tabindex="-1"`: o app abre com `defaultOpen` e chama `focus()`. Uma troca de
+  `defaultOpen` depois de montada reaplica, como no `<details>`.
+- **O corpo sai em `body`**, na tinta, e não em `footnote` apagado. O corpo fechado fica no DOM com `hidden`, e não
+  perde o que a pessoa marcou.
+- **`alwaysOpen`** tira o botão e mostra o título e o corpo. Quem decide o largo é o app, como na ação da tela (§5): a
+  peça não pergunta nada ao navegador. Quem passa a prop, com qualquer valor, recebe a seção, para a árvore não trocar
+  (e o corpo não remontar) quando a largura muda.
+
+Fica de fora a linha de apoio debaixo do título fechado, que o protótipo desenha ("5 tipos de dado, cada um com a sua
+finalidade"): se o #214 a quiser, é uma prop a mais aqui.

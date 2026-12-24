@@ -422,7 +422,11 @@ Alguns que merecem nota:
 - **`Disclosure`** guarda a explicação até alguém pedir, e é `<details>` do
   navegador em vez de um acordeão escrito à mão: estado, teclado, anúncio, busca
   da página achando o texto fechado e impressão abrindo tudo vêm de graça. A
-  régua que ele serve é **uma explicação por tela, não por cartão**.
+  régua que ele serve é **uma explicação por tela, não por cartão**. Com
+  `titleAs` (ou `alwaysOpen`) ele vira uma **seção** da tela: o `summary` é um
+  cabeçalho desse nível, aberta ou fechada, o corpo sai na letra de texto,
+  `titleRef` leva o foco ao título, e `alwaysOpen` a mantém aberta quando o app
+  decidir ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md), adendo).
 - **`Series`** desenha a linha e nada mais: nenhum eixo, nenhum rótulo, nenhum
   número. Texto dentro do SVG é onde o tema quebra — a cor fica presa no
   desenho — e onde o rótulo escapa da moldura. O número mora no `Stat` ao lado,
