@@ -429,7 +429,9 @@ Alguns que merecem nota:
   em HTML.
 - **`Field layout="row"`** é a medida dentro de um `Group`: nome e nota à
   esquerda, campo à direita, erro embaixo da linha inteira — com a mesma altura
-  e a mesma calha da `ListRow`, para as duas dividirem o grupo.
+  e a mesma calha da `ListRow`, para as duas dividirem o grupo. O nome quebra
+  entre palavras; quando a mais longa não cabe ao lado do campo, o campo desce e
+  ocupa a linha.
 - **`Ruler`** põe várias estimativas do mesmo número numa escala só, com a
   faixa entre elas pintada: a incerteza desenhada, e não descrita. A marca
   usada muda de forma, não só de cor, e os rótulos são HTML, fora do desenho.

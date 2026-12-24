@@ -153,3 +153,28 @@ export const EmLinha: Story = {
     </div>
   ),
 };
+
+/**
+ * A linha estreita. O nome quebra entre palavras; quando a palavra mais longa
+ * não cabe ao lado do campo, o campo desce e ocupa a linha (adendo do
+ * ADR-009).
+ */
+export const EmLinhaEstreito: Story = {
+  name: "Em linha, numa coluna estreita",
+  render: () => (
+    <div style={{ maxWidth: "220px" }}>
+      <Group label="Sobre você">
+        <Field layout="row" label="Peso" hint="a balança da manhã">
+          {(controle) => (
+            <Input {...controle} defaultValue="84,5" unit="kg" align="end" inputMode="decimal" full />
+          )}
+        </Field>
+        <Field layout="row" label="Circunferência abdominal">
+          {(controle) => (
+            <Input {...controle} defaultValue="92" unit="cm" align="end" inputMode="decimal" full />
+          )}
+        </Field>
+      </Group>
+    </div>
+  ),
+};

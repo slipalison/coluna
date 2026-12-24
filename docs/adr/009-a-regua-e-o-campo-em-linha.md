@@ -70,3 +70,19 @@ dica e erro é a mesma do campo empilhado — o teste que prova uma prova a outr
 
 - O defeito do `Stepper` registrado na ADR-008 (o `disabled` na ponta, que
   derruba o foco) segue aberto.
+
+## Adendo (2026-12-24) — o campo em linha empilha
+
+**O defeito.** Com a letra no dobro, a coluna do nome ficava mais estreita que a palavra, e o rótulo quebrava no meio
+dela ("Gordura corporal", "Circunferência abdominal"; visto no uso, em slipalison/basalto#245).
+
+**A decisão.** A linha do campo quebra (`flex-wrap`): o nome e a nota têm `width: min-content`, de modo que a conta da
+quebra é a palavra mais longa, e `flex-grow` muito maior que o do campo, que fica nos 128 px enquanto os dois dividem a
+linha. Quando não cabem, o campo desce e ocupa a linha inteira. O nome usa `overflow-wrap: break-word`, mesmo dentro de
+quem pede `anywhere` (o painel das `Tabs`): só parte uma palavra que não cabe nem na linha toda.
+
+**Como se prova.** `src/campo-em-linha.test.tsx`, com a isca da linha que não quebra.
+**Medido** (Chromium e WebKit). Antes, com a letra no dobro: a 320 px partiam "Gordura", "corporal", "Circunferência" e
+"abdominal" (coluna do nome com 116 px); a 390 px, "Circunferência" (186 px). Depois: nenhuma palavra partida em 320,
+390 e 760 px, a 100 % e 200 %; o campo desce (256 px) a 320 px nos nomes compridos e, a 390 px, em "Circunferência
+abdominal". A página não rola de lado.

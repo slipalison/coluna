@@ -2347,22 +2347,33 @@ div.co-sheet-overlay {
   padding: var(--co-space-8) var(--co-space-12) var(--co-space-8) var(--co-inset-text);
 }
 
+/*
+ * O nome quebra entre palavras; quando a palavra mais longa não cabe ao lado
+ * do campo (letra ampliada, linha estreita), o campo desce para baixo do nome
+ * e ocupa a linha (adendo do ADR-009). O `width: min-content` é o que faz a
+ * conta da quebra pela palavra mais longa, e não pela dica inteira; o
+ * `flex-grow` muito maior que o do campo deixa o campo nos 128px enquanto os
+ * dois dividem a linha.
+ */
 .co-field__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--co-space-12);
 }
 
 .co-field__text {
   display: flex;
-  flex: 1 1 auto;
+  flex: 999 1 auto;
   flex-direction: column;
   gap: var(--co-space-2);
+  width: min-content;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .co-field__control {
-  flex: 0 0 var(--co-field-row-control);
+  flex: 1 0 var(--co-field-row-control);
   min-width: 0;
 }
 
