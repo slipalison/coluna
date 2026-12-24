@@ -507,8 +507,9 @@ Alguns que merecem nota:
 - **As peças da cara do protótipo** ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md)):
   a marca (`Brand`, o hexágono da roda do sol e o nome), a malha (`co-hexmesh`,
   só classe), o ícone em hexágono (`HexIcon`, decorativo), os ícones do trilho
-  e dos menus e os cheios da camada de vidro, a sobrancelha, o voltar e a ação
-  da tela no `ScreenHeader` (título de 26 e 40px), o progresso em segmentos
+  e dos menus e os cheios da camada de vidro, a sobrancelha, o voltar (44px) e a ação
+  da tela no `ScreenHeader` (título de 26 e 40px; a ação é `primary`, ou
+  `secondary` quando o conteúdo já tem a principal), o progresso em segmentos
   (`StepProgress`, "Passo N de M"), a divisão dos macros (`MacroSplit`), a
   seção sempre aberta no largo (`Disclosure wideOpen`), o número grande
   (`Stat size="display"`, 64 e 80px) e o interruptor (`Switch`).
