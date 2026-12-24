@@ -104,3 +104,39 @@ export const NoDesktopSecundária: Story = {
     screenAction: { label: "Editar receita", variant: "secondary", onClick: () => undefined },
   },
 };
+
+/**
+ * A tela de uma refeição leva o **lavado da hora** dela (`hour`), com a
+ * sobrancelha na tinta da hora. A cor é de lugar: a hora continua escrita.
+ */
+function NasHoras() {
+  return (
+    <>
+      {["06:00", "09:00", "12:30", "16:00", "20:00", "23:30"].map((hora) => (
+        <ScreenHeader
+          key={hora}
+          as="h2"
+          hour={hora}
+          eyebrow={`${hora} · alvo 580 kcal`}
+          title="Almoço"
+          subtitle="Três opções"
+          back={{ onClick: () => undefined }}
+          screenAction={{ label: "Editar receita", icon: "pencil", variant: "secondary", onClick: () => undefined }}
+        />
+      ))}
+    </>
+  );
+}
+
+export const TingidoClaro: Story = {
+  name: "Tingido pela hora — claro",
+  globals: { tema: "light" },
+  render: () => <NasHoras />,
+};
+
+export const TingidoEscuro: Story = {
+  name: "Tingido pela hora — escuro",
+  globals: { tema: "dark" },
+  render: () => <NasHoras />,
+};
+

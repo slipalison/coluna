@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { PLATE_PATTERN } from "./plate-pattern";
 
 export interface MacroSplitProps {
@@ -12,8 +12,11 @@ export interface MacroSplitProps {
   unit?: string;
   /** O nome da lista, para o leitor de tela: "Como a meta se reparte". */
   label?: string;
-  /** Como o número se escreve; o padrão é o inteiro em pt-BR. */
-  format?: (gramas: number) => string;
+  /**
+   * Como o número se escreve; o padrão é o inteiro em pt-BR. Para o número
+   * rolar quando muda: `(gramas) => <Roll value={gramas} />` (adendo do ADR-028).
+   */
+  format?: (gramas: number) => ReactNode;
   className?: string | undefined;
 }
 
@@ -44,7 +47,7 @@ export function MacroSplit({
   labels = NOMES,
   unit = "g",
   label,
-  format = (gramas) => inteiro.format(gramas),
+  format = (gramas: number) => inteiro.format(gramas),
   className,
 }: Readonly<MacroSplitProps>) {
   const gramas = { protein, carb, fat };

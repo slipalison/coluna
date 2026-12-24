@@ -76,3 +76,44 @@ continua sendo escolha única. Quebra APARÊNCIA — quem já usava `mark` vê a
 marca virar redonda. Se a lista era de marcar várias (e estava com o `role`
 errado junto), a correção é `mark="multiple"`, que devolve o quadrado e ainda
 conserta o que o leitor de tela anunciava.
+
+## Adendo 2.8.0 (2026-12-24) — a opção indisponível diz o motivo
+
+"Pôr num espaço" (slipalison/basalto#216) lista as refeições, e a que já tem a receita não pode ser escolhida. A
+`ListRow` não tinha como dizer isso: ou a linha sumia, ou o app a deixava escolhível e recusava depois.
+
+**A `ListRow` ganha `unavailable`, que é o motivo, e não um booleano.** Assim não se desliga uma opção sem explicar.
+Com o texto, ele aparece sob o conteúdo, com o ícone de informação, e entra no nome do botão, na ordem da tela (a mesma
+regra da linha de baixo, ADR-015). O botão ganha `aria-disabled`, e não `disabled`: o foco continua chegando, e quem
+usa leitor de tela ouve o motivo. O toque não chama `onClick`. Ausente ou vazio, a linha é a de antes.
+
+**Sem opacidade.** O `Button` desligado esmaece a 45%, e aqui isso apagaria o próprio motivo. A linha indisponível se
+diz pelo texto, pela tinta 2 (4,5:1 em todo fundo) e pela moldura tracejada da marca, que continua no limite de
+controle (3:1). Com o motivo, o que está à direita desce em vez de espremer o texto.
+
+**Como se prova.** `src/pecas-da-f4.test.tsx`.
+
+## Adendo 2.8.0 (2026-12-24) — o `RadioGroup` dá o teclado da escolha única
+
+A linha com `mark="single"` sai como `role="radio"`, mas o grupo não andava pelo teclado: cada linha era uma parada do
+Tab e as setas não faziam nada. O Basalto contornou no app (`shell/radio-group-keys.ts`), tela por tela, e a folha que
+esqueceu o contorno ficou sem setas. Comportamento de padrão mora aqui.
+
+**Uma peça nova, `RadioGroup`, e não um efeito novo no `Group role="radiogroup"`.** Quem já trata as setas por fora
+passaria a andar duas opções por tecla. O `RadioGroup` é o `Group` (rótulo, nota, erro, recuo, com `mark` por padrão)
+com o padrão do WAI-ARIA:
+
+- um Tab só: a parada é a opção marcada; sem marca, a primeira que se pode escolher;
+- **sem escolha, nada se marca sozinho**: entrar no grupo não é escolher;
+- setas com volta, Home e End levam o foco e marcam, pelo `onClick` da própria linha;
+- a indisponível recebe o foco, para o motivo ser ouvido, e não é marcada; a escolha anterior fica;
+- Alt, Ctrl e Meta com seta passam para o navegador.
+
+**`arrows="focus"`** é a exceção escrita: a lista em que escolher já age (a folha que grava e fecha) não pode agir a
+cada seta (WCAG 3.2.2). Ali as setas só andam, e o Espaço ou o Enter escolhem.
+
+A parada é escrita no `tabindex` das linhas, lidas do DOM pelo `role`: assim a linha embrulhada num `div` (a que abre
+um painel) continua valendo, sem a `ListRow` saber em que grupo está.
+
+**Como se prova.** `src/pecas-da-f4.test.tsx`.
+

@@ -1,13 +1,15 @@
 import type { HTMLAttributes } from "react";
 
-export type DotTone = "neutral" | "protein" | "carb" | "fat" | "accent" | "status";
+/** `protein` a `fat` são os grupos do prato (`Plate`, `Legend`); os outros não são de alimento. */
+export type DotTone = "neutral" | "protein" | "carb" | "veg" | "fruit" | "dairy" | "fat" | "accent" | "status";
 
 export interface DotProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: DotTone;
 }
 
 /**
- * O quadradinho colorido que abre uma linha de macro ou uma legenda de gráfico.
+ * O quadradinho colorido que abre uma linha de macro, de ingrediente ou uma
+ * legenda de gráfico.
  *
  * Quadrado, e não redondo: pela regra do raio deste sistema ele é CONTEÚDO
  * dentro do cartão, e conteúdo não arredonda (ADR-004).

@@ -210,3 +210,19 @@ absoluto e os retângulos do original em arcos.
 
 Entra também o **`fill-download`**, para "Exportar" na camada de vidro (slipalison/basalto#214), onde o `download` de
 linha some. O protótipo não tem esse cheio; ele foi desenhado aqui sobre a mesma grade, no traço de 3 do `fill-undo`.
+
+## Adendo 2.8.0 (2026-12-24) — o cabeçalho tingido pela hora
+
+A Refeição do dia (slipalison/basalto#219) abre com o cabeçalho na cor da hora da refeição. Sem peça, o app pintaria
+por fora uma classe da Coluna.
+
+**O `ScreenHeader` ganha `hour` (`"HH:MM"`).** Com ela, o cabeçalho leva o `hourStyle` (CSSOM, ADR-024), um gradiente
+de `--co-hora-soft` para o transparente, respiro e o raio de contêiner, e a sobrancelha sai em `--co-hora-ink`. O
+título e o subtítulo seguem na tinta. Sem `hour`, a árvore é a de antes. A cor é de lugar (ADR-022): quem diz a hora é
+o texto de quem usa.
+
+**Medido a cada minuto, nos dois temas e nos dois jeitos de voltar ao sRGB**, sobre o gradiente inteiro, em `bg` e
+`surface`. O pior caso de texto é o subtítulo no claro, às 6h57 (5,00:1); o limite do botão fica em 3,51:1.
+
+**Como se prova.** `src/pecas-da-f4.test.tsx` e `src/tokens/contraste.test.ts`, com a isca.
+

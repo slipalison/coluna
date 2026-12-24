@@ -153,3 +153,20 @@ que reprova o código de antes).
      dois traços: por baixo, um contorno com token próprio, `--co-role-edge` (claro no escuro, 3:1 contra o fundo do
      prato nos dois temas), e por cima o `--co-role-mark`, que segue o que separa cada grupo do vizinho (3:1 sobre
      todo papel). O teste mede os dois pares nos dois temas, com a isca do `role-mark` sozinho no escuro.
+
+## Adendo 2.8.0 (2026-12-24) — o `Dot` com os seis grupos do prato
+
+O ingrediente do Hoje e da Refeição (slipalison/basalto#218 e #219) abre com o ponto do grupo dele, e o `Dot` só tinha
+os três macros: vegetal, fruta e laticínio não tinham como aparecer. Os tokens (`--co-role-veg`, `--co-role-fruit`,
+`--co-role-dairy`) já existiam para o prato, e o `DotTone` passa a aceitá-los.
+
+**O contorno.** Medidos, os papéis ficam entre 1,7 e 2,7:1 sobre os fundos do claro, os três macros de antes
+inclusive. Os seis pontos de alimento ganham o contorno de controle, por dentro (3:1 nos dois temas, sem mudar o
+tamanho). Os três de antes mudam de desenho junto: numa lista de ingredientes, um ponto contornado ao lado de um sem
+contorno leria como diferença de sentido.
+
+A cor continua sem ser o único sinal (ADR-005): o `Dot` sai `aria-hidden`, e o nome do grupo ou do alimento vai ao
+lado. Ele não leva o padrão do prato: em 10 px, a textura não se distingue.
+
+**Como se prova.** `src/pecas-da-f4.test.tsx` e `src/tokens/contraste.test.ts`, com a isca da cor sozinha.
+

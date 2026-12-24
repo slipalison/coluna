@@ -1,4 +1,4 @@
-import { useId, type ElementType, type HTMLAttributes, type ReactNode } from "react";
+import { useId, type ElementType, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
 
@@ -18,6 +18,8 @@ export type GroupInset = "text" | "dot" | "mark" | "hex" | "none";
 
 export interface GroupProps extends HTMLAttributes<HTMLElement> {
   as?: ElementType;
+  /** A caixa das linhas (e não o embrulho do rótulo). */
+  ref?: Ref<HTMLElement> | undefined;
   /** O versalete acima da caixa. Fica FORA dela — dentro viraria mais uma linha. */
   label?: ReactNode;
   /** O que aparece na mesma altura do rótulo, à direita. Um total, uma contagem. */

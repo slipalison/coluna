@@ -4,6 +4,7 @@ import { Stack } from "../atoms/Stack";
 import { Text } from "../atoms/Text";
 import { Group } from "./Group";
 import { ListRow } from "./ListRow";
+import { RadioGroup } from "./RadioGroup";
 
 /**
  * A linha repetida do sistema: refeição no diário, alimento na busca, fórmula
@@ -274,4 +275,41 @@ export const ComDescricaoNoTelefone: Story = {
       </Group>
     </div>
   ),
+};
+
+/**
+ * A opção que não dá para escolher agora **diz por quê** (`unavailable`): o
+ * motivo fica à vista e entra no nome, o foco continua chegando nela, e o toque
+ * não faz nada. Nada de opção apagada sem explicação.
+ *
+ * **Pelo teclado** (`RadioGroup`): um Tab entra no grupo e as setas, Home e End
+ * andam. Sem escolha, o Tab não marca nada.
+ */
+function Indisponivel() {
+  const [escolhida, setEscolhida] = useState<string | null>(null);
+  return (
+    <RadioGroup label="Em qual refeição?">
+      <ListRow mark="single" selected={escolhida === "cafe"} onClick={() => setEscolhida("cafe")}>
+        Café da manhã
+      </ListRow>
+      <ListRow mark="single" unavailable="Já está aqui" onClick={() => setEscolhida("almoco")}>
+        Almoço
+      </ListRow>
+      <ListRow mark="single" selected={escolhida === "jantar"} onClick={() => setEscolhida("jantar")}>
+        Jantar
+      </ListRow>
+    </RadioGroup>
+  );
+}
+
+export const OpçãoIndisponívelClaro: Story = {
+  name: "Opção indisponível, com o motivo — claro",
+  globals: { tema: "light" },
+  render: () => <Indisponivel />,
+};
+
+export const OpçãoIndisponívelEscuro: Story = {
+  name: "Opção indisponível, com o motivo — escuro",
+  globals: { tema: "dark" },
+  render: () => <Indisponivel />,
 };

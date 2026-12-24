@@ -42,6 +42,9 @@ violação, o PR não entra.
   13,33 px; um componente que só herda `font-family` mostra letra menor que a do vizinho.
 - **Desligado se vê desligado**: `:disabled` e `[aria-disabled="true"]` têm a mesma aparência, sem hover, e o foco
   continua no `aria-disabled`. Um componente que desliga dá lugar ao motivo, junto dele.
+- **A escolha única anda como grupo de rádio** (`RadioGroup`): um Tab só, setas, Home e End, e nada se marca sem a
+  pessoa. A opção que não dá para escolher diz o motivo à vista (`unavailable`), continua no foco e não se esmaece
+  (adendos do ADR-007).
 - **Todo campo tem rótulo visível** pelo `Field`, a busca também; o texto de exemplo é só exemplo.
 - **A moldura inteira de um campo foca o controle**, e a área tocável tem pelo menos `--co-target-min`.
 - **Dentro de folha ou cartão, o limite do controle continua visível** (uma superfície igual à de fora não basta), e

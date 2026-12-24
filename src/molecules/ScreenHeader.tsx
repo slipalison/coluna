@@ -3,6 +3,7 @@ import { Button, type ButtonVariant } from "../atoms/Button";
 import { Icon, type IconName } from "../atoms/Icon";
 import { IconButton } from "../atoms/IconButton";
 import { Text } from "../atoms/Text";
+import { hourStyle } from "../theme/hour";
 
 export interface ScreenHeaderProps {
   title: ReactNode;
@@ -35,6 +36,13 @@ export interface ScreenHeaderProps {
     onClick: () => void;
     variant?: Extract<ButtonVariant, "primary" | "secondary">;
   };
+  /**
+   * A hora da tela (`"12:30"`), para o cabeçalho levar o lavado da cor dela e a
+   * sobrancelha na tinta da hora: a tela de uma refeição. É cor de lugar, e a
+   * hora continua escrita por quem usa (adendo do ADR-027). Hora que não
+   * existe é `RangeError`, como no `hourStyle`.
+   */
+  hour?: string | undefined;
   /** O elemento do título. `h1` quando a tela é a página; `h2` dentro de outra. */
   as?: "h1" | "h2";
   className?: string | undefined;
@@ -62,14 +70,17 @@ export function ScreenHeader({
   back,
   action,
   screenAction,
+  hour,
   as = "h1",
   className,
 }: ScreenHeaderProps) {
   const classe = className ? `co-screen-header ${className}` : "co-screen-header";
   // O ícone da ação da tela é opcional, e a prop do `Button` não aceita `undefined`.
   const iconeDaAcao = screenAction?.icon ? { icon: screenAction.icon } : {};
+  // A cor vai pela prop `style` (CSSOM): o atributo de marcação a CSP recusaria.
+  const tinta = hour === undefined ? {} : { "data-tint": "hora", style: hourStyle(hour) };
   return (
-    <header className={classe}>
+    <header className={classe} {...tinta}>
       {back === undefined ? null : (
         <IconButton
           className="co-screen-header__back"

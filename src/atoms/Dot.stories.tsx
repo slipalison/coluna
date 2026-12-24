@@ -18,7 +18,7 @@ const meta = {
   component: Dot,
   args: { tone: "protein" },
   argTypes: {
-    tone: { control: "inline-radio", options: ["neutral", "protein", "carb", "fat", "accent", "status"] },
+    tone: { control: "inline-radio", options: ["neutral", "protein", "carb", "veg", "fruit", "dairy", "fat", "accent", "status"] },
   },
 } satisfies Meta<typeof Dot>;
 
@@ -119,4 +119,42 @@ export const CorNuncaSozinha: Story = {
       </Stack>
     </Stack>
   ),
+};
+
+const GRUPOS = [
+  ["protein", "Proteína"],
+  ["carb", "Carboidrato"],
+  ["veg", "Vegetal"],
+  ["fruit", "Fruta"],
+  ["dairy", "Laticínio"],
+  ["fat", "Gordura"],
+] as const;
+
+/**
+ * Os seis grupos do prato, sempre com o nome ao lado. O contorno é o que faz o
+ * ponto se ver no claro (3:1); a cor é atalho.
+ */
+function Grupos() {
+  return (
+    <Stack gap={10}>
+      {GRUPOS.map(([tom, nome]) => (
+        <Stack key={tom} direction="row" gap={12} align="center">
+          <Dot tone={tom} />
+          <Text variant="body">{nome}</Text>
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
+
+export const GruposClaro: Story = {
+  name: "Os seis grupos do prato — claro",
+  globals: { tema: "light" },
+  render: () => <Grupos />,
+};
+
+export const GruposEscuro: Story = {
+  name: "Os seis grupos do prato — escuro",
+  globals: { tema: "dark" },
+  render: () => <Grupos />,
 };

@@ -52,6 +52,13 @@ export interface MacroBarProps {
    */
   valueText?: string;
   /**
+   * O que se vê no lugar do texto do número: `<Roll value={135} unit="g" />`,
+   * para ele rolar quando muda (adendo do ADR-028). O nome da barra continua
+   * sendo o `valueText` (ou "value de target unit"), em texto inteiro: passe o
+   * mesmo número nos dois.
+   */
+  valueContent?: ReactNode;
+  /**
    * A conta que produziu o número, embaixo dele: "135 × 4 = 540". O mesmo
    * nome e o mesmo papel da `expression` do `Reckoning` — o que transforma o
    * número em algo que se confere.
@@ -92,13 +99,14 @@ export function MacroBar({
   bar = true,
   layout = "stacked",
   valueText,
+  valueContent,
   expression,
   className,
 }: MacroBarProps) {
   const fracao = target > 0 ? value / target : 0;
   const classe = className ? `co-macro ${className}` : "co-macro";
   const texto = valueText ?? `${value} de ${target} ${unit}`;
-  const visivel = comUnidadePresa(texto);
+  const visivel = valueContent ?? comUnidadePresa(texto);
 
   const barra = bar ? (
     <Slat
