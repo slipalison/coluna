@@ -377,6 +377,23 @@ describe("o cabeçalho de tela", () => {
     expect(declarado(".co-stat__value", "flex-wrap")).toBe("wrap");
   });
 
+  it("a ação da tela encolhe até a largura da linha, e o rótulo quebra dentro do botão", () => {
+    expect(declarado(".co-screen-header__screen-action", "flex-shrink")).toBe("1");
+    expect(declarado(".co-screen-header__screen-action", "min-width")).toBe("0");
+    const botao = ".co-screen-header__screen-action > .co-button";
+    expect(declarado(botao, "min-width")).toBe("0");
+    expect(declarado(botao, "overflow-wrap")).toBe("anywhere");
+    // Com o rótulo em duas linhas, o texto não encosta na moldura nem nele mesmo.
+    expect(declarado(botao, "padding-block")).toBe("var(--co-space-2)");
+    expect(declarado(botao, "line-height")).toBe("var(--co-leading-title)");
+    expect(declarado(".co-screen-header__screen-action > .co-button > .co-icon", "flex-shrink")).toBe("0");
+  });
+
+  it("a palavra maior que o cabeçalho quebra, em vez de sair da tela", () => {
+    // Com ponteiro fino o título tem 40px: a 320px e 200%, uma palavra só já passa.
+    expect(declarado(".co-screen-header__body", "overflow-wrap")).toBe("break-word");
+  });
+
   it("sem as props novas, a árvore é a de antes: o corpo e o título", () => {
     const { container } = render(<ScreenHeader title="Hoje" subtitle="quarta" />);
     expect(container.querySelector(".co-screen-header__back")).toBeNull();

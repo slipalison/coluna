@@ -2240,6 +2240,7 @@ div.co-sheet-overlay {
   flex-direction: column;
   gap: var(--co-space-4);
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* O voltar fica à esquerda do título, na altura da primeira linha dele, e
@@ -2258,8 +2259,23 @@ div.co-sheet-overlay {
   height: var(--co-target-min);
 }
 
+/* A ação da tela desce para a linha dela quando falta largura, e ali encolhe
+ * até a largura da linha: com a letra ampliada, o rótulo quebra dentro do botão
+ * em vez de passar do cabeçalho (adendo do ADR-027). */
 .co-screen-header__screen-action {
   display: flex;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.co-screen-header__screen-action > .co-button {
+  min-width: 0;
+  padding-block: var(--co-space-2);
+  line-height: var(--co-leading-title);
+  overflow-wrap: anywhere;
+}
+
+.co-screen-header__screen-action > .co-button > .co-icon {
   flex-shrink: 0;
 }
 

@@ -226,3 +226,16 @@ o texto de quem usa.
 
 **Como se prova.** `src/pecas-da-f4.test.tsx` e `src/tokens/contraste.test.ts`, com a isca.
 
+## Adendo 2.8.1 (2026-12-24) — a ação da tela cabe no cabeçalho
+
+A 320 px com a letra a 200 %, o botão da ação da tela descia para a linha dele, mas não encolhia (`flex-shrink: 0`):
+passava do lavado do cabeçalho tingido e, com rótulo mais longo, do próprio cabeçalho sem tinta.
+
+**A ação encolhe até a largura da linha, e o rótulo quebra dentro do botão**, com um respiro curto em cima e embaixo
+e a entrelinha do título, para o botão que cabe numa linha continuar do mesmo tamanho. O ícone não encolhe. Só muda quando o botão, sozinho, já não cabia: a linha quebra antes de
+encolher.
+
+**A palavra maior que o cabeçalho quebra** (`break-word` no corpo). Com ponteiro fino o título tem 40px, e a 320 px
+com a letra a 200 % (o zoom do desktop) uma palavra só, como "Privacidade", já passava da tela.
+
+**Como se prova.** `src/cara-do-prototipo.test.tsx`.
