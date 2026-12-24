@@ -135,3 +135,16 @@ achou um defeito do piso e dois menores, todos consertados neste PR:
 
 Fica como hipótese para validar com quem usa: a faixa da `MacroSplit` reparte pela energia, e a legenda mostra gramas.
 Se alguém ler a faixa como gramas, a legenda ganha a parte da energia.
+
+## Adendo (2026-12-24) — o fio do grupo depois do hexágono
+
+O menu de Você (slipalison/basalto#212) abre cada linha com o `HexIcon`. O texto começa em 72px (a calha de 20, o
+hexágono de 40 e o vão de 12), e o fio do `Group` começava em 20, cortando por baixo do hexágono.
+
+**O `Group` ganha `inset="hex"`**, com o token `--co-inset-hex` (72px). É o mesmo desenho dos recuos `dot` e `mark`:
+quem monta a lista diz o que abre a linha. O grupo não olha os filhos para adivinhar. `src/recuo-do-hexagono.test.tsx`
+refaz a soma pela folha, e reprova se a calha, o hexágono ou o vão mudarem sem o token.
+
+O embrulho do `Group` com rótulo ganha `min-width: 0` (`.co-group__wrap`). Medido a 320px com a letra no dobro, dentro
+de um `grid`, a linha de baixo das linhas em hexágono, que não quebra, alargava o grupo para 461px e a página rolava de
+lado; agora ela corta em reticências, como o ADR-015 manda.

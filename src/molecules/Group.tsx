@@ -11,9 +11,10 @@ import { Text } from "../atoms/Text";
  *   text  20  a linha começa no texto (o caso comum).
  *   dot   42  a linha começa com um ponto de macro (20 + 10 + 12 de folga).
  *   mark  52  a linha começa com uma marca de escolha (20 + 20 + 12).
+ *   hex   72  a linha começa com o `HexIcon` (20 + 40 + 12).
  *   none   0  o fio corta o cartão de ponta a ponta.
  */
-export type GroupInset = "text" | "dot" | "mark" | "none";
+export type GroupInset = "text" | "dot" | "mark" | "hex" | "none";
 
 export interface GroupProps extends HTMLAttributes<HTMLElement> {
   as?: ElementType;
@@ -112,7 +113,7 @@ export function Group({
   if (label === undefined && note === undefined && error === undefined) return caixa;
 
   return (
-    <div>
+    <div className="co-group__wrap">
       {label === undefined ? null : (
         <div
           className="co-group__label"
