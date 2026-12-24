@@ -82,6 +82,7 @@ linha. Quando não cabem, o campo desce e ocupa a linha inteira. O nome usa `ove
 quem pede `anywhere` (o painel das `Tabs`): só parte uma palavra que não cabe nem na linha toda.
 
 **Como se prova.** `src/campo-em-linha.test.tsx`, com a isca da linha que não quebra.
+
 **Medido** (Chromium e WebKit). Antes, com a letra no dobro: a 320 px partiam "Gordura", "corporal", "Circunferência" e
 "abdominal" (coluna do nome com 116 px); a 390 px, "Circunferência" (186 px). Depois: nenhuma palavra partida em 320,
 390 e 760 px, a 100 % e 200 %; o campo desce (256 px) a 320 px nos nomes compridos e, a 390 px, em "Circunferência

@@ -139,6 +139,7 @@ texto e da aba aberta, e não se vê quando o corte cai no vão. Setas com 44 px
 de 288 px.
 
 **Como se prova.** `src/carrossel-e-abas.test.tsx`, com as medidas postas à mão (o happy-dom não faz layout).
+
 **Medido** (Chromium e WebKit, 320, 390 e 760 px, a 100 % e 200 %). Antes, nenhum aviso: a 320 px com a letra no dobro,
 "Preparo" perdia 23 px, "Relógio do dia" 99 px e a fileira de quatro abas sobrava 458 px. Depois: o aviso aparece só
 no lado que tem conteúdo, e a aba focada por seta, Home ou End fica inteira fora dele. A exceção é a aba mais larga que

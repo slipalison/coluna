@@ -158,5 +158,6 @@ continuam iguais enquanto cabem; a que tem um número mais largo que um terço a
 última desce. Os gramas e a unidade não quebram (`white-space: nowrap`).
 
 **Como se prova.** `src/numero-e-unidade.test.tsx`.
+
 **Medido** (Chromium, 320 a 760 px). Antes: os gramas em duas linhas a 320 px com a letra no dobro ("135 g", "246 g",
 "1.072 g" numa faixa de 256 px). Depois, em Chromium e WebKit: uma linha e nada fora, a 100 % e 200 %.

@@ -821,6 +821,7 @@ compacta continua quebrando o nome onde precisar (acima), mas não o número. Um
 ainda parte, em vez de vazar sobre o vizinho.
 
 **Como se prova.** `src/numero-e-unidade.test.tsx`.
+
 **Medido** (Chromium e WebKit, 320, 390 e 760 px, a 100 % e 200 %). Antes: "46 g" em duas linhas na empilhada a 320 e a
 390 px com a letra no dobro; na em linha, o número passava 18 px da borda do grupo a 320 px. Depois: uma linha e nada
 fora. **Limite:** na compacta, uma coluna de 64 px (mais estreita que os 79 px da faixa de três num telefone de 320 px)

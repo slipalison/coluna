@@ -106,6 +106,7 @@ Onde tudo cabe, o desenho é o de antes.
 só reabriria o defeito.
 
 **Como se prova.** `src/linha-de-baixo.test.tsx`: a regra computada das duas linhas, com a isca da linha única.
+
 **Medido** (Chromium e WebKit, 320, 390 e 760 px, a 100 % e 200 %). Antes, o resumo perdia até 406 px a 320 px com a
 letra normal e até 1014 px com a letra no dobro. Depois: 0 px cortado em todas as combinações e nada fora da linha. Na
 linha com hora e kcal, a 200 %, o que está à direita desce, e o corpo tem 248 px a 320 px e 235 px a 390 px (antes,
