@@ -84,7 +84,7 @@ export function moverCapsula(camada: HTMLElement): void {
   const para = encolhida ? 0 : 1;
   const de = abertura(camada, 1 - para);
   assentarCapsula(camada);
-  if (movimentoReduzido() || camada.hasAttribute("data-stacked")) return;
+  if (movimentoReduzido() || camada.dataset["stacked"] !== undefined) return;
 
   const abas = Array.from(capsula.querySelectorAll<HTMLElement>(".co-capsule__item"));
   const atual = abas.findIndex((aba) => aba.getAttribute("aria-current") === "page");

@@ -126,26 +126,32 @@ function acenderAoChegar(capsula: HTMLElement, chegou: () => boolean): void {
  */
 export function pegar(capsula: HTMLElement, ativa: number, clientX: number): Arrastada {
   const pilula = capsula.querySelector<HTMLElement>(PILULA);
-  const centroNaTela = (e: Element) => {
-    const { left, width } = e.getBoundingClientRect();
-    return left + width / 2;
-  };
   const antes = pilula ? centroNaTela(pilula) : 0;
   const andava = emCurso.get(capsula);
   emCurso.delete(capsula);
   cancelar(andava?.animacao);
   const onde = seguirODedo(capsula, ativa, clientX);
+  vencerOQueFalta(capsula, pilula, antes);
+  return onde;
+}
+
+const centroNaTela = (e: Element) => {
+  const { left, width } = e.getBoundingClientRect();
+  return left + width / 2;
+};
+
+/** Do centro em que a pílula estava (`antes`) até o dedo, sem salto. */
+function vencerOQueFalta(capsula: HTMLElement, pilula: HTMLElement | null, antes: number): void {
   const camada = capsula.closest<HTMLElement>(".co-glass-layer");
-  if (!podeAnimar(pilula) || !camada || movimentoReduzido() || camadaSolida(camada)) return onde;
+  if (!podeAnimar(pilula) || !camada || movimentoReduzido() || camadaSolida(camada)) return;
   const falta = antes - centroNaTela(pilula);
-  if (Math.abs(falta) < 1) return onde;
+  if (Math.abs(falta) < 1) return;
   const animacao = pilula.animate([{ transform: `translateX(${falta}px)` }, { transform: "translateX(0px)" }], {
     duration: milissegundos(pilula, "--co-duration-quick"),
     easing: tokenDeMovimento(pilula, "--co-ease-settle"),
     composite: "add",
   });
   acenderAoChegar(capsula, () => typeof animacao.effect?.getComputedTiming().progress !== "number");
-  return onde;
 }
 
 /** Desliza a pílula de onde ela estava até a aba ativa. Sólida ou com menos movimento, ela pula. */

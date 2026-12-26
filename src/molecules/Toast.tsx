@@ -111,6 +111,22 @@ function despedir(caixa: HTMLElement | null, guardar: (saida: AvisoDeSaida | nul
 }
 
 /**
+ * Um teto menor ou igual ao tempo anularia a pausa: avisa e usa 10 × o tempo, em
+ * vez de derrubar a tela de quem consome por um valor de configuração.
+ */
+function useTeto(duration: number, maxDuration: number): number {
+  const invalido = !(maxDuration > duration);
+  useEffect(() => {
+    if (invalido) {
+      console.warn(
+        `Toast: maxDuration (${maxDuration} ms) precisa ser maior que duration (${duration} ms); um teto menor ou igual anula a pausa. Usando ${duration * 10} ms (10 × duration).`,
+      );
+    }
+  }, [invalido, maxDuration, duration]);
+  return invalido ? duration * 10 : maxDuration;
+}
+
+/**
  * O aviso passageiro, com uma ação: "Desfazer".
  *
  * - ANUNCIA POR REGIÃO VIVA. A região (`role="status"`, educada) existe sempre,
@@ -149,17 +165,7 @@ export function Toast({
   position = "fixed",
   className,
 }: ToastProps) {
-  // Um teto menor ou igual ao tempo anularia a pausa: avisa e usa 10 × o tempo, em
-  // vez de derrubar a tela de quem consome por um valor de configuração.
-  const tetoInvalido = !(maxDuration > duration);
-  const teto = tetoInvalido ? duration * 10 : maxDuration;
-  useEffect(() => {
-    if (tetoInvalido) {
-      console.warn(
-        `Toast: maxDuration (${maxDuration} ms) precisa ser maior que duration (${duration} ms); um teto menor ou igual anula a pausa. Usando ${duration * 10} ms (10 × duration).`,
-      );
-    }
-  }, [tetoInvalido, maxDuration, duration]);
+  const teto = useTeto(duration, maxDuration);
   const idMensagem = useId();
   const caixa = useRef<HTMLDivElement>(null);
   /** A mesma caixa: o React zera a `ref` antes de o aviso inteiro sair. */

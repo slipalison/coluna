@@ -49,6 +49,8 @@ const TONS: Readonly<Record<NoticeTone, { icone: IconName; palavra: string }>> =
   error: { icone: "alert", palavra: "Falha" },
 };
 
+const existe = (no: ReactNode) => no !== undefined && no !== null && no !== false;
+
 /**
  * Aviso.
  *
@@ -84,7 +86,7 @@ export function Notice({
     // nome do conteúdo, e ficaria anônima. Com título, a árvore é a de antes.
     "aria-labelledby": comTitulo ? undefined : idTexto,
   } as const;
-  const comAcao = action !== undefined && action !== null && action !== false;
+  const comAcao = existe(action);
 
   const corpo = (
     <div className="co-notice__body" {...(comAcao ? regiao : {})}>
