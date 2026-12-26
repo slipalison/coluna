@@ -160,13 +160,19 @@ export function ScreenHeader({
           <Icon name={action.icon} size={20} />
         </button>
       )}
-      {screenAction === undefined && secondaryAction === undefined ? null : (
-        <div className="co-screen-header__screen-action">
-          {secondaryAction === undefined ? null : <Acao variant="secondary" {...secondaryAction} />}
-          {screenAction === undefined ? null : <Acao variant="primary" {...screenAction} />}
-        </div>
-      )}
+      <AcoesDaTela principal={screenAction} segunda={secondaryAction} />
     </header>
+  );
+}
+
+/** A segunda vem antes: a ordem do foco é a da leitura, e a principal fecha a linha. */
+function AcoesDaTela({ principal, segunda }: Readonly<{ principal: TaskAction | undefined; segunda: TaskAction | undefined }>) {
+  if (principal === undefined && segunda === undefined) return null;
+  return (
+    <div className="co-screen-header__screen-action">
+      {segunda === undefined ? null : <Acao variant="secondary" {...segunda} />}
+      {principal === undefined ? null : <Acao variant="primary" {...principal} />}
+    </div>
   );
 }
 
