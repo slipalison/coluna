@@ -160,24 +160,37 @@ function despedir(camada: HTMLElement | null, guardar: (saida: FolhaDeSaida | nu
 /**
  * Foca sem que o navegador role a página atrás do alvo: a folha ainda está
  * embaixo da tela, a caminho, e é ele que vem até o lugar. Só rola o que está
- * DENTRO dela, para um alvo no meio de um corpo comprido ficar à vista.
+ * DENTRO dela, para um alvo no meio de um corpo comprido ficar à vista — com o
+ * foco no próprio painel, nada rola.
  */
 function focarNaFolha(alvo: HTMLElement, painel: HTMLElement) {
   alvo.focus({ preventScroll: true });
+  if (alvo === painel) return;
   for (let caixa = alvo.parentElement; caixa !== null && caixa !== painel; caixa = caixa.parentElement) {
     if (caixa.scrollHeight > caixa.clientHeight) mostrarNaCaixa(alvo, caixa);
   }
 }
 
-/** Rola a caixa o mínimo para o alvo aparecer, com a folga do `scroll-padding` dela. */
+/** O que o anel de foco ocupa fora do controle: 2px de afastamento e 2px de traço. */
+const ANEL = 4;
+
+/**
+ * Rola a caixa o mínimo para o alvo aparecer com o anel de foco inteiro.
+ *
+ * O que aparece é o `Field`, e não só o controle: quem chega ao campo lê o
+ * rótulo, a dica e o erro sem rolar. Um campo mais alto que a caixa não cabe
+ * inteiro, e aí quem fica à vista é o controle.
+ */
 function mostrarNaCaixa(alvo: HTMLElement, caixa: HTMLElement) {
-  const [a, c, estilo] = [alvo.getBoundingClientRect(), caixa.getBoundingClientRect(), getComputedStyle(caixa)];
-  const falta = {
-    acima: c.top + (Number.parseFloat(estilo.scrollPaddingTop) || 0) - a.top,
-    abaixo: a.bottom - c.bottom + (Number.parseFloat(estilo.scrollPaddingBottom) || 0),
-  };
-  if (falta.acima > 0) caixa.scrollTop -= falta.acima;
-  else if (falta.abaixo > 0) caixa.scrollTop += Math.min(falta.abaixo, -falta.acima);
+  const [c, estilo] = [caixa.getBoundingClientRect(), getComputedStyle(caixa)];
+  const topo = c.top + Math.max(ANEL, Number.parseFloat(estilo.scrollPaddingTop) || 0);
+  const base = c.bottom - Math.max(ANEL, Number.parseFloat(estilo.scrollPaddingBottom) || 0);
+  // O anel de um campo de texto é da moldura, e não do `input` dentro dela.
+  const controle = alvo.closest(".co-input, .co-search") ?? alvo;
+  const campo = (alvo.closest(".co-field") ?? controle).getBoundingClientRect();
+  const a = campo.height <= base - topo ? campo : controle.getBoundingClientRect();
+  if (a.top < topo) caixa.scrollTop -= topo - a.top;
+  else if (a.bottom > base) caixa.scrollTop += Math.min(a.bottom - base, a.top - topo);
 }
 
 /**
