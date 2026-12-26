@@ -4225,6 +4225,82 @@ fieldset.co-nav-list {
 .co-skeleton__bone[data-bone="legend"] { width: 85%; }
 .co-skeleton__bone[data-bone="legend-2"] { width: 55%; }
 
+/* ---------------------------------------------------- espera e estado --- */
+
+/* O giro da espera longa (ADR-033): um anel de 270 graus na cor do texto. Gira
+ * enquanto existir, e só com `transform`. */
+.co-activity {
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid;
+  border-color: currentColor transparent currentColor currentColor;
+  border-radius: var(--co-radius-pill);
+  animation: co-girar var(--co-duration-roll) linear infinite;
+}
+
+.co-activity[data-size="lg"] {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+
+@keyframes co-girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* A linha de estado: as frases possíveis ocupam a mesma célula, invisíveis, e a
+ * mais alta dá a altura. O estado troca, e nada embaixo dele se mexe. */
+.co-status-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--co-space-8);
+  min-width: 0;
+  color: var(--co-ink-2);
+  font-size: var(--co-text-14);
+  line-height: var(--co-leading-note);
+}
+
+.co-status-line[data-tone="error"] { color: var(--co-bad); }
+
+.co-status-line__place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 64ch;
+}
+
+.co-status-line__now,
+.co-status-line__reserve {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: flex-start;
+  gap: var(--co-space-8);
+  min-width: 0;
+  min-height: 1lh;
+}
+
+.co-status-line__reserve { visibility: hidden; }
+
+/* O sinal fica na primeira linha, e a linha não cresce com ele. */
+.co-status-line__sign {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 18px;
+  height: 1lh;
+}
+
+.co-status-line__text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 @keyframes co-skeleton-pulso {
   to {
     opacity: 0.55;
@@ -5592,6 +5668,12 @@ fieldset.co-nav-list {
    * meias-voltas piscarem de uma vez. */
   .co-root .co-skeleton__item {
     animation-name: none !important;
+  }
+
+  /* O giro não gira: o anel esmaece e volta, devagar, e a espera continua à
+   * vista. Parado de vez, ele diria que travou. */
+  .co-root .co-activity {
+    animation: co-skeleton-pulso var(--co-duration-roll) var(--co-ease-move) infinite alternate !important;
   }
 
   /* A cor da hora e o arco esmaecem em 120 ms, em vez do corte geral; o

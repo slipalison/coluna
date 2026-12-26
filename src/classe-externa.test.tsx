@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Activity } from "./atoms/Activity";
 import { Badge } from "./atoms/Badge";
 import { Button } from "./atoms/Button";
 import { Chip } from "./atoms/Chip";
@@ -34,6 +35,7 @@ import { Rail } from "./molecules/Rail";
 import { SegmentedControl } from "./molecules/SegmentedControl";
 import { Sheet } from "./molecules/Sheet";
 import { Stat } from "./molecules/Stat";
+import { StatusLine } from "./molecules/StatusLine";
 import { Stepper } from "./molecules/Stepper";
 import { ThemeProvider } from "./theme/ThemeProvider";
 
@@ -50,6 +52,8 @@ const CASOS: [nome: string, elemento: React.ReactElement, classeDoSistema: strin
   ["Stack", <Stack className="x" key="s" />, "co-stack"],
   ["Grid", <Grid className="x" key="g" />, "co-grid"],
   ["Surface", <Surface className="x" key="u" />, "co-surface"],
+  ["Activity", <Activity className="x" key="ac" />, "co-activity"],
+  ["StatusLine", <StatusLine className="x" key="sln">Guardado</StatusLine>, "co-status-line"],
   ["Badge", <Badge className="x" key="b">TACO</Badge>, "co-badge"],
   ["Button", <Button className="x" key="bt">ok</Button>, "co-button"],
   ["Divider", <Divider className="x" key="d" />, "co-divider"],

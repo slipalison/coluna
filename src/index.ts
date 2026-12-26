@@ -22,6 +22,8 @@ export type {
 export { applyHour, hourStops, hourStyle, hourVars } from "./theme/hour";
 export type { HourStyle, HourVars } from "./theme/hour";
 
+export { Activity } from "./atoms/Activity";
+export type { ActivityProps } from "./atoms/Activity";
 export { Badge } from "./atoms/Badge";
 export type { BadgeProps } from "./atoms/Badge";
 export { Brand } from "./atoms/Brand";
@@ -130,6 +132,8 @@ export type { TabBarProps, TabItem } from "./molecules/TabBar";
 export type { ScreenAction } from "./molecules/GlassLayer";
 export { TaskBar } from "./molecules/TaskBar";
 export type { TaskAction, TaskBarProps } from "./molecules/TaskBar";
+export { StatusLine } from "./molecules/StatusLine";
+export type { StatusLineProps } from "./molecules/StatusLine";
 export { Tabs } from "./molecules/Tabs";
 export type { TabsItem, TabsProps } from "./molecules/Tabs";
 

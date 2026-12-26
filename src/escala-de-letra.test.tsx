@@ -136,6 +136,8 @@ const REGRAS_DE_LETRA: Readonly<Record<string, Papel>> = {
   ".co-macro-split__name": "secundario",
   ".co-macro-split__grams": "corpo",
   ".co-macro-split__unit": "secundario",
+  // A linha de estado (ADR-033).
+  ".co-status-line": "secundario",
   ".co-switch__label": "corpo",
   ".co-switch__hint": "secundario",
   ".co-switch__state": "secundario",

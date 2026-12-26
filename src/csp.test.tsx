@@ -37,6 +37,17 @@ const nada = () => {};
 /** Cada componente exportado, montado com o que ele precisa para pintar. */
 const MONTAGENS: Record<string, () => ReactNode> = {
   ThemeProvider: () => <coluna.ThemeProvider storageKey={null}>tema</coluna.ThemeProvider>,
+  Activity: () => (
+    <>
+      <coluna.Activity />
+      <coluna.Activity size="lg" label="Gravando a receita" />
+    </>
+  ),
+  StatusLine: () => (
+    <coluna.StatusLine tone="error" reserve={["Guardado neste aparelho"]} action={<button type="button">De novo</button>}>
+      Não deu para guardar
+    </coluna.StatusLine>
+  ),
   Badge: () => (
     <>
       <coluna.Badge>Novo</coluna.Badge>

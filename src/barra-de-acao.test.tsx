@@ -1192,6 +1192,16 @@ it("o movimento reduzido não zera a trava da barra, das abas nem da folha", () 
       ],
     ],
     [".co-root .co-skeleton__item", [["animation-name", "none !important"]]],
+    // O giro da espera esmaece e volta em vez de girar (ADR-033).
+    [
+      ".co-root .co-activity",
+      [
+        [
+          "animation",
+          "co-skeleton-pulso var(--co-duration-roll) var(--co-ease-move) infinite alternate !important",
+        ],
+      ],
+    ],
     // A cor da hora e o arco esmaecem em 120 ms (slipalison/basalto#203,
     // ADR-026): mexem só na transição, e não tocam na trava.
     [
