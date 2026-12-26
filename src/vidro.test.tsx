@@ -292,7 +292,7 @@ describe("o arrasto da pílula", () => {
   });
 
   it("desliza de uma aba a outra; sólida ou com menos movimento, pula", () => {
-    const animar = vi.fn();
+    const animar = vi.fn((..._: unknown[]) => ({ effect: null, cancel: nada }));
     const proto = HTMLElement.prototype as { animate?: unknown };
     const antes = proto.animate;
     proto.animate = animar;
@@ -521,14 +521,16 @@ describe("o vidro", () => {
       .flatMap(([, v]) => v.split(", "))
       .filter((v) => /^[a-z]/.test(v))
       .map((v) => v.split(" ")[0]);
-    expect([...new Set(animadas)].sort()).toEqual(["flex-grow", "opacity", "transform"]);
+    expect([...new Set(animadas)].sort()).toEqual(["opacity", "transform"]);
   });
 
-  it("só o encolher anda: abrir é na hora, e as abas entram e saem no mesmo quadro", () => {
+  it("a folha só diz os dois repousos da cápsula: o caminho é do script, que recorta em vez de espremer", () => {
     const comTransicao = REGRAS.filter(
       (r) => r.seletores.some((s) => /\.co-capsule(__item)?(?![\w-])/.test(s)) && r.declaracoes.some(([p]) => p === "transition"),
     ).flatMap((r) => r.seletores);
-    expect(comTransicao).toEqual(['.co-glass-layer[data-compact="true"] .co-capsule']);
+    expect(comTransicao).toEqual([]);
+    // A janela que recorta a fileira no caminho.
+    expect(daRegra(".co-capsule")["overflow"]).toBe("hidden");
   });
 
   it("a cápsula tem 60px, a aba 52 com 44 de largura, o rótulo 11px, e o fio 1px", () => {
@@ -584,7 +586,7 @@ describe("o vidro", () => {
     // A isca: os 68px fixos da 2.5.1.
     expect(cabe("calc(var(--co-target-min) + var(--co-space-24))")).toBe(false);
     // Encolher não troca a largura mínima: quem encolhe só deixa de crescer.
-    expect(nomes(bloco('.co-glass-layer[data-compact="true"] .co-capsule'))).toEqual(["flex-grow", "transition"]);
+    expect(nomes(bloco('.co-glass-layer[data-compact="true"] .co-capsule'))).toEqual(["flex-grow"]);
   });
 
   it("separa as duas ações da barra de tarefa por 16px, lado a lado e uma sobre a outra", () => {

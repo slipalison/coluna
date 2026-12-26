@@ -4,7 +4,7 @@
  * aba, sem conta; aqui fica só o caminho, por `transform` no CSSOM e por
  * `element.animate()`.
  */
-import { milissegundos, movimentoReduzido, podeAnimar, tokenDeMovimento } from "./movimento";
+import { cancelar, milissegundos, movimentoReduzido, podeAnimar, tokenDeMovimento } from "./movimento";
 import { camadaSolida } from "./vidro-vigia";
 
 const ABA = ".co-capsule__item";
@@ -64,16 +64,71 @@ export function soltar(capsula: HTMLElement): void {
   for (const aba of abasDe(capsula)) delete aba.dataset["hot"];
 }
 
+interface Percurso {
+  de: Lugar;
+  para: Lugar;
+  animacao: Animation;
+}
+
+const emCurso = new WeakMap<HTMLElement, Percurso>();
+
+/**
+ * Onde a pílula está no meio de uma volta, ou nada, em repouso. O caminho é
+ * reto nas duas medidas, então o progresso basta: a troca de aba já tirou do
+ * documento a pílula que andava, e dela não se lê mais posição nenhuma.
+ */
+export function pilulaNoCaminho(capsula: HTMLElement): Lugar | null {
+  const percurso = emCurso.get(capsula);
+  const progresso = percurso?.animacao.effect?.getComputedTiming().progress;
+  if (percurso === undefined || typeof progresso !== "number") return null;
+  const { de, para } = percurso;
+  return {
+    centro: de.centro + (para.centro - de.centro) * progresso,
+    largura: de.largura + (para.largura - de.largura) * progresso,
+  };
+}
+
+/**
+ * O dedo pegou a pílula: ela vem até ele em vez de saltar. O que faltava se
+ * SOMA ao `transform` que o dedo escreve, e vai a zero; interrompida no meio de
+ * uma volta, ela parte de onde estava.
+ */
+export function pegar(capsula: HTMLElement, ativa: number, clientX: number): Arrastada {
+  const pilula = capsula.querySelector<HTMLElement>(PILULA);
+  const centroNaTela = (e: Element) => {
+    const { left, width } = e.getBoundingClientRect();
+    return left + width / 2;
+  };
+  const antes = pilula ? centroNaTela(pilula) : 0;
+  const andava = emCurso.get(capsula);
+  emCurso.delete(capsula);
+  cancelar(andava?.animacao);
+  const onde = seguirODedo(capsula, ativa, clientX);
+  const camada = capsula.closest<HTMLElement>(".co-glass-layer");
+  if (!podeAnimar(pilula) || !camada || movimentoReduzido() || camadaSolida(camada)) return onde;
+  const falta = antes - centroNaTela(pilula);
+  if (Math.abs(falta) < 1) return onde;
+  pilula.animate([{ transform: `translateX(${falta}px)` }, { transform: "translateX(0px)" }], {
+    duration: milissegundos(pilula, "--co-duration-quick"),
+    easing: tokenDeMovimento(pilula, "--co-ease-settle"),
+    composite: "add",
+  });
+  return onde;
+}
+
 /** Desliza a pílula de onde ela estava até a aba ativa. Sólida ou com menos movimento, ela pula. */
 export function deslizar(capsula: HTMLElement, de: Lugar): void {
   const pilula = capsula.querySelector<HTMLElement>(PILULA);
   const aba = pilula?.closest<HTMLElement>(ABA);
   const camada = capsula.closest<HTMLElement>(".co-glass-layer");
+  const andava = emCurso.get(capsula);
+  emCurso.delete(capsula);
+  cancelar(andava?.animacao);
   if (!podeAnimar(pilula) || !aba || !camada) return;
   if (movimentoReduzido() || camadaSolida(camada)) return;
   const para = lugarDa(aba);
   if (para.largura === 0 || de.largura === 0 || para.centro === de.centro) return;
-  pilula.animate(
+  const animacao = pilula.animate(
     [
       { transform: `translateX(${de.centro - para.centro}px) scaleX(${de.largura / para.largura})` },
       { transform: "none" },
@@ -83,4 +138,5 @@ export function deslizar(capsula: HTMLElement, de: Lugar): void {
       easing: tokenDeMovimento(pilula, "--co-ease-settle"),
     },
   );
+  emCurso.set(capsula, { de, para, animacao });
 }

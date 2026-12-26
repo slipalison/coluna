@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import type { IconName } from "../atoms/Icon";
+import { moverCapsula } from "./vidro-capsula";
 import { vigiarVidro, type Vigia } from "./vidro-vigia";
 
 /** Onde a camada de vidro fica: a mesma escolha da `TabBar`. */
@@ -69,6 +70,14 @@ export function GlassLayer({
   const toque = useRef<{ encolhida: boolean } | null>(null);
   const comTeclado = useRef(false);
 
+  // O que está escrito mudou, ou a camada virou sólida: a MESMA vigia mede e
+  // amostra de novo, antes da pintura. Remontá-la a cada troca de rótulo zerava
+  // a direção da rolagem e tirava a reserva da tela no meio do caminho. Vem
+  // antes do efeito que a cria, e por isso não mede duas vezes ao montar.
+  useLayoutEffect(() => {
+    vigia.current?.trocou();
+  }, [signature, solid]);
+
   // Antes da pintura: o primeiro quadro já sai com a tinta certa.
   useLayoutEffect(() => {
     if (camada.current === null) return;
@@ -82,12 +91,23 @@ export function GlassLayer({
       vigia.current = null;
       nova.parar();
     };
-  }, [signature, shrinks, solid]);
+  }, [shrinks]);
 
   useLayoutEffect(() => {
     encolher(false);
     vigia.current?.mudou();
   }, [current]);
+
+  // Primeiro o movimento: a amostra lê o fundo em mais de cem pontos, e no mesmo
+  // quadro do toque ela atrasava a largada. Com a cápsula a caminho, a vigia a
+  // deixa para a chegada; até lá, o halo garante a leitura com a tinta que há.
+  const estava = useRef(encolhida);
+  useLayoutEffect(() => {
+    if (estava.current === encolhida || camada.current === null) return;
+    estava.current = encolhida;
+    moverCapsula(camada.current);
+    if (!encolhida) vigia.current?.mudou();
+  }, [encolhida]);
 
   const abrir = useCallback(() => encolher(false), []);
 

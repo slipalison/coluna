@@ -133,7 +133,7 @@ E, ao encolher e ao abrir, as abas animavam junto com a cápsula: rótulos saía
   até o quadro seguinte, para o navegador não acusar um laço, e a reserva da tela fica para ele.
 - O arranjo vale também encolhida. Só a reserva continua a da cápsula aberta.
 - A janela que muda de largura arruma no próprio evento.
-- Só o encolher anima, e só a largura da cápsula. As outras abas saem no mesmo quadro, e abrir é na hora. Isto
+- (Revogado pelo adendo 2.9.0.) Só o encolher anima, e só a largura da cápsula. As outras abas saem no mesmo quadro, e abrir é na hora. Isto
   substitui, nas Consequências, "encolher anima `flex-grow` e `min-width`", e o abrir deixa de ter movimento.
 
 - A página que encurta puxa a posição para o novo fim. Isso não é subir: a encolhida abria sozinha. A rolagem passa a
@@ -165,3 +165,44 @@ O `type` e o `form` ficam na chave porque mudam o que o clique faz. Um "Editar" 
 
 **Como se prova.** `src/vidro.test.tsx`: o foco sobrevive à troca nas duas ações, o atributo alterna só quando o rótulo
 muda, os dois `@keyframes` são iguais, e o `type` novo não envia o formulário.
+
+## Adendo 2.9.0 (2026-12-26) — o vidro que não pisca, não se remonta e não corta
+
+O dono pediu, em 2026-12-26, movimento fluido e vidro impecável. A medida da 2.8.1, com o relógio parado e captura lado
+a lado com o protótipo, achou quatro defeitos.
+
+**1. A vigia se remontava à toa.** O `GlassLayer` a desmontava e criava de novo a cada troca de rótulo ou de `solid`:
+zerava a direção da rolagem e tirava a reserva da tela no meio do caminho. Agora ela nasce uma vez e recebe `trocou()`,
+que observa as tintas novas, solta as que saíram, mede e amostra antes da pintura.
+
+**2. A cápsula saltava.** Abrir era na hora (adendo 2.6.0), e interromper o encolher dava um salto de 211 px a 390 px de
+largura e de 999 px a 1440. Agora ela é uma janela: a fileira de abas tem o arranjo da cápsula ABERTA do primeiro ao
+último quadro e desliza por baixo do vidro, que a recorta. Nenhum rótulo se espreme, esmaece ou sai da borda, e era por
+isso que o adendo 2.6.0 tinha tirado o abrir animado. Este adendo o traz de volta e revoga aquela parte. Interrompida, a
+cápsula parte de onde está; com menos movimento, ou com a ação empilhada, muda na hora.
+
+**3. A pílula saltava** 53 px (390) e 250 px (1440) quando a aba mudava no meio da volta, e 159 e 749 px quando o dedo a
+pegava. Agora ela parte do ponto do caminho, e a diferença até o dedo some em 160 ms.
+
+**4. O halo se via como caixa, e piscava.**
+- Na aba ativa sobre fundo claro, o branco a 92 % abria uma caixa clara dentro da pílula cinza, que no protótipo é
+  contínua. O halo da ativa passa a ser `rgb(242 242 242 / 0.97)`: o mais perto da cor da pílula em que o destaque ainda
+  passa em 4,5:1 a todo minuto. O tom exato da pílula (229) daria 4,12:1.
+- Com texto rolando por baixo, a amostra liga e desliga o halo forte a cada linha: 8 trocas em 110 px, de uma vez. O
+  halo comum agora fica, e o que falta para o forte é uma camada por cima, que esmaece em 160 ms. O comum já dá 4,5:1
+  sozinho, e por isso qualquer ponto do caminho passa. A tinta continua sem transição.
+
+**A exceção ao "só `transform` e `opacity`".** A largura da janela de vidro e a da aba atual animam, e é layout a cada
+quadro. Escalar a cápsula deformaria o canto e o fio de luz, e recortá-la com `clip-path` cortaria a sombra. A camada
+está fora do fluxo e nada do conteúdo se move com ela. O custo, com a CPU do Chromium 4 vezes mais lenta: cerca de 10 ms
+de layout somados nos 420 ms, perto do que o encolher já custava. No toque que abre, a amostra do fundo espera a cápsula
+chegar: lida na largada, ela somava 50 ms ao primeiro quadro, nas mesmas condições. O deslize das abas, a pílula e o
+halo animam só `transform` e `opacity`.
+
+**Como se prova.** `src/capsula-continua.test.tsx` (as duas pontas, a interrupção, a vigia criada uma vez só),
+`src/molecules/vidro-vigia.test.ts` (a tinta que chega depois), `src/vidro.test.tsx` (a forma do reforço) e
+`src/tokens/contraste.test.ts` (o reforço somado, o caminho entre os dois halos e o halo da ativa, a todo minuto).
+
+**O que não cobre.** O WebKit do Playwright no Linux diz que aceita `backdrop-filter` e não o pinta, nem numa página
+mínima: o contraste nele foi medido sem o desfoque, que é o caso pior, e a aparência do vidro no Safari só se confere
+no iPhone.

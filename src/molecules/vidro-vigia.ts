@@ -4,6 +4,7 @@
  * o fim nas mãos do `GlassLayer`. Só escreve atributo `data-*` e, no `:root`,
  * a altura medida pelo CSSOM — nunca um estilo injetado.
  */
+import { assentarCapsula, capsulaEmMovimento } from "./vidro-capsula";
 import { amostrador, EM_CRUZ, EM_LINHA } from "./vidro-fundo";
 import { intervaloDaAmostra, lerCor, tintaDoItem, type Escolha, type Tinta } from "./vidro-tinta";
 
@@ -188,7 +189,8 @@ function medir(camada: HTMLElement) {
 // ------------------------------------------------------------ o tamanho --
 
 /**
- * Observa o tamanho da camada e o de cada tinta, e devolve como parar.
+ * Observa o tamanho da camada e o de cada tinta. `observar` acrescenta as
+ * tintas que chegaram depois (a ação de outra tela, a aba nova).
  *
  * A TINTA muda de tamanho quando a letra muda, e a resposta vem no próprio
  * aviso, antes da pintura: adiada um quadro, esse quadro sairia com o arranjo
@@ -200,8 +202,8 @@ function medir(camada: HTMLElement) {
  * A CAMADA muda de tamanho pelo próprio arranjo, e a resposta espera o quadro
  * seguinte.
  */
-function observarTamanho(camada: HTMLElement, amostrar: () => void): () => void {
-  if (typeof ResizeObserver === "undefined") return () => undefined;
+function observarTamanho(camada: HTMLElement, amostrar: () => void): { observar: () => void; parar: () => void } {
+  if (typeof ResizeObserver === "undefined") return { observar: () => undefined, parar: () => undefined };
   let quadro = 0;
   let volta = 0;
   const daCamada = new ResizeObserver(() => {
@@ -221,13 +223,23 @@ function observarTamanho(camada: HTMLElement, amostrar: () => void): () => void 
       daCamada.observe(camada);
     });
   });
+  let observadas = new Set<Element>();
+  const observar = () => {
+    const agora = new Set(camada.querySelectorAll(".co-glass-ink"));
+    for (const velha of observadas) if (!agora.has(velha)) daLetra.unobserve(velha);
+    for (const nova of agora) if (!observadas.has(nova)) daLetra.observe(nova);
+    observadas = agora;
+  };
   daCamada.observe(camada);
-  for (const tinta of camada.querySelectorAll(".co-glass-ink")) daLetra.observe(tinta);
-  return () => {
-    daCamada.disconnect();
-    daLetra.disconnect();
-    cancelAnimationFrame(quadro);
-    cancelAnimationFrame(volta);
+  observar();
+  return {
+    observar,
+    parar: () => {
+      daCamada.disconnect();
+      daLetra.disconnect();
+      cancelAnimationFrame(quadro);
+      cancelAnimationFrame(volta);
+    },
   };
 }
 
@@ -243,6 +255,8 @@ export interface Avisos {
 export interface Vigia {
   /** Amostra já, e de novo quando a tela assentar. */
   mudou: () => void;
+  /** O que há DENTRO da camada mudou: mede e amostra antes da pintura. */
+  trocou: () => void;
   parar: () => void;
 }
 
@@ -257,7 +271,9 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
   const amostrar = () => {
     // Com a medida em curso a tinta já foi lida: trocá-la agora faria a guarda
     // comparar a de antes com o halo de depois. A amostra espera a vez.
-    if (EM_MEDIDA.some((classe) => camada.classList.contains(classe))) {
+    // E no meio do caminho da cápsula cada aba está de passagem: a tinta certa é
+    // a da chegada.
+    if (capsulaEmMovimento(camada) || EM_MEDIDA.some((classe) => camada.classList.contains(classe))) {
       amostrarDepois(DEPOIS_DE_PARAR);
       return;
     }
@@ -308,6 +324,7 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
   // A janela que muda de largura troca o arranjo, e o evento vem antes da
   // pintura: arrumar aqui poupa o quadro com o arranjo da largura antiga.
   const redimensionou = () => {
+    assentarCapsula(camada);
     arrumar(camada);
     mudou();
   };
@@ -319,7 +336,7 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
   const conteudo = new MutationObserver(mudou);
   conteudo.observe(document.body, { childList: true, subtree: true });
   conteudo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  const pararDeObservar = observarTamanho(camada, amostrar);
+  const tamanho = observarTamanho(camada, amostrar);
 
   medir(camada);
   amostrar();
@@ -327,14 +344,21 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
 
   return {
     mudou,
+    trocou: () => {
+      tamanho.observar();
+      medir(camada);
+      amostrar();
+      amostrarDepois(DEPOIS_DE_ASSENTAR);
+    },
     parar: () => {
+      assentarCapsula(camada);
       clearTimeout(agendada);
       clearTimeout(final);
       document.removeEventListener("scroll", rolou, { capture: true });
       window.removeEventListener("resize", redimensionou);
       for (const midia of midias) midia.removeEventListener("change", mudou);
       conteudo.disconnect();
-      pararDeObservar();
+      tamanho.parar();
       document.documentElement.style.removeProperty("--co-glass-height");
     },
   };

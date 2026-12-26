@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as capsulaDeVidro from "./vidro-capsula";
 import { amostrador, EM_LINHA } from "./vidro-fundo";
 import { adaptarTinta, aoRolar, arranjar, camadaSolida, vigiarVidro, type Rolagem } from "./vidro-vigia";
 
@@ -438,6 +439,37 @@ describe("a vigia", () => {
       expect("tall" in camada.dataset).toBe(true);
       vi.advanceTimersToNextFrame();
       expect(document.documentElement.style.getPropertyValue("--co-glass-height")).toBe("");
+      vigia.parar();
+    });
+
+    it("com a cápsula a caminho, a amostra espera ela chegar", () => {
+      const { camada } = capsula();
+      fundos([400, PRETO]);
+      const vigia = vigiarVidro(camada, avisos());
+      const andando = vi.spyOn(capsulaDeVidro, "capsulaEmMovimento").mockReturnValue(true);
+      const ler = fundos([400, BRANCO]);
+      vigia.mudou();
+      vi.advanceTimersByTime(1000);
+      expect(ler).not.toHaveBeenCalled();
+      andando.mockReturnValue(false);
+      vi.advanceTimersByTime(1000);
+      expect(ler).toHaveBeenCalled();
+      andando.mockRestore();
+      vigia.parar();
+    });
+
+    it("a tinta que chega depois é observada pela mesma vigia, e a que saiu deixa de ser", () => {
+      const { camada, tinta } = capsula();
+      fundos([400, PRETO]);
+      const vigia = vigiarVidro(camada, avisos());
+      const nova = document.createElement("span");
+      nova.className = "co-glass-ink";
+      tinta.replaceWith(nova);
+      const observada = (alvo: Element) => observadores.some((o) => o.alvos.has(alvo));
+      expect(observada(nova)).toBe(false);
+      vigia.trocou();
+      expect(observada(nova)).toBe(true);
+      expect(observada(tinta)).toBe(false);
       vigia.parar();
     });
 

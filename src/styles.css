@@ -4938,17 +4938,20 @@ fieldset.co-nav-list {
   color: var(--co-glass-solid-current, var(--co-glass-item-accent));
 }
 
+/* O halo da ativa já é o mais forte: o reforço por cima dele reabriria a caixa. */
+.co-capsule:not([data-dragging]) .co-capsule__item[aria-current="page"] .co-glass-ink::after,
+.co-capsule__item[data-hot] .co-glass-ink::after {
+  opacity: 0;
+}
+
 /*
- * Só o ENCOLHER anda, e só a largura da cápsula: as outras abas saem no mesmo
- * quadro, e a atual fica sozinha no meio do vidro até o fim. Com as abas
- * animando junto, ou o abrir animado, um rótulo saía do vidro ou ficava meio
- * transparente no caminho (ADR-030, adendo 2.6.0). A largura anima, e a
- * exceção à regra de só animar `transform` e `opacity` continua medida: a
- * camada está fora do fluxo, e nada do conteúdo se move com ela.
+ * Aqui ficam só os dois repousos. O caminho entre eles é do script
+ * (`vidro-capsula.ts`): a fileira de abas desliza inteira por baixo da janela
+ * de vidro, que a recorta (o `overflow` da cápsula), e nenhum rótulo se
+ * espreme, esmaece ou sai da borda (ADR-030, adendo 2.9.0).
  */
 .co-glass-layer[data-compact="true"] .co-capsule {
   flex-grow: 0;
-  transition: flex-grow var(--co-duration-slow) var(--co-ease-settle);
 }
 
 .co-glass-layer[data-compact="true"] .co-capsule__item:not([aria-current="page"]) {
