@@ -487,7 +487,9 @@ Alguns que merecem nota:
 - **`MacroBar layout="compact"`** empilha ponto e nome, o número e a barra
   curta numa coluna de uns 104px — a faixa de três macros do telefone —, sem a
   altura mínima nem o respiro da linha de lista. O texto comprido quebra
-  dentro da coluna em vez de vazar para a do vizinho.
+  dentro da coluna em vez de vazar para a do vizinho. Numa tela estreita ou com
+  a letra ampliada, ponha os três numa `Grid columns={3} wrap`: a coluna que não
+  cabe desce inteira, e nenhum nome quebra.
 - **`HourChip`, `DayLine` e `DayDial`** são a rotina: o hexágono da hora (o
   nome é o horário, num `<time>`; o hexágono é desenho), a linha do dia (uma
   `<ol>` com a faixa do intervalo, compacta com 7 e 8 itens, `flip` ao

@@ -2028,6 +2028,20 @@ div.co-sheet-overlay {
   overflow-wrap: break-word;
 }
 
+/* A `Grid` com `wrap`: `columns` é o máximo por fileira, e o que não cabe inteiro
+ * desce. O meio pixel é a folga do arredondamento. */
+.co-grid[data-wrap="true"] > * {
+  flex: 1 1 calc((100% - (var(--co-grid-columns) - 1) * var(--co-grid-gap)) / var(--co-grid-columns) - 0.5px);
+  min-width: min-content;
+  max-width: 100%;
+}
+
+/* E ali o nome do macro tem para onde ir: ele desce inteiro, em vez de quebrar. */
+.co-grid[data-wrap="true"] .co-macro[data-layout="compact"] .co-text {
+  min-width: auto;
+  overflow-wrap: break-word;
+}
+
 /* ------------------------------------------------------------------ aviso --- */
 
 /*
