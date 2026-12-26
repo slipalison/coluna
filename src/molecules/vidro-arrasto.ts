@@ -36,7 +36,22 @@ export interface Arrastada extends Lugar {
   indice: number;
 }
 
-/** Põe a pílula sob o dedo e acende a aba de baixo dela. */
+/** O canto redondo da pílula come a ponta: o rótulo fica inteiro dentro dela com esta folga de cada lado. */
+const FOLGA_DO_CANTO = 12;
+
+/**
+ * A pílula cobre o rótulo desta aba? Só então ela acende: a cor da hora passa em
+ * 4,5:1 sobre a pílula, e não sobre o véu. Acesa antes, ela precisaria de um
+ * fundo só dela, e o rótulo andaria numa ilha (ADR-030, adendo 2.9.0). O rótulo
+ * que quase enche a aba não tem a folga: ele acende com a pílula no lugar.
+ */
+function cobre(pilula: Lugar, aba: HTMLElement): boolean {
+  const rotulo = aba.querySelector<HTMLElement>(".co-glass-ink")?.offsetWidth ?? 0;
+  const folga = (pilula.largura - rotulo) / 2 - FOLGA_DO_CANTO;
+  return Math.abs(pilula.centro - lugarDa(aba).centro) <= Math.max(folga, 1);
+}
+
+/** Põe a pílula sob o dedo e acende a aba que ela cobre. */
 export function seguirODedo(capsula: HTMLElement, ativa: number, clientX: number): Arrastada {
   const abas = abasDe(capsula);
   const lugares = abas.map(lugarDa);
@@ -53,8 +68,9 @@ export function seguirODedo(capsula: HTMLElement, ativa: number, clientX: number
   const pilula = capsula.querySelector<HTMLElement>(PILULA);
   pilula?.style.setProperty("transform", `translateX(${destino - (lugares[ativa]?.centro ?? 0)}px)`);
   capsula.toggleAttribute("data-dragging", true);
-  abas.forEach((aba, i) => aba.toggleAttribute("data-hot", i === perto));
-  return { indice: perto, centro: destino, largura: lugares[ativa]?.largura ?? 0 };
+  const onde = { indice: perto, centro: destino, largura: lugares[ativa]?.largura ?? 0 };
+  abas.forEach((aba, i) => aba.toggleAttribute("data-hot", i === perto && (pula || cobre(onde, aba))));
+  return onde;
 }
 
 /** O dedo saiu: a pílula volta a ser da aba ativa. */
@@ -89,6 +105,21 @@ export function pilulaNoCaminho(capsula: HTMLElement): Lugar | null {
 }
 
 /**
+ * Enquanto a pílula não chega, nenhuma aba acende (`data-arriving`). O quadro lê
+ * só o relógio da animação, e nenhuma medida: a posição sai do progresso.
+ */
+function acenderAoChegar(capsula: HTMLElement, chegou: () => boolean): void {
+  if (chegou()) {
+    delete capsula.dataset["arriving"];
+    return;
+  }
+  capsula.toggleAttribute("data-arriving", true);
+  requestAnimationFrame(() => {
+    if (capsula.isConnected) acenderAoChegar(capsula, chegou);
+  });
+}
+
+/**
  * O dedo pegou a pílula: ela vem até ele em vez de saltar. O que faltava se
  * SOMA ao `transform` que o dedo escreve, e vai a zero; interrompida no meio de
  * uma volta, ela parte de onde estava.
@@ -108,11 +139,12 @@ export function pegar(capsula: HTMLElement, ativa: number, clientX: number): Arr
   if (!podeAnimar(pilula) || !camada || movimentoReduzido() || camadaSolida(camada)) return onde;
   const falta = antes - centroNaTela(pilula);
   if (Math.abs(falta) < 1) return onde;
-  pilula.animate([{ transform: `translateX(${falta}px)` }, { transform: "translateX(0px)" }], {
+  const animacao = pilula.animate([{ transform: `translateX(${falta}px)` }, { transform: "translateX(0px)" }], {
     duration: milissegundos(pilula, "--co-duration-quick"),
     easing: tokenDeMovimento(pilula, "--co-ease-settle"),
     composite: "add",
   });
+  acenderAoChegar(capsula, () => typeof animacao.effect?.getComputedTiming().progress !== "number");
   return onde;
 }
 
@@ -139,4 +171,8 @@ export function deslizar(capsula: HTMLElement, de: Lugar): void {
     },
   );
   emCurso.set(capsula, { de, para, animacao });
+  acenderAoChegar(capsula, () => {
+    const onde = pilulaNoCaminho(capsula);
+    return onde === null || cobre(onde, aba);
+  });
 }

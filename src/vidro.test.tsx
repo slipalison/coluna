@@ -233,6 +233,7 @@ function comLugares() {
   [...document.querySelectorAll<HTMLElement>(".co-capsule__item")].forEach((item, i) => {
     Object.defineProperty(item, "offsetLeft", { configurable: true, value: i * 80 });
     Object.defineProperty(item, "offsetWidth", { configurable: true, value: 80 });
+    Object.defineProperty(item.querySelector(".co-glass-ink"), "offsetWidth", { configurable: true, value: 40 });
   });
 }
 const dedo = (tipo: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel", clientX: number) =>
@@ -249,10 +250,13 @@ describe("o arrasto da pílula", () => {
     dedo("pointerDown", 40);
     dedo("pointerMove", 46);
     expect(capsula(), "abaixo do limiar é toque").not.toHaveAttribute("data-dragging");
-    dedo("pointerMove", 130);
+    dedo("pointerMove", 125);
     expect(capsula()).toHaveAttribute("data-dragging");
-    expect(pilula()).toBe("translateX(90px)");
+    expect(pilula()).toBe("translateX(85px)");
     expect(acesa()).toBe("Livro");
+    // Entre duas abas ela não cobre rótulo nenhum, e nenhuma acende.
+    dedo("pointerMove", 155);
+    expect(acesa()).toBeUndefined();
     dedo("pointerMove", 900);
     expect(pilula(), "não sai da cápsula").toBe("translateX(240px)");
     dedo("pointerMove", 190);
@@ -452,7 +456,6 @@ const SOLIDO = [
   "--co-glass-solid-shadow",
   "--co-glass-solid-edge",
   "--co-glass-solid-ink",
-  "--co-glass-solid-halo",
   "--co-glass-solid-pill",
   "--co-glass-solid-line",
   "--co-glass-solid-current",
@@ -542,21 +545,41 @@ describe("o vidro", () => {
     expect(avaliar("var(--co-glass-height)", SEM_AREA)).toBe(60);
   });
 
-  it("o canto arredondado do halo não corta a ponta do rótulo nem a do ícone", () => {
-    const halo = daRegra(".co-glass-ink::before");
-    const [y = 0, x = 0] = partes(halo["inset"] ?? "").map((v) => -avaliar(v, SEM_AREA));
-    const raio = avaliar(halo["border-radius"] ?? "", SEM_AREA);
-    // A quina do ícone fica a (x, y) do canto; a do rótulo, um pouco mais para dentro.
-    const cobre = (dx: number, dy: number) => dx >= raio || dy >= raio || (raio - dx) ** 2 + (raio - dy) ** 2 <= raio ** 2;
-    expect(cobre(x, y)).toBe(true);
-    // A isca: a folga de 4 por 2px, que a medida no navegador reprovou.
-    expect(cobre(4, 2)).toBe(false);
-    // Apertada, a aba guarda o lugar do halo inteiro, e ele perde o esfumado.
+  it("o véu é UM na peça inteira: nenhum item tem fundo próprio, e nada liga nem desliga por cima dele", () => {
+    expect(daRegra(".co-glass::before")["background"]).toBe("var(--co-glass-solid-bg, var(--co-glass-item-halo))");
+    // Nem o rótulo nem a aba pintam área: na acesa, quem pinta é a pílula.
+    const doRotulo = REGRAS.filter((r) => r.seletores.some((s) => /\.co-(glass-ink|glass-label|capsule__item)(\[[^\]]*\])*(::?[\w-]+)?$/.test(s)));
+    const pintam = doRotulo.flatMap((r) => r.declaracoes).filter(([p, v]) => /^(background|box-shadow|text-shadow)/.test(p) && !/^(transparent|none)$/.test(v));
+    expect(doRotulo.length).toBeGreaterThan(5);
+    expect(pintam).toEqual([]);
+    expect(daRegra(".co-capsule__pill")["background"]).toContain("var(--co-glass-item-pill)");
+    // A tinta, o véu e a pílula trocam juntos, e só por peça.
+    const queEscolhe = REGRAS.flatMap((r) => r.seletores).filter((s) => s.includes("data-ink"));
+    expect(queEscolhe).toEqual(['.co-glass[data-ink="light"]', '.co-glass[data-ink="dark"]']);
+    expect(publicada).not.toContain("data-halo");
+  });
+
+  it("o rótulo da acesa fica inteiro na pílula, quina incluída, e ela cresce com a letra", () => {
+    const dentro = (raio: number, dx: number, dy: number) => (raio - dx) ** 2 + (raio - dy) ** 2 <= raio ** 2;
+    const daAba = daRegra(".co-capsule__item");
+    // Por dentro do contorno de 1px, que é mais escuro que a pílula.
+    const raio = avaliar(daRegra(".co-glass-layer[data-tall] .co-capsule__item")["border-radius"] ?? "", SEM_AREA) - 1;
+    expect(daRegra(".co-capsule__pill")["border-radius"]).toBe("inherit");
+    const [y = 0] = partes(daAba["padding"] ?? "").map((v) => avaliar(v, SEM_AREA));
     const apertada = daRegra(
       '.co-glass-layer[data-tight="label"] .co-capsule__item[aria-current="page"], .co-glass-layer[data-tight="label"]:not([data-compact="true"]) .co-capsule__item',
     );
-    expect(avaliar(partes(apertada["padding"] ?? "")[1] ?? "", SEM_AREA)).toBeGreaterThanOrEqual(x);
-    expect(daRegra(".co-glass-layer[data-tight] .co-capsule .co-glass-ink::before")["box-shadow"]).toBe("none");
+    const x = avaliar(apertada["padding-inline"] ?? "", SEM_AREA);
+    expect(dentro(raio, x - 1, y - 1)).toBe(true);
+    // As iscas: sem o respiro de cima, que a medida no navegador reprovou (2,6:1 a 200%), e sem o do lado.
+    expect(dentro(raio, x - 1, -1)).toBe(false);
+    expect(dentro(raio, -1, y - 1)).toBe(false);
+    // E o canto de 16px, que segue o da camada: a quina caía no contorno (4,04:1 medido).
+    expect(dentro(15, x - 1, y - 1)).toBe(false);
+    // O respiro não muda a aba com a letra a 100%: o conteúdo tem 41px, e ela, 52.
+    expect(daAba["min-height"]).toBe("52px");
+    expect(41 + 2 * y).toBeLessThan(52);
+    expect(daRegra(".co-capsule__pill")["inset"]).toBe("0");
     // E a linha é mais alta que a letra da Figtree (1,2): o texto não sai da caixa.
     expect(avaliar(daRegra(".co-glass-ink")["line-height"] ?? "", SEM_AREA)).toBeGreaterThanOrEqual(1.2);
   });
@@ -574,13 +597,13 @@ describe("o vidro", () => {
     expect(daRegra(".co-glass")["border-radius"]).toBe("var(--co-glass-radius)");
   });
 
-  it("encolhida, a cápsula cresce com a letra, e o rótulo da ativa cabe com o halo", () => {
+  it("encolhida, a cápsula cresce com a letra, e o rótulo da ativa cabe na pílula", () => {
     const comLetra = (minimo: string, escala: number) => avaliar(minimo.replaceAll("var(--co-text-11)", `${11 * escala}px`), SEM_AREA);
     const minimo = daRegra(".co-capsule")["min-width"] ?? "";
     expect([1, 1.3, 1.5].map((escala) => comLetra(minimo, escala))).toEqual([68, 68, 71.15]);
     expect(comLetra(minimo, 1.7)).toBeCloseTo(77.97);
     expect(comLetra(minimo, 2)).toBeCloseTo(88.2);
-    // "Rotina" mede 67px com a letra no dobro; o halo passa 6px de cada lado, e o respiro da borda são 4.
+    // "Rotina" mede 67px com a letra no dobro; o respiro da pílula são 6px de cada lado, e o respiro da borda são 4.
     const cabe = (valor: string) => comLetra(valor, 2) >= 67 + 2 * 6 + 2 * 4;
     expect(cabe(minimo)).toBe(true);
     // A isca: os 68px fixos da 2.5.1.
@@ -664,14 +687,15 @@ describe("o contrato de medida da guarda do Basalto", () => {
     expect(rotulos.map((t) => getComputedStyle(t).color)).not.toContain("transparent");
   });
 
-  it("as classes não tocam no halo: ele é fundo, e não sombra de texto", () => {
+  it("as classes não tocam no véu: ele é fundo, e não sombra de texto", () => {
     const daMedida = REGRAS.filter((r) => r.seletores.some((s) => s.includes("--probe-")));
     expect(daMedida.flatMap((r) => r.declaracoes)).toEqual([
       ["color", "transparent !important"],
       ["visibility", "hidden !important"],
     ]);
-    expect(nomes(bloco(".co-glass-ink::before"))).toEqual(["content", "position", "inset", "z-index", "border-radius", "background", "box-shadow"]);
-    expect(Object.fromEntries(bloco(".co-glass-ink::before"))["background"]).toBe("var(--co-glass-ink-halo)");
+    // O véu e a pílula não estão dentro da tinta que elas apagam.
+    for (const seletor of daMedida.flatMap((r) => r.seletores)) expect(seletor).not.toMatch(/\.co-glass(?![\w-])|__pill/);
+    expect(daRegra(".co-glass::before")["background"]).toBeDefined();
     const comSombraDeTexto = REGRAS.filter((r) => nomes(r.declaracoes).includes("text-shadow"));
     expect(comSombraDeTexto).toEqual([]);
   });

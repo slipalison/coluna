@@ -1,11 +1,11 @@
 /**
  * A escolha de tinta do vidro (ADR-030): a parte que é só conta, sem DOM.
  *
- * O rótulo da camada de baixo se adapta ao que passa por trás: branco ou
- * preto, o que tiver o melhor PIOR contraste nos pontos amostrados. A amostra
- * é aproximada — pontos, e não pixels —, então ela só escolhe o lado e a força
- * do halo. Quem garante o piso é o halo da folha, que sozinho fecha 4,5:1
- * sobre qualquer fundo (`tokens/contraste.test.ts`).
+ * A tinta de cada peça se adapta ao que passa por trás: branca ou preta, a que
+ * tiver o melhor PIOR contraste nos pontos amostrados. A amostra é aproximada —
+ * pontos, e não pixels —, então ela só escolhe o lado. Quem garante o piso é o
+ * véu da folha, que sozinho fecha 4,5:1 sobre qualquer fundo
+ * (`tokens/contraste.test.ts`).
  */
 
 /** `light` é a tinta clara, para fundo escuro; `dark`, a escura, para fundo claro. */
@@ -13,18 +13,6 @@ export type Tinta = "light" | "dark";
 
 /** Uma cor em sRGB, de 0 a 1, com o alfa. */
 export type Cor = readonly [r: number, g: number, b: number, a: number];
-
-export interface Escolha {
-  tinta: Tinta;
-  /** O fundo é misto (nenhuma tinta tem folga no pior ponto): o halo cresce. */
-  misto: boolean;
-}
-
-/** O piso do texto e o do ícone (WCAG 1.4.3 e 1.4.11), como o protótipo os amostra. */
-export const PISO_DO_ROTULO = 4.5;
-export const PISO_DO_ICONE = 3.2;
-/** Abaixo do piso com esta folga, a amostra não basta para dizer "fundo limpo". */
-const FOLGA_DA_AMOSTRA = 1.8;
 
 const entre0e1 = (n: number) => Math.min(1, Math.max(0, n));
 const paraLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -118,33 +106,13 @@ const contraste = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(
 /**
  * A tinta de melhor pior caso entre as luminâncias amostradas. Um fundo que
  * não se lê (foto, degradê) entra como os dois extremos: as duas tintas
- * empatam no pior, vale a do tema, e o fundo é misto.
+ * empatam no pior, e vale a do tema.
  */
-export function escolherTinta(luminancias: readonly number[], piso: number, doTema: Tinta): Escolha {
-  if (luminancias.length === 0) return { tinta: doTema, misto: true };
+export function escolherTinta(luminancias: readonly number[], doTema: Tinta): Tinta {
   const clara = Math.min(...luminancias.map((l) => contraste(1, l)));
   const escura = Math.min(...luminancias.map((l) => contraste(0, l)));
-  const misto = Math.max(clara, escura) < piso * FOLGA_DA_AMOSTRA;
-  if (clara === escura) return { tinta: doTema, misto };
-  return { tinta: clara > escura ? "light" : "dark", misto };
-}
-
-/**
- * UMA tinta por item: o ícone e o rótulo decidem juntos. Se cada um pediria
- * uma, vale a de melhor pior caso nos pontos dos dois, com o halo forte.
- */
-export function tintaDoItem(
-  icone: readonly number[],
-  rotulo: readonly number[],
-  doTema: Tinta,
-): Escolha {
-  if (icone.length === 0) return escolherTinta(rotulo, PISO_DO_ROTULO, doTema);
-  const daLetra = escolherTinta(rotulo, PISO_DO_ROTULO, doTema);
-  const doDesenho = escolherTinta(icone, PISO_DO_ICONE, doTema);
-  if (daLetra.tinta === doDesenho.tinta) {
-    return { tinta: daLetra.tinta, misto: daLetra.misto || doDesenho.misto };
-  }
-  return { tinta: escolherTinta([...icone, ...rotulo], PISO_DO_ROTULO, doTema).tinta, misto: true };
+  if (clara === escura) return doTema;
+  return clara > escura ? "light" : "dark";
 }
 
 /** O menor intervalo entre duas amostras durante a rolagem, em ms. */

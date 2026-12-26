@@ -100,7 +100,7 @@ export function GlassLayer({
 
   // Primeiro o movimento: a amostra lê o fundo em mais de cem pontos, e no mesmo
   // quadro do toque ela atrasava a largada. Com a cápsula a caminho, a vigia a
-  // deixa para a chegada; até lá, o halo garante a leitura com a tinta que há.
+  // deixa para a chegada; até lá, o véu garante a leitura com a tinta que há.
   const estava = useRef(encolhida);
   useLayoutEffect(() => {
     if (estava.current === encolhida || camada.current === null) return;

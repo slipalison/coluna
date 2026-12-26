@@ -138,6 +138,33 @@ describe("a cápsula é uma janela sobre a fileira de abas", () => {
     expect(primeira.cancelada).toBe(true);
   });
 
+  it("a aba escolhida só acende quando a pílula cobre o rótulo dela: até lá, a tinta é a das outras", () => {
+    vi.spyOn(vigia, "camadaSolida").mockReturnValue(false);
+    const quadros: FrameRequestCallback[] = [];
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((f) => quadros.push(f));
+    const passar = () => act(() => quadros.splice(0).forEach((f) => f(0)));
+    const { rerender } = render(barra("hoje"));
+    [...document.querySelectorAll<HTMLElement>(".co-capsule__item")].forEach((item, i) => {
+      Object.defineProperty(item, "offsetLeft", { configurable: true, value: i * 80 });
+      Object.defineProperty(item, "offsetWidth", { configurable: true, value: 80 });
+      Object.defineProperty(item.querySelector(".co-glass-ink"), "offsetWidth", { configurable: true, value: 40 });
+    });
+    const capsula = document.querySelector(".co-capsule");
+    rerender(barra("rotina"));
+    expect(document.querySelector('[aria-current="page"]')?.textContent, "o estado não espera").toBe("Rotina");
+    expect(capsula).toHaveAttribute("data-arriving");
+    const volta = relogio.de(".co-capsule__pill").at(-1) as Pedido;
+    // O rótulo tem 40 px, e o fundo dele, 64: na pílula de 80 sobram 8 de cada
+    // lado, e faltam 8 dos 160 px com 95% do caminho.
+    volta.progresso = 0.94;
+    passar();
+    expect(capsula).toHaveAttribute("data-arriving");
+    volta.progresso = 0.96;
+    passar();
+    expect(capsula).not.toHaveAttribute("data-arriving");
+    expect(quadros).toEqual([]);
+  });
+
   it("trocar o rótulo da ação, a aba ou o sólido não remonta a vigia, e a tela nova é medida", () => {
     const criar = vi.spyOn(vigia, "vigiarVidro");
     const parar = vi.spyOn(document, "removeEventListener");

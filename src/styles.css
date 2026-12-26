@@ -4710,11 +4710,11 @@ fieldset.co-nav-list {
  *
  * `.co-glass-layer` é o marcador que a guarda de UX do Basalto procura.
  *
- * O VIDRO é quase transparente: 2px de desfoque, fixo, e quase nenhuma tinta.
- * Quem garante o contraste não é ele, é o HALO atrás de cada rótulo e ícone,
- * na cor oposta à da tinta: a do halo comum fecha 4,5:1 sobre QUALQUER fundo, e
- * a do forte, o destaque da aba ativa (`tokens/contraste.test.ts`). A amostra
- * (`vidro-vigia.ts`) escolhe só o lado, `data-ink`, e a força, `data-halo`.
+ * O VIDRO tem 2px de desfoque, fixo. Quem garante o contraste não é ele, é o
+ * VÉU: uma cor só na peça inteira, oposta à da tinta, que fecha 4,5:1 sobre
+ * QUALQUER fundo (`tokens/contraste.test.ts`). Ele não tem ilha por item nem
+ * força que liga e desliga: a peça é uma área contínua (ADR-030, adendo 2.9.0).
+ * A amostra (`vidro-vigia.ts`) escolhe só o lado, `data-ink`, um por peça.
  *
  * O SÓLIDO é um conjunto de `--co-glass-solid-*`, que toda regra daqui lê
  * primeiro. Cada um dos cinco casos só as declara; o script pergunta à folha
@@ -4754,6 +4754,14 @@ fieldset.co-nav-list {
 }
 
 .co-glass {
+  /* A tinta, o véu, a pílula e o destaque da peça. Antes da primeira amostra, os
+   * do tema. */
+  --co-glass-item-ink: var(--co-glass-ink);
+  --co-glass-item-halo: var(--co-glass-halo);
+  --co-glass-item-strong: var(--co-glass-halo-strong);
+  --co-glass-item-pill: var(--co-glass-pill-fill);
+  --co-glass-item-edge: var(--co-glass-pill-edge);
+  --co-glass-item-accent: var(--co-hora-ink);
   position: relative;
   isolation: isolate;
   border-radius: var(--co-glass-radius);
@@ -4777,7 +4785,7 @@ fieldset.co-nav-list {
  */
 .co-glass::before {
   border: var(--co-glass-solid-edge, 0 solid transparent);
-  background: var(--co-glass-solid-bg, var(--co-glass-tint));
+  background: var(--co-glass-solid-bg, var(--co-glass-item-halo));
   -webkit-backdrop-filter: blur(2px) saturate(170%);
   backdrop-filter: var(--co-glass-solid-filter, var(--co-glass-filter));
   box-shadow: var(--co-glass-solid-shadow, var(--co-glass-shade));
@@ -4793,41 +4801,30 @@ fieldset.co-nav-list {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-/* A tinta, o halo, a pílula e o destaque de cada item. Antes da primeira
- * amostra, os do tema. */
-.co-glass-item {
-  --co-glass-item-ink: var(--co-glass-ink);
-  --co-glass-item-halo: var(--co-glass-halo);
-  --co-glass-item-strong: var(--co-glass-halo-strong);
-  --co-glass-item-pill: var(--co-glass-pill);
-  --co-glass-item-accent: var(--co-hora-ink);
-}
-
-.co-glass-item[data-ink="light"] {
+.co-glass[data-ink="light"] {
   --co-glass-item-ink: var(--co-glass-ink-on-dark);
   --co-glass-item-halo: var(--co-glass-halo-on-dark);
   --co-glass-item-strong: var(--co-glass-halo-strong-on-dark);
-  --co-glass-item-pill: var(--co-pill-on-dark-1);
+  --co-glass-item-pill: var(--co-glass-pill-fill-on-dark);
+  --co-glass-item-edge: var(--co-glass-pill-edge-on-dark);
   --co-glass-item-accent: var(--co-glass-accent-on-dark);
 }
 
-.co-glass-item[data-ink="dark"] {
+.co-glass[data-ink="dark"] {
   --co-glass-item-ink: var(--co-glass-ink-on-light);
   --co-glass-item-halo: var(--co-glass-halo-on-light);
   --co-glass-item-strong: var(--co-glass-halo-strong-on-light);
-  --co-glass-item-pill: var(--co-pill-on-light-1);
+  --co-glass-item-pill: var(--co-glass-pill-fill-on-light);
+  --co-glass-item-edge: var(--co-glass-pill-edge-on-light);
   --co-glass-item-accent: var(--co-glass-accent-on-light);
 }
 
 /*
- * O rótulo e o ícone, com o halo atrás dos dois. O halo é uma área suave na cor
- * oposta à da tinta, e cobre a caixa INTEIRA do texto e do ícone, com folga: a
- * guarda mede cada pixel da faixa, e um contorno só em volta da letra deixaria
- * os vãos com o fundo cru. Ele é fundo, e não sombra de texto: as classes de
- * medida apagam a tinta, e ele fica.
+ * O rótulo e o ícone. Eles não têm fundo próprio: o véu da peça já dá o piso em
+ * cada pixel da faixa deles, e a pílula, o da aba acesa. Os dois são fundo, e não
+ * sombra de texto: as classes de medida apagam a tinta, e eles ficam.
  */
 .co-glass-ink {
-  --co-glass-ink-halo: var(--co-glass-solid-halo, var(--co-glass-item-halo));
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -4836,26 +4833,10 @@ fieldset.co-nav-list {
   gap: var(--co-space-2);
   color: var(--co-glass-solid-ink, var(--co-glass-item-ink));
   /* A linha é mais alta que a letra (1,2 na Figtree): a faixa do texto fica
-   * inteira dentro da caixa que o halo cobre, em qualquer tamanho. */
+   * inteira dentro da caixa, e portanto da pílula, em qualquer tamanho. */
   line-height: var(--co-leading-snug);
   white-space: nowrap;
   transition: transform var(--co-duration-press) var(--co-ease-settle);
-}
-
-.co-glass-ink::before {
-  content: "";
-  position: absolute;
-  /* A folga é o que põe a quina do texto e a do ícone dentro do canto
-   * arredondado: com menos, a ponta do rótulo ficava no fundo cru. */
-  inset: calc(var(--co-space-4) * -1) calc(var(--co-space-6) * -1);
-  z-index: -1;
-  border-radius: var(--co-radius-control);
-  background: var(--co-glass-ink-halo);
-  box-shadow: 0 0 var(--co-space-4) var(--co-space-2) var(--co-glass-ink-halo);
-}
-
-.co-glass-item[data-halo="strong"] .co-glass-ink {
-  --co-glass-ink-halo: var(--co-glass-solid-halo, var(--co-glass-item-strong));
 }
 
 .co-glass-item:active .co-glass-ink {
@@ -4863,7 +4844,7 @@ fieldset.co-nav-list {
 }
 
 /* O anel do foco sobre um fundo que ninguém escolheu: a tinta do item, com o
- * halo forte dos dois lados dela. Por dentro, para a cápsula não o recortar. */
+ * véu forte dos dois lados dela. Por dentro, para a cápsula não o recortar. */
 .co-glass-layer .co-glass-item:focus-visible {
   outline: 2px solid var(--co-glass-solid-ink, var(--co-glass-item-ink));
   outline-offset: -4px;
@@ -4909,20 +4890,22 @@ fieldset.co-nav-list {
   flex: 1 1 0;
   min-width: var(--co-target-min);
   min-height: 52px;
-  padding: 0;
+  /* A letra que cresce leva a pílula junto: o rótulo da acesa fica inteiro dentro
+   * dela, quina incluída. */
+  padding: var(--co-space-4) 0;
   border-radius: calc(var(--co-glass-radius) - var(--co-space-4));
 }
 
 /*
- * A pílula: uma área mais escura e translúcida, dentro da aba ativa, por baixo
- * dos rótulos de TODAS as abas. A opacidade é a do FUNDO debaixo dela (38% no
- * escuro, 10% no claro), e não a do tema.
+ * A pílula: uma área contínua, dentro da aba ativa, por baixo dos rótulos de
+ * TODAS as abas. É quase opaca porque é ela que dá 4,5:1 ao destaque, de cor
+ * média, sobre qualquer fundo. O contorno a mostra quando o fundo tem o tom dela.
  */
 .co-capsule__pill {
   position: absolute;
   inset: 0;
   z-index: 0;
-  border: var(--co-control-width) solid var(--co-glass-solid-line, transparent);
+  border: var(--co-control-width) solid var(--co-glass-solid-line, var(--co-glass-item-edge));
   border-radius: inherit;
   background: var(--co-glass-solid-pill, var(--co-glass-item-pill));
 }
@@ -4930,18 +4913,12 @@ fieldset.co-nav-list {
 /*
  * A aba ativa: a pílula, o destaque na cor da hora e `aria-current`. A cor não
  * é o único sinal: o destaque fica a 3:1 de luminância da tinta das outras.
- * Durante o arrasto, quem se acende é a aba debaixo da pílula (`data-hot`).
+ * Durante o arrasto, quem se acende é a aba que a pílula cobre (`data-hot`), e
+ * na troca, só quando ela chega (`data-arriving`).
  */
-.co-capsule:not([data-dragging]) .co-capsule__item[aria-current="page"] .co-glass-ink,
-.co-capsule__item[data-hot] .co-glass-ink {
-  --co-glass-ink-halo: var(--co-glass-solid-halo, var(--co-glass-item-strong));
+.co-capsule:not([data-dragging]):not([data-arriving]) .co-capsule__item[aria-current="page"] .co-glass-ink,
+.co-capsule:not([data-arriving]) .co-capsule__item[data-hot] .co-glass-ink {
   color: var(--co-glass-solid-current, var(--co-glass-item-accent));
-}
-
-/* O halo da ativa já é o mais forte: o reforço por cima dele reabriria a caixa. */
-.co-capsule:not([data-dragging]) .co-capsule__item[aria-current="page"] .co-glass-ink::after,
-.co-capsule__item[data-hot] .co-glass-ink::after {
-  opacity: 0;
 }
 
 /*
@@ -4966,7 +4943,6 @@ fieldset.co-nav-list {
   min-width: 60px;
   min-height: 60px;
   padding: 0 var(--co-space-14);
-  /* O halo não passa da borda do botão. */
   overflow: hidden;
 }
 
@@ -4986,17 +4962,16 @@ fieldset.co-nav-list {
   --co-glass-radius: var(--co-space-20);
 }
 
-/* Apertadas, o halo perde o esfumado, para não cobrir a ponta do rótulo vizinho
- * com a outra cor. */
-.co-glass-layer[data-tight] .co-capsule .co-glass-ink::before {
-  box-shadow: none;
+/* E o da pílula também, para a quina do rótulo não cair no contorno dela. */
+.co-glass-layer[data-tall] .co-capsule__item {
+  border-radius: var(--co-space-12);
 }
 
-/* Partes iguais não bastam: cada aba tem a largura do rótulo mais a do halo. */
+/* Partes iguais não bastam: cada aba tem a largura do rótulo mais o respiro da pílula. */
 .co-glass-layer[data-tight="label"] .co-capsule__item[aria-current="page"],
 .co-glass-layer[data-tight="label"]:not([data-compact="true"]) .co-capsule__item {
   flex-basis: auto;
-  padding: 0 var(--co-space-6);
+  padding-inline: var(--co-space-6);
 }
 
 /* ------------------------------------------------------ a barra de tarefa -- */
@@ -5061,7 +5036,6 @@ fieldset.co-nav-list {
 .co-glass-layer .co-task-bar__action:disabled,
 .co-glass-layer .co-task-bar__action[aria-disabled="true"] {
   --co-glass-item-ink: var(--co-ink-2);
-  --co-glass-item-halo: transparent;
   --co-glass-item-strong: transparent;
   border: var(--co-control-width) solid var(--co-control);
   background: var(--co-surface);
@@ -5101,7 +5075,7 @@ fieldset.co-nav-list {
 
 /*
  * As duas classes que a guarda do Basalto liga por `classList` antes de
- * capturar a camada: a tinta sai, e o halo fica, porque ele é fundo (WCAG, nota
+ * capturar a camada: a tinta sai, e o véu fica, porque ele é fundo (WCAG, nota
  * de "contrast ratio"). `--probe-ink` deixa o texto transparente;
  * `--probe-icon` tira o desenho do ícone.
  */
@@ -5119,7 +5093,7 @@ fieldset.co-nav-list {
 /*
  * Os cinco casos: a prop `solid`, menos transparência, mais contraste, cores
  * forçadas e navegador sem desfoque. Em todos, a superfície do tema no lugar do
- * vidro, a tinta comum, nenhum halo, e a seleção com contorno — que pula de aba
+ * vidro, a tinta comum, nenhum véu, e a seleção com contorno — que pula de aba
  * em aba em vez de deslizar.
  *
  * O `@supports` pergunta pelas DUAS formas: o iOS anterior ao 18 só tem a com
@@ -5132,7 +5106,6 @@ fieldset.co-nav-list {
   --co-glass-solid-shadow: none;
   --co-glass-solid-edge: var(--co-border-width) solid var(--co-control);
   --co-glass-solid-ink: var(--co-ink);
-  --co-glass-solid-halo: transparent;
   --co-glass-solid-pill: var(--co-surface-2);
   --co-glass-solid-line: var(--co-ink);
   --co-glass-solid-current: var(--co-ink);
@@ -5146,7 +5119,6 @@ fieldset.co-nav-list {
     --co-glass-solid-shadow: none;
     --co-glass-solid-edge: var(--co-border-width) solid var(--co-control);
     --co-glass-solid-ink: var(--co-ink);
-    --co-glass-solid-halo: transparent;
     --co-glass-solid-pill: var(--co-surface-2);
     --co-glass-solid-line: var(--co-ink);
     --co-glass-solid-current: var(--co-ink);
@@ -5161,7 +5133,6 @@ fieldset.co-nav-list {
     --co-glass-solid-shadow: none;
     --co-glass-solid-edge: var(--co-border-width) solid var(--co-control);
     --co-glass-solid-ink: var(--co-ink);
-    --co-glass-solid-halo: transparent;
     --co-glass-solid-pill: var(--co-surface-2);
     --co-glass-solid-line: var(--co-ink);
     --co-glass-solid-current: var(--co-ink);
@@ -5180,7 +5151,6 @@ fieldset.co-nav-list {
     --co-glass-solid-shadow: none;
     --co-glass-solid-edge: 2px solid var(--co-ink);
     --co-glass-solid-ink: var(--co-ink);
-    --co-glass-solid-halo: transparent;
     --co-glass-solid-pill: var(--co-ink);
     --co-glass-solid-line: var(--co-ink);
     --co-glass-solid-current: var(--co-on-ink);

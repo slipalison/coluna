@@ -167,7 +167,7 @@
     "glass-tint": {
       "$type": "color",
       "$value": "rgba(246, 248, 246, 0.06)",
-      "$description": "A tinta minima do vidro da camada de baixo (ADR-030)."
+      "$description": "Sem uso desde a 2.9.0: o veu do vidro (glass-halo) tomou o lugar da tinta minima. Fica ate a proxima versao maior."
     },
     "glass-filter": {
       "$type": "other",
@@ -202,32 +202,52 @@
     "glass-halo-on-dark": {
       "$type": "color",
       "$value": "{preto-62}",
-      "$description": "O halo atras da tinta clara: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,54; ADR-030)."
+      "$description": "O veu da peca inteira atras da tinta clara: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,54; ADR-030, adendo 2.9.0)."
     },
     "glass-halo-on-light": {
       "$type": "color",
       "$value": "{branco-56}",
-      "$description": "O halo atras da tinta escura: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,46)."
+      "$description": "O veu da peca inteira atras da tinta escura: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,46)."
     },
     "glass-halo-strong-on-dark": {
       "$type": "color",
       "$value": "{preto-90}",
-      "$description": "O halo forte: fundo misto e, sempre, a aba ativa, cujo destaque e a cor da hora (4,5:1 a todo minuto)."
+      "$description": "O veu forte, por dentro do anel do foco com a tinta clara."
     },
     "glass-halo-strong-on-light": {
       "$type": "color",
       "$value": "{branco-92}",
-      "$description": "O halo forte atras da tinta escura e do destaque escuro."
+      "$description": "O veu forte, por dentro do anel do foco com a tinta escura."
+    },
+    "glass-pill-fill-on-dark": {
+      "$type": "color",
+      "$value": "{preto-90}",
+      "$description": "A pilula da aba ativa com a tinta clara. Quase opaca: e ela que da 4,5:1 ao destaque, cuja cor e a da hora, sobre QUALQUER fundo."
+    },
+    "glass-pill-fill-on-light": {
+      "$type": "color",
+      "$value": "{cinza-242-97}",
+      "$description": "A pilula da aba ativa com a tinta escura: o tom mais escuro em que o destaque ainda passa em 4,5:1 a todo minuto."
+    },
+    "glass-pill-edge-on-dark": {
+      "$type": "color",
+      "$value": "{branco-16}",
+      "$description": "O contorno da pilula com a tinta clara: no preto, e ele que a mostra."
+    },
+    "glass-pill-edge-on-light": {
+      "$type": "color",
+      "$value": "{preto-10}",
+      "$description": "O contorno da pilula com a tinta escura."
     },
     "pill-on-dark-1": {
       "$type": "color",
       "$value": "{preto-38}",
-      "$description": "A pilula da aba ativa sobre fundo escuro: uma area mais escura, nunca cor chapada. Vale pelo FUNDO, nao pelo tema."
+      "$description": "Sem uso desde a 2.9.0 (veja glass-pill-fill-on-dark). Fica ate a proxima versao maior."
     },
     "pill-on-light-1": {
       "$type": "color",
       "$value": "{preto-10}",
-      "$description": "A pilula da aba ativa sobre fundo claro."
+      "$description": "Sem uso desde a 2.9.0 (veja glass-pill-fill-on-light). Fica ate a proxima versao maior."
     },
     "glass-ink": {
       "$type": "color",
@@ -237,17 +257,27 @@
     "glass-halo": {
       "$type": "color",
       "$value": "{branco-56}",
-      "$description": "O halo antes da primeira amostra."
+      "$description": "O veu antes da primeira amostra."
     },
     "glass-halo-strong": {
       "$type": "color",
       "$value": "{branco-92}",
-      "$description": "O halo forte antes da primeira amostra."
+      "$description": "O veu forte antes da primeira amostra."
+    },
+    "glass-pill-fill": {
+      "$type": "color",
+      "$value": "{cinza-242-97}",
+      "$description": "A pilula antes da primeira amostra: a do tema."
+    },
+    "glass-pill-edge": {
+      "$type": "color",
+      "$value": "{preto-10}",
+      "$description": "O contorno da pilula antes da primeira amostra."
     },
     "glass-pill": {
       "$type": "color",
       "$value": "{preto-10}",
-      "$description": "A pilula antes da primeira amostra."
+      "$description": "Sem uso desde a 2.9.0 (veja glass-pill-fill). Fica ate a proxima versao maior."
     }
   }
 }

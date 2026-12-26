@@ -160,6 +160,10 @@
     "$value": "#FFFFFF",
     "$description": "A tinta clara do vidro (ADR-030)."
   },
+  "branco-16": {
+    "$type": "color",
+    "$value": "rgba(255, 255, 255, 0.16)"
+  },
   "branco-56": {
     "$type": "color",
     "$value": "rgba(255, 255, 255, 0.56)"
@@ -167,6 +171,10 @@
   "branco-92": {
     "$type": "color",
     "$value": "rgba(255, 255, 255, 0.92)"
+  },
+  "cinza-242-97": {
+    "$type": "color",
+    "$value": "rgba(242, 242, 242, 0.97)"
   },
   "preto": {
     "$type": "color",

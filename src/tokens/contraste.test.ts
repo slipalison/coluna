@@ -966,51 +966,65 @@ describe.each(TEMAS)("a camada de vidro no tema %s", (nome, tema) => {
   const pior = (frente: Rgb, sobre: (fundo: Rgb) => Rgb) =>
     Math.min(...QUALQUER_FUNDO.map((fundo) => razao(frente, sobre(fundo))));
 
-  it.each(LADOS)("a tinta %s passa em 4,5:1 sobre o halo dela em QUALQUER fundo, sem contar com a amostra", (lado) => {
+  it.each(LADOS)("a tinta %s passa em 4,5:1 sobre o véu dela em QUALQUER fundo, sem contar com a amostra", (lado) => {
     const tinta = valor(`glass-ink-${lado}`);
     expect(pior(tinta, halo(`glass-halo-${lado}`))).toBeGreaterThanOrEqual(PISO_TEXTO);
     expect(pior(tinta, halo(`glass-halo-strong-${lado}`))).toBeGreaterThanOrEqual(PISO_TEXTO);
-    // A isca: um halo um pouco mais fraco reprova.
+    // A tinta das outras abas também passa com a pílula por baixo, no caminho dela.
+    expect(pior(tinta, halo(`glass-pill-fill-${lado}`))).toBeGreaterThanOrEqual(PISO_TEXTO);
+    // A isca: um véu um pouco mais fraco reprova.
     expect(pior(tinta, halo(`glass-halo-${lado}`, lado === "on-dark" ? 0.53 : 0.45))).toBeLessThan(PISO_TEXTO);
   });
 
-  it.each(LADOS)("o destaque da aba ativa (%s) passa em 4,5:1 no halo forte e em 3:1 contra a tinta das outras, todo minuto", (lado) => {
+  it.each(LADOS)("o destaque da aba ativa (%s) passa em 4,5:1 na pílula e em 3:1 contra a tinta das outras, todo minuto", (lado) => {
     const luz = luzDoDestaque(lado);
     const tinta = valor(`glass-ink-${lado}`);
-    let [noHalo, contraAsOutras] = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
+    let [naPilula, contraAsOutras] = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
     for (let minuto = 0; minuto < 24 * 60; minuto += 1) {
       const { h, c } = hourVars(minuto);
       const { cortada, reduzida } = oklchNosDoisCaminhos(luz, c, h);
       for (const frente of [cortada, reduzida]) {
-        noHalo = Math.min(noHalo, pior(frente, halo(`glass-halo-strong-${lado}`)));
+        naPilula = Math.min(naPilula, pior(frente, halo(`glass-pill-fill-${lado}`)));
         contraAsOutras = Math.min(contraAsOutras, razao(frente, tinta));
       }
     }
-    expect(noHalo, "sobre o halo forte").toBeGreaterThanOrEqual(PISO_TEXTO);
+    expect(naPilula, "sobre a pílula").toBeGreaterThanOrEqual(PISO_TEXTO);
     // A cor não é o único sinal: a diferença de luminância, a pílula e o aria-current vão junto.
     expect(contraAsOutras, "contra a tinta das outras abas").toBeGreaterThanOrEqual(PISO_DESENHO);
   });
 
-  it("a pílula é a do fundo, e não a do tema: 38% no escuro, 10% no claro, nos dois temas", () => {
-    expect([cru(tema["pill-on-dark-1"]), cru(tema["pill-on-light-1"])]).toEqual(["rgba(0, 0, 0, 0.38)", "rgba(0, 0, 0, 0.1)"]);
+  it("a pílula aparece sobre o véu em QUALQUER fundo: pelo tom dela ou pelo contorno", () => {
+    for (const lado of LADOS) {
+      const [veu, pilula, contorno] = [`glass-halo-${lado}`, `glass-pill-fill-${lado}`, `glass-pill-edge-${lado}`].map((t) => halo(t));
+      if (!veu || !pilula || !contorno) throw new Error(lado);
+      for (const fundo of QUALQUER_FUNDO) {
+        const capsula = veu(fundo);
+        const area = pilula(capsula);
+        const seVe = Math.max(razao(area, capsula), razao(contorno(area), capsula));
+        expect(seVe, `${lado} sobre ${fundo.join()}`).toBeGreaterThan(1.1);
+      }
+      // A isca: no preto, a pílula escura sem contorno tem o tom do véu.
+      if (lado === "on-dark") expect(razao(pilula(veu([0, 0, 0])), veu([0, 0, 0]))).toBeLessThan(1.1);
+    }
   });
 
-  it("antes da primeira amostra, a tinta e o halo são os do tema, e o destaque é a tinta da hora", () => {
+  it("antes da primeira amostra, a tinta, o véu e a pílula são os do tema, e o destaque é a tinta da hora", () => {
     const lado = nome === "claro" ? "on-light" : "on-dark";
     for (const [padrao, fixo] of [
       ["glass-ink", `glass-ink-${lado}`],
       ["glass-halo", `glass-halo-${lado}`],
       ["glass-halo-strong", `glass-halo-strong-${lado}`],
-      ["glass-pill", `pill-${lado}-1`],
+      ["glass-pill-fill", `glass-pill-fill-${lado}`],
+      ["glass-pill-edge", `glass-pill-edge-${lado}`],
     ] as const) {
       expect(cru(tema[padrao]), padrao).toBe(cru(tema[fixo]));
     }
-    expect(declarado(".co-glass-item", "--co-glass-item-accent")).toBe("var(--co-hora-ink)");
+    expect(declarado(".co-glass", "--co-glass-item-accent")).toBe("var(--co-hora-ink)");
     for (let minuto = 0; minuto < 24 * 60; minuto += 15) {
       const { h, c } = hourVars(minuto);
       const { cortada, reduzida } = oklchNosDoisCaminhos(Number(cru(tema["hora-ink-l"])), c, h);
       for (const frente of [cortada, reduzida]) {
-        expect(pior(frente, halo(`glass-halo-strong-${lado}`)), String(minuto)).toBeGreaterThanOrEqual(PISO_TEXTO);
+        expect(pior(frente, halo(`glass-pill-fill-${lado}`)), String(minuto)).toBeGreaterThanOrEqual(PISO_TEXTO);
       }
     }
   });

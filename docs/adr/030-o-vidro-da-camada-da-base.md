@@ -23,7 +23,8 @@ sobre uma foto, sobre texto ou no limite entre o claro e o escuro. A guarda de U
    leitor de tela diz; `shortLabel` é o que se vê, e está contido nele (WCAG 2.5.3).
 2. **A barra de tarefa é a `TaskBar`**, nova: uma ação principal e no máximo uma secundária, por tipo. É a camada do
    ADR-013, agora de vidro, e vai no `tabBar` ou no `actionBar` da `Screen`, que não muda de props.
-3. **O halo garante o piso, e a amostra só escolhe o lado.** Atrás de cada ícone com rótulo há uma área suave na cor
+3. (O halo por item foi revogado pelo adendo 2.9.0: o véu é um só, na peça inteira.) **O halo garante o piso, e a amostra
+   só escolhe o lado.** Atrás de cada ícone com rótulo há uma área suave na cor
    oposta à da tinta, que cobre a faixa inteira. O halo comum (62 % de preto ou 56 % de branco) fecha 4,5:1 sobre
    qualquer fundo; os pisos da conta são 54 % e 46 %. O forte (90 % e 92 %) vale no fundo misto e, sempre, na aba
    ativa, cujo destaque é a cor da hora. O protótipo desenhava o halo como contorno de texto, e entre as letras ficava
@@ -32,13 +33,14 @@ sobre uma foto, sobre texto ou no limite entre o claro e o escuro. A guarda de U
    não cobrir a ponta do vizinho, e, se partes iguais não bastam, cada aba tem a largura do rótulo mais a do halo.
    Com a letra ampliada (`data-tall`), o canto da camada cai de 30 para 20 px: na curva de 30, a quina do rótulo da
    ponta ficava fora do vidro (1,0:1 medido a 200 %).
-4. **A tinta é branca ou preta, uma por item**, a de melhor *pior* contraste nos pontos amostrados. A amostra usa
+4. (Uma por peça, e não por item, desde o adendo 2.9.0.) **A tinta é branca ou preta, uma por item**, a de melhor *pior* contraste nos pontos amostrados. A amostra usa
    `elementFromPoint` e o estilo computado, sem ler pixel. Fundo que não se lê (foto, degradê) vale os dois extremos.
    O intervalo é de 220 ms ou 8 vezes o custo da última passada, o que for maior, e nada se amostra em rolagem rápida:
    só a passada final. Como o halo já garante o piso, uma amostra atrasada muda a estética, e não a leitura.
 5. **O destaque da aba ativa tem luminosidade fixa por fundo** (0,645 no escuro, 0,49 no claro), com o croma e o matiz
    da hora. Assim ele fica a 3:1 da tinta das outras abas a todo minuto: a diferença se vê sem cor, junto com a pílula
    e o `aria-current`. A pílula é pelo **fundo** (38 % de preto no escuro, 10 % no claro), e não pelo tema.
+   (As cores dela mudaram no adendo 2.9.0.)
 6. **O sólido é um conjunto de `--co-glass-solid-*`** que toda pintura do vidro lê primeiro. Os cinco casos só as
    declaram: a prop, `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors` e o `@supports not` com
    as **duas** formas do `backdrop-filter`. O script pergunta à folha se `--co-glass-solid-bg` existe, para a condição
@@ -184,24 +186,47 @@ cápsula parte de onde está; com menos movimento, ou com a ação empilhada, mu
 **3. A pílula saltava** 53 px (390) e 250 px (1440) quando a aba mudava no meio da volta, e 159 e 749 px quando o dedo a
 pegava. Agora ela parte do ponto do caminho, e a diferença até o dedo some em 160 ms.
 
-**4. O halo se via como caixa, e piscava.**
-- Na aba ativa sobre fundo claro, o branco a 92 % abria uma caixa clara dentro da pílula cinza, que no protótipo é
-  contínua. O halo da ativa passa a ser `rgb(242 242 242 / 0.97)`: o mais perto da cor da pílula em que o destaque ainda
-  passa em 4,5:1 a todo minuto. O tom exato da pílula (229) daria 4,12:1.
-- Com texto rolando por baixo, a amostra liga e desliga o halo forte a cada linha: 8 trocas em 110 px, de uma vez. O
-  halo comum agora fica, e o que falta para o forte é uma camada por cima, que esmaece em 160 ms. O comum já dá 4,5:1
-  sozinho, e por isso qualquer ponto do caminho passa. A tinta continua sem transição.
+**4. O halo se via como caixa, e piscava.** Sobre tom médio, foto e listras, cada ícone com rótulo ficava num azulejo
+separado do vidro; na aba ativa, o branco a 92 % abria outro dentro da pílula. Com texto rolando por baixo, a amostra
+ligava e desligava o halo forte a cada linha: 8 trocas em 110 px. O limiar do forte somava uma folga de 1,8 vez para o
+que a amostra não vê, e por isso ligava até no cinza liso, onde a tinta preta já dá mais de 6:1.
+
+Duas saídas foram montadas e medidas por pixel nos mesmos seis fundos, com a amostra em dia e com a tinta trocada:
+
+| | Pior contraste | Medidas abaixo do piso |
+|---|---|---|
+| A: halo que segue a letra e o desenho, com os valores do protótipo | 1,0:1 | 134 de 264 |
+| A reforçada: nove sombras, até 12 px de desfoque | 1,0:1 | 141 de 264 |
+| B: véu contínuo na peça inteira | 4,91:1 | 0 de 1.056, nos dois motores e a 390 e 1440 px |
+
+A variante A não fecha: entre as letras sobra fundo cru, e reforçá-la até perto do piso devolve a mancha em volta de cada item.
+**Ficou a variante B.**
+
+- **O véu é um só na peça inteira** (a cápsula, a ação ao lado, a barra de tarefa), com a força do halo comum: 56 % de
+  branco ou 62 % de preto. Ele sozinho fecha 4,5:1 sobre qualquer fundo, então o halo forte deixou de existir, e com
+  ele o limiar e a piscada. O vidro fica menos transparente que o do protótipo: é o preço do piso.
+- **A tinta é uma por peça**, pelo pior ponto de todos os itens dela. Duas tintas na mesma cápsula pediriam dois véus, e
+  a emenda entre eles apareceria.
+- **A pílula é quase opaca** (`glass-pill-fill`), porque o destaque é a cor da hora e só passa em 4,5:1 sobre ela. Um
+  contorno (`glass-pill-edge`) a mostra quando o fundo tem o tom dela.
+- **A aba só acende quando a pílula a cobre**, na troca e no arrasto. Antes, ela acendia no toque e levava um fundo só
+  dela enquanto a pílula vinha: o azulejo voltava por cerca de 200 ms. O `aria-current` e o `onChange` não esperam.
+- **Nenhum rótulo tem fundo próprio.** Na aba acesa, quem o cobre é a pílula, e ela cresce com a letra: a aba tem 4 px de
+  respiro em cima e embaixo, o que só muda a altura com a letra ampliada, e aí o canto dela cai para 12 px. Sem isso, a
+  200 %, a quina do rótulo saía da pílula (2,6:1) ou caía no contorno dela (3,2:1). O aperto `halo` do arranjo saiu, porque não há mais esfumado que toque o vizinho.
+
+`glass-tint`, `glass-pill` e `pill-on-*-1` ficam sem uso até a próxima versão maior, para não quebrar quem os lê.
 
 **A exceção ao "só `transform` e `opacity`".** A largura da janela de vidro e a da aba atual animam, e é layout a cada
 quadro. Escalar a cápsula deformaria o canto e o fio de luz, e recortá-la com `clip-path` cortaria a sombra. A camada
 está fora do fluxo e nada do conteúdo se move com ela. O custo, com a CPU do Chromium 4 vezes mais lenta: cerca de 10 ms
 de layout somados nos 420 ms, perto do que o encolher já custava. No toque que abre, a amostra do fundo espera a cápsula
-chegar: lida na largada, ela somava 50 ms ao primeiro quadro, nas mesmas condições. O deslize das abas, a pílula e o
-halo animam só `transform` e `opacity`.
+chegar: lida na largada, ela somava 50 ms ao primeiro quadro, nas mesmas condições. O deslize das abas e a
+pílula animam só `transform` e `opacity`.
 
 **Como se prova.** `src/capsula-continua.test.tsx` (as duas pontas, a interrupção, a vigia criada uma vez só),
-`src/molecules/vidro-vigia.test.ts` (a tinta que chega depois), `src/vidro.test.tsx` (a forma do reforço) e
-`src/tokens/contraste.test.ts` (o reforço somado, o caminho entre os dois halos e o halo da ativa, a todo minuto).
+`src/molecules/vidro-vigia.test.ts` (a tinta que chega depois), `src/vidro.test.tsx` (o véu único, sem
+ilha por item) e `src/tokens/contraste.test.ts` (o véu e a pílula sobre qualquer fundo, a todo minuto).
 
 **O que não cobre.** O WebKit do Playwright no Linux diz que aceita `backdrop-filter` e não o pinta, nem numa página
 mínima: o contraste nele foi medido sem o desfoque, que é o caso pior, e a aparência do vidro no Safari só se confere

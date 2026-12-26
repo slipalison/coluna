@@ -517,7 +517,7 @@ Alguns que merecem nota:
 
   Quem mede o contraste na captura liga por `classList`, na `.co-glass-layer`,
   as classes `co-glass-layer--probe-ink` e `co-glass-layer--probe-icon`: elas
-  apagam a tinta e deixam o halo.
+  apagam a tinta e deixam o véu.
 - **As peças da cara do protótipo** ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md)):
   a marca (`Brand`, o hexágono da roda do sol e o nome), a malha (`co-hexmesh`,
   só classe), o ícone em hexágono (`HexIcon`, decorativo), os ícones do trilho

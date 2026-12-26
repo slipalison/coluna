@@ -6,7 +6,7 @@
  */
 import { assentarCapsula, capsulaEmMovimento } from "./vidro-capsula";
 import { amostrador, EM_CRUZ, EM_LINHA } from "./vidro-fundo";
-import { intervaloDaAmostra, lerCor, tintaDoItem, type Escolha, type Tinta } from "./vidro-tinta";
+import { intervaloDaAmostra, escolherTinta, lerCor, type Tinta } from "./vidro-tinta";
 
 /** Enquanto dura a amostra, a camada deixa o ponto passar (`styles.css`). */
 const AMOSTRANDO = "co-glass-layer--sampling";
@@ -42,13 +42,22 @@ export function camadaSolida(camada: HTMLElement): boolean {
 
 const temaEscuro = (camada: HTMLElement) => getComputedStyle(camada).colorScheme.includes("dark");
 
-function escrever(item: HTMLElement, { tinta, misto }: Escolha) {
-  if (item.dataset["ink"] !== tinta) item.dataset["ink"] = tinta;
-  const halo = misto ? "strong" : "soft";
-  if (item.dataset["halo"] !== halo) item.dataset["halo"] = halo;
+/** As luminâncias atrás do ícone e do rótulo. A aba que sumiu na cápsula encolhida não conta. */
+function luzesDoItem(item: Element, luzes: ReturnType<typeof amostrador>): number[] {
+  if (item.getBoundingClientRect().width === 0) return [];
+  const icone = item.querySelector("svg")?.getBoundingClientRect();
+  const rotulo = item.querySelector(".co-glass-label")?.getBoundingClientRect();
+  return [
+    ...(icone ? luzes(icone, 2, 2, EM_CRUZ) : []),
+    ...(rotulo ? luzes(rotulo, 3, 1, EM_LINHA) : []),
+  ];
 }
 
-/** Amostra o fundo de cada item da camada e escreve a tinta dele. */
+/**
+ * Amostra o fundo de cada peça de vidro (a cápsula, a ação, a barra) e escreve a
+ * tinta dela. É UMA por peça, porque o véu é um só: duas tintas na mesma cápsula
+ * pediriam dois véus, e a emenda entre eles apareceria.
+ */
 export function adaptarTinta(camada: HTMLElement): void {
   if (camadaSolida(camada)) return;
   const escuro = temaEscuro(camada);
@@ -58,16 +67,15 @@ export function adaptarTinta(camada: HTMLElement): void {
   try {
     const luzes = amostrador(escuro, daTela);
     // Lê tudo antes de escrever: uma escrita no meio invalidaria o estilo já lido.
-    const escolhas = Array.from(camada.querySelectorAll<HTMLElement>(".co-glass-item")).map((item) => {
-      const icone = item.querySelector("svg")?.getBoundingClientRect();
-      const rotulo = item.querySelector(".co-glass-label")?.getBoundingClientRect();
-      const doIcone = icone ? luzes(icone, 2, 2, EM_CRUZ) : [];
-      const doRotulo = rotulo ? luzes(rotulo, 3, 1, EM_LINHA) : [];
-      return [item, doIcone, doRotulo] as const;
+    const lidas = Array.from(camada.querySelectorAll<HTMLElement>(".co-glass")).map((peca) => {
+      const itens = peca.matches(".co-glass-item") ? [peca] : [...peca.querySelectorAll(".co-glass-item")];
+      return [peca, itens.flatMap((item) => luzesDoItem(item, luzes))] as const;
     });
-    for (const [item, doIcone, doRotulo] of escolhas) {
-      // Item sem largura (a aba que sumiu na cápsula encolhida) fica como estava.
-      if (doRotulo.length > 0) escrever(item, tintaDoItem(doIcone, doRotulo, doTema));
+    for (const [peca, doFundo] of lidas) {
+      // A peça sem item à vista fica como estava.
+      if (doFundo.length === 0) continue;
+      const tinta = escolherTinta(doFundo, doTema);
+      if (peca.dataset["ink"] !== tinta) peca.dataset["ink"] = tinta;
     }
   } finally {
     camada.classList.remove(AMOSTRANDO);
@@ -119,13 +127,12 @@ function quemRolou(alvo: EventTarget | null, camada: HTMLElement): Element | nul
 /**
  * O lugar de cada rótulo na cápsula, da folga ao aperto:
  * - `empilha`: a ação sobe uma linha, e a cápsula fica com a largura inteira;
- * - `aperto` "halo": o rótulo cabe, mas o esfumado do halo tocaria o vizinho;
- * - `aperto` "label": partes iguais não bastam, e cada aba tem a largura do
- *   próprio rótulo.
+ * - `aperto`: partes iguais não bastam, e cada aba tem a largura do próprio
+ *   rótulo.
  */
 export interface Arranjo {
   empilha: boolean;
-  aperto: "halo" | "label" | undefined;
+  aperto: "label" | undefined;
 }
 
 /**
@@ -134,9 +141,8 @@ export interface Arranjo {
  */
 export const ALTURA_DO_ITEM_NO_CANTO = 42;
 
-/** O halo passa 6px de cada lado do rótulo, e o esfumado mais 6px. */
-const HALO = 12;
-const HALO_ESFUMADO = 24;
+/** O respiro da pílula: 6px de cada lado do rótulo. Com menos, a quina dele sai do canto. */
+const RESPIRO_DA_PILULA = 12;
 
 export function arranjar(larguraDaCamada: number, larguraDaAcao: number, rotulos: readonly number[]): Arranjo {
   if (rotulos.length === 0) return { empilha: false, aperto: undefined };
@@ -145,10 +151,9 @@ export function arranjar(larguraDaCamada: number, larguraDaAcao: number, rotulos
   const maior = Math.max(...rotulos);
   const parte = (largura: number) => (largura - RESPIRO) / rotulos.length;
   const aoLado = parte(larguraDaCamada - (larguraDaAcao === 0 ? 0 : larguraDaAcao + VAO));
-  const empilha = larguraDaAcao > 0 && maior + HALO > aoLado;
+  const empilha = larguraDaAcao > 0 && maior + RESPIRO_DA_PILULA > aoLado;
   const porAba = empilha ? parte(larguraDaCamada) : aoLado;
-  if (maior + HALO > porAba) return { empilha, aperto: "label" };
-  return { empilha, aperto: maior + HALO_ESFUMADO > porAba ? "halo" : undefined };
+  return { empilha, aperto: maior + RESPIRO_DA_PILULA > porAba ? "label" : undefined };
 }
 
 /**
@@ -270,7 +275,7 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
 
   const amostrar = () => {
     // Com a medida em curso a tinta já foi lida: trocá-la agora faria a guarda
-    // comparar a de antes com o halo de depois. A amostra espera a vez.
+    // comparar a de antes com o véu de depois. A amostra espera a vez.
     // E no meio do caminho da cápsula cada aba está de passagem: a tinta certa é
     // a da chegada.
     if (capsulaEmMovimento(camada) || EM_MEDIDA.some((classe) => camada.classList.contains(classe))) {

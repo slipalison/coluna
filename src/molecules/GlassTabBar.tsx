@@ -15,7 +15,7 @@ interface GlassTabBarProps<T extends string> {
   className?: string | undefined;
 }
 
-/** O ícone cheio de 24px e o rótulo de 11px, sobre o halo dos dois. */
+/** O ícone cheio de 24px e o rótulo de 11px, sobre o véu da peça. */
 export function GlassInk({ icon, label }: Readonly<{ icon: TabItem<string>["icon"]; label: string }>) {
   return (
     <span className="co-glass-ink">
