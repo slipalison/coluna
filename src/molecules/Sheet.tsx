@@ -158,6 +158,29 @@ function despedir(camada: HTMLElement | null, guardar: (saida: FolhaDeSaida | nu
 }
 
 /**
+ * Foca sem que o navegador role a página atrás do alvo: a folha ainda está
+ * embaixo da tela, a caminho, e é ele que vem até o lugar. Só rola o que está
+ * DENTRO dela, para um alvo no meio de um corpo comprido ficar à vista.
+ */
+function focarNaFolha(alvo: HTMLElement, painel: HTMLElement) {
+  alvo.focus({ preventScroll: true });
+  for (let caixa = alvo.parentElement; caixa !== null && caixa !== painel; caixa = caixa.parentElement) {
+    if (caixa.scrollHeight > caixa.clientHeight) mostrarNaCaixa(alvo, caixa);
+  }
+}
+
+/** Rola a caixa o mínimo para o alvo aparecer, com a folga do `scroll-padding` dela. */
+function mostrarNaCaixa(alvo: HTMLElement, caixa: HTMLElement) {
+  const [a, c, estilo] = [alvo.getBoundingClientRect(), caixa.getBoundingClientRect(), getComputedStyle(caixa)];
+  const falta = {
+    acima: c.top + (Number.parseFloat(estilo.scrollPaddingTop) || 0) - a.top,
+    abaixo: a.bottom - c.bottom + (Number.parseFloat(estilo.scrollPaddingBottom) || 0),
+  };
+  if (falta.acima > 0) caixa.scrollTop -= falta.acima;
+  else if (falta.abaixo > 0) caixa.scrollTop += Math.min(falta.abaixo, -falta.acima);
+}
+
+/**
  * O painel que abre por cima (telefone) ou por dentro (desktop).
  *
  * Um componente só para os dois, e não dois componentes, porque é o MESMO
@@ -242,7 +265,10 @@ export function Sheet({
       initialFocus === "first-field"
         ? corpo.current?.querySelector<HTMLElement>(CAMPOS)
         : initialFocus?.current;
-    (alvo ?? painel.current)?.focus();
+    const destino = alvo ?? painel.current;
+    // Em `inline` a folha está no fluxo, e rolar até ela é o que a mostra.
+    if (sobreposto && destino && painel.current) focarNaFolha(destino, painel.current);
+    else destino?.focus();
 
     return () => {
       quemAbriu.current?.focus();

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { StrictMode, useState } from "react";
-import { describe, expect, it } from "vitest";
+import { StrictMode, useRef, useState } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { Deck } from "./molecules/Deck";
 import { Sheet } from "./molecules/Sheet";
 import { Toast } from "./molecules/Toast";
@@ -97,6 +97,45 @@ describe("a folha sai como entrou", () => {
       { transform: "translateY(310px)", opacity: "1" },
       { transform: "none", opacity: 1 },
     ]);
+  });
+
+  describe("o foco que entra na folha ainda embaixo da tela", () => {
+    function ComCampo({ mode }: Readonly<{ mode?: "inline" }>) {
+      const campo = useRef<HTMLInputElement>(null);
+      return (
+        <Sheet open onClose={() => undefined} title="Trocar por" initialFocus={campo} {...(mode ? { mode } : {})}>
+          <input ref={campo} aria-label="Buscar" />
+        </Sheet>
+      );
+    }
+    /** O corpo mostra de 100 a 400 e já rolou 50; o campo está em `topo`, com 44 de altura. */
+    function abrirCom(topo: number, mode?: "inline") {
+      vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+        return this.matches(".co-sheet__body") ? 900 : 0;
+      });
+      let rolado = 50;
+      vi.spyOn(Element.prototype, "scrollTop", "get").mockImplementation(() => rolado);
+      vi.spyOn(Element.prototype, "scrollTop", "set").mockImplementation((v) => {
+        rolado = v;
+      });
+      relogio.caixa = (e) => (e.matches("input") ? new DOMRect(0, topo, 300, 44) : new DOMRect(0, 100, 390, 300));
+      const focar = vi.spyOn(HTMLElement.prototype, "focus");
+      render(<ComCampo {...(mode ? { mode } : {})} />);
+      expect(screen.getByLabelText("Buscar")).toHaveFocus();
+      return { opcoes: focar.mock.calls.at(-1)?.[0], rolado };
+    }
+
+    it.each([
+      ["à vista, nada rola", 120, 50],
+      ["abaixo do corpo, ele rola até o campo caber", 500, 194],
+      ["acima dele, volta até o campo", 80, 30],
+    ])("%s, e a página nunca", (_, topo, esperado) => {
+      expect(abrirCom(topo)).toEqual({ opcoes: { preventScroll: true }, rolado: esperado });
+    });
+
+    it("em `inline` a folha está no fluxo, e o navegador rola até ela como antes", () => {
+      expect(abrirCom(500, "inline")).toEqual({ opcoes: undefined, rolado: 50 });
+    });
   });
 
   it("desmontada inteira por quem consome, também sai andando", async () => {

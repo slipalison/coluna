@@ -37,8 +37,12 @@ caminho da saída: subia 16 px esmaecendo, e não do rodapé.
    Numa troca nova com um card ainda saindo, a fileira anda inteira: os três na mesma distância, duração e curva. Antes,
    dois toques a 60 ms punham um card sobre o outro em até 126 px.
 6. **Só `transform` e `opacity`, com os tokens da casa**: `slow` com `settle` ao entrar, `base` com `exit` ao sair.
-7. **Com menos movimento ninguém anda**: a peça esmaece em 120 ms (`--co-duration-reduced`).
-8. **Nenhum estilo injetado** (ADR-024): `element.animate()`, atributo e classe.
+7. **O foco entra sem rolar a página** (`preventScroll`): ele vai para a folha enquanto ela ainda está embaixo da tela, e
+   um navegador que rola até o alvo move o que está atrás. Medido com a folha na moldura (`position="absolute"`): sem isso
+   a página pulava até 549 px no Chromium e 173 no WebKit. Na tela inteira (`fixed`) nenhum dos dois a movia. Só o corpo
+   da folha rola, o mínimo para o campo ficar à vista. Em `inline`, no fluxo, continua como era.
+8. **Com menos movimento ninguém anda**: a peça esmaece em 120 ms (`--co-duration-reduced`).
+9. **Nenhum estilo injetado** (ADR-024): `element.animate()`, atributo e classe.
 
 O aviso `position="static"` não tem saída: ele está no fluxo, e a cópia empurraria a página.
 
@@ -59,4 +63,8 @@ máximo 0,1 px na folha do WebKit), com nenhum resto no documento e nenhum erro 
 ## O que não cobre
 
 - O WebKit do Playwright não é o Safari do iPhone. A fluidez no aparelho é conferida nele.
+- O teclado do iPhone. Com `preventScroll` a página não rola atrás do campo, mas quem abre o teclado e decide o quanto a
+  tela sobe é o iOS, e isso só se vê no aparelho.
+- Com a folha na moldura e o foco num campo que nasce abaixo da tela, o WebKit ainda rola a página até o cursor (162 px
+  na medida), mesmo com `preventScroll`: é o recorte `overflow: clip` da camada, e trocá-lo faz a moldura rolar.
 - A `Sheet` `inline` e a troca de painel das `Tabs` continuam sem movimento.
