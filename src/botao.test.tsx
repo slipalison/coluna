@@ -65,6 +65,8 @@ describe("a altura do botão, na folha", () => {
       '.co-text[data-variant="title-lg"]',
       // O título do cabeçalho e o número grande do protótipo (ADR-027).
       ".co-screen-header .co-screen-header__title",
+      // O recuo que põe o título na linha do voltar acompanha a letra dele (ADR-033).
+      ".co-screen-header > .co-screen-header__back + .co-screen-header__body:not(:has(> .co-screen-header__eyebrow))",
       '.co-stat[data-size="display"] .co-stat__number',
       ".co-button",
       '.co-button[data-size="lg"]',
