@@ -16,6 +16,7 @@ import { Stack } from "./atoms/Stack";
 import { Surface } from "./atoms/Surface";
 import { Text } from "./atoms/Text";
 import { VisuallyHidden } from "./atoms/VisuallyHidden";
+import { ChoiceCard } from "./molecules/ChoiceCard";
 import { Diff } from "./molecules/Diff";
 import { Disclosure } from "./molecules/Disclosure";
 import { EmptyState } from "./molecules/EmptyState";
@@ -53,6 +54,7 @@ const CASOS: [nome: string, elemento: React.ReactElement, classeDoSistema: strin
   ["Grid", <Grid className="x" key="g" />, "co-grid"],
   ["Surface", <Surface className="x" key="u" />, "co-surface"],
   ["Activity", <Activity className="x" key="ac" />, "co-activity"],
+  ["ChoiceCard", <ChoiceCard className="x" key="cc" title="a" selected={false} onSelect={() => {}} />, "co-choice"],
   ["StatusLine", <StatusLine className="x" key="sln">Guardado</StatusLine>, "co-status-line"],
   ["Badge", <Badge className="x" key="b">TACO</Badge>, "co-badge"],
   ["Button", <Button className="x" key="bt">ok</Button>, "co-button"],

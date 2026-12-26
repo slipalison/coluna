@@ -75,6 +75,8 @@ export { DayLine } from "./molecules/DayLine";
 export type { DayLineEffect, DayLineInterval, DayLineItem, DayLineProps } from "./molecules/DayLine";
 export { Diff } from "./molecules/Diff";
 export type { DiffProps } from "./molecules/Diff";
+export { ChoiceCard } from "./molecules/ChoiceCard";
+export type { ChoiceCardProps } from "./molecules/ChoiceCard";
 export { Deck } from "./molecules/Deck";
 export type { DeckProps } from "./molecules/Deck";
 export { Disclosure } from "./molecules/Disclosure";

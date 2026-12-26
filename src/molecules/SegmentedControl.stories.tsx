@@ -194,3 +194,16 @@ export const NomePorOpção: Story = {
     );
   },
 };
+
+/** Com a letra de corpo, para a escolha que é o assunto da tela. */
+export const LetraDeCorpo: Story = {
+  name: "Com a letra de corpo",
+  render: () => {
+    const [valor, definir] = useState("");
+    return (
+      <A320>
+        <SegmentedControl legend full size="lg" label="Refeições por dia" options={REFEICOES} value={valor} onChange={definir} />
+      </A320>
+    );
+  },
+};

@@ -24,3 +24,11 @@ em nada vê o mesmo desenho.
 4. **O interruptor não se mexe ao virar.** O lugar do estado tem a largura do maior dos dois textos. Era a única mudança de
    largura numa linha que se toca. Apertado (letra no dobro a 320 px), o estado e o trilho descem juntos; antes o rótulo
    quebrava em sílabas. `describedBy` soma um texto de fora à nota.
+5. **A escolha grande.** `ChoiceCard` é uma opção de rádio com caixa própria: hexágono, nome e frase, ou o número grande.
+   Mora no `RadioGroup`, que já dá o Tab único e as setas, com `layout="cards"` ou `layout="tiles"`. Marcada, muda o
+   contorno, o fundo e o visto; nenhum tamanho muda. A marca é redonda, como o [ADR-007](007-a-marca-de-escolha-diz-quantas.md)
+   manda. O protótipo a desenha em hexágono; trocar é decisão do dono, e vale para a `ListRow` também.
+6. **Uma borda por formulário.** `align="edge"` no `Group` e no `RadioGroup` põe o rótulo, a nota e o erro na borda onde o
+   `Field` põe os dele. O recuo de 4 px continua sendo o padrão, para a tela de listas.
+7. **`size="lg"` no `SegmentedControl`**: as opções a 17 px, e a conta das fileiras acompanha a letra. O contorno já passava
+   em 3:1.
