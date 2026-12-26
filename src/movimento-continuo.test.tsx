@@ -208,6 +208,27 @@ describe("o carrossel troca os dois cards juntos", () => {
     expect(dois).toHaveAttribute("data-leaving", "true");
   });
 
+  it("trocado de novo com um card ainda saindo, a fileira anda inteira: a distância entre eles não muda", () => {
+    render(<Tela />);
+    seta("Próximo card");
+    const [um, dois, tres] = cards();
+    um.style.transform = "matrix(1, 0, 0, 1, -100, 0)";
+    dois.style.transform = "matrix(1, 0, 0, 1, 302, 0)";
+    seta("Próximo card");
+    const caminho = relogio.pedidos.slice(2).map((p) => [p.alvo, ...p.quadros.map((q) => Number.parseFloat(String(q.transform).slice(11)))] as const);
+    expect(caminho).toEqual([
+      [dois, 302, -402],
+      [tres, 704, 0],
+      [um, -100, -804],
+    ]);
+    const passos = relogio.pedidos.slice(2).map((p) => [p.opcoes.duration, p.opcoes.easing]);
+    expect(new Set(passos.map(String)).size, "a mesma duração e a mesma curva").toBe(1);
+    expect(um).toHaveAttribute("data-leaving", "true");
+    relogio.terminar(...relogio.pedidos);
+    expect([um, dois].some((card) => card.hasAttribute("data-leaving"))).toBe(false);
+    expect(document.querySelector("[data-moving]")).toBeNull();
+  });
+
   it("solto além do limiar, o card segue de onde o dedo o deixou, com o giro", () => {
     render(<Tela />);
     const [um, dois] = cards();

@@ -32,6 +32,8 @@ caminho da saída: subia 16 px esmaecendo, e não do rodapé.
    desfeita. Fechada no meio da entrada, a folha desce dali; reaberta no meio da saída, sobe dali.
 5. **No `Deck`, os dois cards andam juntos**, com 12 px de vão. O que sai continua `hidden` e só volta à vista pelo
    caminho. Solto além do limiar, segue de onde o dedo o deixou, com o giro; pego no meio da troca, segue o dedo.
+   Numa troca nova com um card ainda saindo, a fileira anda inteira: os três na mesma distância, duração e curva. Antes,
+   dois toques a 60 ms punham um card sobre o outro em até 126 px.
 6. **Só `transform` e `opacity`, com os tokens da casa**: `slow` com `settle` ao entrar, `base` com `exit` ao sair.
 7. **Com menos movimento ninguém anda**: a peça esmaece em 120 ms (`--co-duration-reduced`).
 8. **Nenhum estilo injetado** (ADR-024): `element.animate()`, atributo e classe.

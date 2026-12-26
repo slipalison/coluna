@@ -4,7 +4,9 @@
  * volta à vista só pelo caminho, sem leitor de tela, sem foco e sem toque.
  *
  * Tudo parte de onde a tela mostra: solto no meio de um arrasto, o card segue
- * de onde o dedo o deixou; trocado de novo no meio da troca, volta dali.
+ * de onde o dedo o deixou; trocado de novo no meio da troca, volta dali. E a
+ * fileira é rígida: numa troca nova, o card que ainda saía da anterior anda
+ * junto, na mesma distância, e nenhum passa por cima do outro.
  */
 import { cancelar, milissegundos, movimentoReduzido, podeAnimar, tokenDeMovimento } from "./movimento";
 
@@ -76,10 +78,16 @@ export function trocarCard({ janela, sai, entra, sentido, solto }: Troca): void 
     return;
   }
   const passo = sentido * (largura + VAO);
+  const jaSaiam = Array.from(janela.querySelectorAll<HTMLElement>(":scope > [data-leaving]"))
+    .filter((card) => card !== sai && card !== entra)
+    .map((card) => ({ card, de: deslocamento(card) }));
   mostrarSaindo(janela, sai);
   const deSai = solto?.dx ?? deslocamento(sai);
   const deEntra = voltava ? deslocamento(entra) : deSai + passo;
   if (voltava) esconder(janela, entra);
   andar(sai, `translateX(${deSai}px) rotate(${solto?.giro ?? 0}deg)`, `translateX(${-passo}px) rotate(0deg)`, () => esconder(janela, sai));
   andar(entra, `translateX(${deEntra}px)`, "translateX(0px)", () => undefined);
+  for (const { card, de } of jaSaiam) {
+    andar(card, `translateX(${de}px)`, `translateX(${de - passo - deSai}px)`, () => esconder(janela, card));
+  }
 }
