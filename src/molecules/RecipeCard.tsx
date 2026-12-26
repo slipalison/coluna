@@ -1,4 +1,4 @@
-import type { MouseEventHandler } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { Text } from "../atoms/Text";
 import { Legend } from "./Legend";
 import { PlateArt, type PlateSlice } from "./Plate";
@@ -20,6 +20,17 @@ export interface RecipeCardProps {
   time: string;
   /** A origem: "À mão", "Com a IA". */
   origin: string;
+  /**
+   * As refeições em que a receita está, escritas: "Café da manhã e lanche". Sai
+   * numa linha própria, depois da medida.
+   */
+  meals?: string | undefined;
+  /**
+   * Os selos da receita, cada um um `Badge` com o que ele diz em texto
+   * ("Combina com o seu estilo", "Conferido em parte"). Não são ações: o cartão
+   * inteiro já é uma.
+   */
+  badges?: ReactNode;
   /** Abre a receita por link. Com `href`, o cartão é um `<a>`. */
   href?: string | undefined;
   /** Abre a receita por ação. Sem `href`, o cartão é um `<button>`. */
@@ -51,6 +62,8 @@ export function RecipeCard({
   kcal,
   time,
   origin,
+  meals,
+  badges,
   href,
   onSelect,
   headingLevel = 3,
@@ -82,6 +95,11 @@ export function RecipeCard({
           </Text>{" "}
           kcal · {time} · {origin}
         </Text>
+        {meals ? (
+          <Text as="p" className="co-recipe-card__meals" variant="footnote" tone="secondary">
+            {meals}
+          </Text>
+        ) : null}
         <Text as="p" className="co-recipe-card__summary" variant="footnote" tone="secondary">
           {summary}
         </Text>
@@ -90,6 +108,7 @@ export function RecipeCard({
           label={`Prato de ${title}`}
           items={slices.map((s) => ({ label: s.label, tone: s.group, swatch: "hex" as const }))}
         />
+        {badges ? <div className="co-recipe-card__badges">{badges}</div> : null}
       </div>
     </article>
   );

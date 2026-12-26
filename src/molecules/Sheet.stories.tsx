@@ -606,3 +606,20 @@ export const ConfirmacaoEscuro: Story = {
   globals: { tema: "dark" },
   render: () => <ConfirmarApagar />,
 };
+
+/** Botões de rótulo comprido no rodapé, um embaixo do outro, na largura da folha. */
+export const RodapeEmpilhado: Story = {
+  name: "Rodapé empilhado",
+  args: {
+    title: "Descartar o rascunho?",
+    mode: "inline",
+    footerLayout: "stack",
+    footer: (
+      <>
+        <Button variant="danger">Descartar o que escrevi</Button>
+        <Button variant="secondary">Manter e voltar à receita</Button>
+      </>
+    ),
+    children: <Text>A receita que você começou some deste aparelho.</Text>,
+  },
+};

@@ -4,7 +4,8 @@
  * `ruler`, `leaf`, `calculator`, `shield-check`, `key-round`, `arrow-left`,
  * `log-out`, `utensils-crossed`, `chart-line`, `palette`, `copy`, `mail`,
  * `server`, `sparkles`, `lock-keyhole`, `rotate-ccw`, `search-x`,
- * `arrow-right-left`, `dumbbell`, `layers` e `layout-grid` são do Lucide 0.460
+ * `arrow-right-left`, `dumbbell`, `layers`, `layout-grid`,
+ * `sliders-horizontal` e `list-filter` são do Lucide 0.460
  * (https://lucide.dev), e os cheios (`fill-*`) foram desenhados para o Basalto
  * sobre a mesma grade, ISC: Copyright (c)
  * 2013-2022 Cole Bemis (Feather, MIT) e Copyright (c) 2022 os autores do
@@ -90,6 +91,8 @@ export type IconName =
   | "dumbbell"
   | "layers"
   | "layout-grid"
+  | "sliders-horizontal"
+  | "list-filter"
   // Os cheios da camada de vidro (ADR-027).
   | "fill-hoje"
   | "fill-livro"
@@ -221,6 +224,8 @@ const CAMINHOS: Record<IconName, string | readonly Parte[]> = {
     "M14.4 14.4L9.6 9.6M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829zM21.5 21.5l-1.4-1.4M3.9 3.9L2.5 2.5M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z",
   "layers":
     "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83ZM22 17.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65",
+  "sliders-horizontal": "M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4",
+  "list-filter": "M3 6h18M7 12h10M10 18h4",
   "layout-grid":
     "M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1z",
   // Os cheios da camada de vidro, de `prototipo/tools/icons/fill-*.svg`.

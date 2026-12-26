@@ -44,3 +44,17 @@ em nada vê o mesmo desenho.
 11. **A conta passo a passo.** `numbered` no `Reckoning` é uma lista ordenada com o número no hexágono; `size="body"` põe a
     parcela a 17 px. O número da direita desce inteiro quando a palavra mais longa do rótulo não cabe com ele, como a
     `MacroBar` já fazia desde a 2.8.1.
+12. **Os lugares que faltavam.** `footerLayout="stack"` no `Sheet` dá a cada botão do rodapé a largura da folha;
+    `meals` e `badges` no `RecipeCard` dizem em que refeições a receita está e o que ela é, em texto, sem virar outro alvo
+    dentro do cartão. Os ícones `sliders-horizontal` e `list-filter` entram no conjunto.
+
+## O que não muda
+
+Sem as props novas, o DOM de `Group`, `SegmentedControl`, `ScreenHeader`, `Reckoning`, `Sheet` e `RecipeCard` é o da 2.8.1,
+salvo a classe do número da conta. O `Switch` ganhou um `span` em volta do estado e do trilho.
+
+## Como se prova
+
+`src/espera-e-estado.test.tsx`, `src/linha-e-interruptor.test.tsx`, `src/escolha-grande.test.tsx`,
+`src/cabecalho-e-conta.test.tsx` e `src/folha-e-cartao.test.tsx`: papel, nome, teclado, axe, e a forma antiga sem as props.
+A CSP, a letra e a classe externa entram nos testes de tabela que já existiam.

@@ -3856,6 +3856,8 @@ button.co-chip {
   border-top: var(--co-border-width) solid var(--co-line);
 }
 
+.co-sheet__footer[data-layout="stack"] { flex-direction: column; align-items: stretch; }
+
 /* ----------------------------------------------------------------- trilho --- */
 
 .co-rail {
@@ -4337,6 +4339,21 @@ fieldset.co-nav-list {
 }
 
 .co-recipe-card__legend { margin-top: var(--co-space-4); }
+
+/* Os selos quebram a fileira, e um selo comprido quebra a linha dele: no cartão
+ * estreito com letra ampliada, nenhum passa da borda. */
+.co-recipe-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--co-space-6);
+  margin-top: var(--co-space-4);
+}
+
+.co-recipe-card__badges > .co-badge {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 /* ------------------------------------------------------- aviso passageiro --- */
 

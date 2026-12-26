@@ -54,6 +54,12 @@ export interface SheetProps {
   /** A faixa de ações no rodapé do painel. */
   footer?: ReactNode;
   /**
+   * Como o `footer` arruma o que recebe: lado a lado (`row`, o padrão) ou um
+   * embaixo do outro, cada um na largura da folha (`stack`), para botões com
+   * rótulo comprido.
+   */
+  footerLayout?: "row" | "stack";
+  /**
    * Onde o foco pousa ao abrir. Sem isso, pousa no próprio painel, e o leitor
    * de tela lê o título.
    *
@@ -223,6 +229,7 @@ export function Sheet({
   position = "fixed",
   size = "auto",
   footer,
+  footerLayout = "row",
   initialFocus,
   className,
 }: SheetProps) {
@@ -346,7 +353,11 @@ export function Sheet({
         {children}
       </div>
 
-      {footer ? <div className="co-sheet__footer">{footer}</div> : null}
+      {footer ? (
+        <div className="co-sheet__footer" data-layout={footerLayout === "row" ? undefined : footerLayout}>
+          {footer}
+        </div>
+      ) : null}
     </div>
   );
 
