@@ -77,7 +77,11 @@ describe("o tamanho do aviso", () => {
   });
 
   it("a linha não passa de 80 caracteres, e o corpo encolhe em vez de vazar", () => {
-    expect(regra(".co-notice__body")).toMatchObject({ "min-width": "0", "max-width": "64ch" });
+    expect(regra(".co-notice__body")).toMatchObject({ "min-width": "0" });
+    // O limite é do TEXTO, na letra dele. No contêiner, `ch` é o da letra herdada,
+    // e a nota de 14px passava de 80 (medido no navegador, ADR-031).
+    expect(regra(".co-notice__body > .co-text")).toEqual({ "max-width": "52ch" });
+    expect(regra(".co-notice__body")).not.toHaveProperty("max-width");
   });
 });
 

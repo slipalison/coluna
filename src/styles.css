@@ -1787,15 +1787,18 @@ div.co-sheet-overlay {
   padding-top: calc((var(--co-text-17) * var(--co-leading-normal) - 20px) / 2);
 }
 
-/* A linha para antes dos 80 caracteres (o piso), num cartão largo também. */
 .co-notice__body {
   display: flex;
   flex-direction: column;
   gap: var(--co-space-4);
   min-width: 0;
-  max-width: 64ch;
   overflow-wrap: break-word;
 }
+
+/* A linha para antes dos 80 caracteres (o piso), num cartão largo também. A
+ * medida é no TEXTO, na letra dele: 1ch é a largura do "0", maior que a da letra
+ * média, e 52ch dão perto de 72 caracteres (ADR-031). */
+.co-notice__body > .co-text { max-width: 52ch; }
 
 .co-notice__content {
   display: flex;

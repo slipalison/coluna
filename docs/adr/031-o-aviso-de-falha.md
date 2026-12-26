@@ -24,7 +24,10 @@ lê que deu certo. Três cartões do Basalto pediram o tom.
    sendo o padrão.
 4. **`action`** é o lugar do "Tentar de novo". Com ela, a região viva passa a ser só o texto: um botão dentro do
    `role="status"` seria lido junto da falha.
-5. **A linha para em 64ch**, menos de 80 caracteres, em qualquer tom.
+5. **A linha para em 52ch, no próprio texto**, menos de 80 caracteres em qualquer tom e tamanho. O `ch` é a largura do
+   "0", maior que a da letra média: medida no navegador, a 1440 px, a linha mais cheia tem 73 caracteres na nota de 14 px
+   e no corpo de 17 px. O primeiro desenho punha 64ch no contêiner, onde o `ch` é o da letra herdada, e a linha chegava a
+   101 caracteres na nota e a 83 no corpo.
 
 ## O que não muda
 
