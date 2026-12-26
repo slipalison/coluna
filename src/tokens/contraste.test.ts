@@ -242,6 +242,13 @@ describe.each(TEMAS)("a pedra no tema %s", (_nome, tema) => {
     }
   });
 
+  it.each(["warn-soft", "bad-soft", "ok-soft"])("sobre %s, o limite do botão do aviso e o anel de foco passam em 3:1", (suave) => {
+    for (const frente of ["control", "focus"]) {
+      const r = razao(valor(frente), valor(suave));
+      expect(r, `${frente} sobre ${suave} deu ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(PISO_DESENHO);
+    }
+  });
+
   it("surface-3 segura o que mora nele: a tinta e a tinta 2 (o ligado do botão-ícone) e o anel de foco", () => {
     for (const [frente, piso] of [
       ["ink", PISO_TEXTO],

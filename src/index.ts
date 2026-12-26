@@ -96,7 +96,7 @@ export type { MacroSplitProps } from "./molecules/MacroSplit";
 export { NavList } from "./molecules/NavList";
 export type { NavListItem, NavListProps } from "./molecules/NavList";
 export { Notice } from "./molecules/Notice";
-export type { NoticeProps } from "./molecules/Notice";
+export type { NoticeProps, NoticeTone } from "./molecules/Notice";
 export { Plate } from "./molecules/Plate";
 export type { PlateGroup, PlateProps, PlateSlice } from "./molecules/Plate";
 export { PageHeader } from "./molecules/PageHeader";

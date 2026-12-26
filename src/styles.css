@@ -1754,11 +1754,10 @@ div.co-sheet-overlay {
 /* ------------------------------------------------------------------ aviso --- */
 
 /*
- * Aviso INFORMA, nunca bloqueia (ADR-006 do Basalto). Por isso ele não tem
- * variante "erro" com fundo vermelho e não tem botão de fechar obrigatório:
- * é um bloco de texto com a conta aberta, sobre um fundo rebaixado, com o
- * ícone e o título. Sem barra colorida na lateral: a identidade a recusa
- * (ADR-022); o sinal é o ícone, o título e o fundo, e não só a cor.
+ * Aviso INFORMA, nunca bloqueia (ADR-006 do Basalto): não tem botão de fechar
+ * obrigatório. É um bloco de texto sobre um fundo rebaixado, com o ícone. Sem
+ * barra colorida na lateral: a identidade a recusa (ADR-022); o sinal do tom é
+ * o desenho do ícone, a palavra e o fundo, e não só a cor (ADR-031).
  */
 .co-notice {
   display: flex;
@@ -1769,6 +1768,8 @@ div.co-sheet-overlay {
 }
 
 .co-notice[data-tone="status"] { background: var(--co-ok-soft); }
+.co-notice[data-tone="attention"] { background: var(--co-warn-soft); }
+.co-notice[data-tone="error"] { background: var(--co-bad-soft); }
 
 .co-notice__icon {
   flex-shrink: 0;
@@ -1778,11 +1779,37 @@ div.co-sheet-overlay {
 }
 
 .co-notice[data-tone="status"] .co-notice__icon { color: var(--co-ok); }
+.co-notice[data-tone="attention"] .co-notice__icon { color: var(--co-warn); }
+.co-notice[data-tone="error"] .co-notice__icon { color: var(--co-bad); }
 
+/* O ícone de 20px centra na primeira linha da letra de corpo. */
+.co-notice[data-size="body"] .co-notice__icon {
+  padding-top: calc((var(--co-text-17) * var(--co-leading-normal) - 20px) / 2);
+}
+
+/* A linha para antes dos 80 caracteres (o piso), num cartão largo também. */
 .co-notice__body {
   display: flex;
   flex-direction: column;
   gap: var(--co-space-4);
+  min-width: 0;
+  max-width: 64ch;
+  overflow-wrap: break-word;
+}
+
+.co-notice__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--co-space-12);
+  min-width: 0;
+}
+
+/* A ação é da largura dela, e desce para outra linha antes de espremer. */
+.co-notice__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--co-space-8);
 }
 
 /* ------------------------------------------------------------- incremento --- */
