@@ -3873,7 +3873,12 @@ button.co-chip {
   border-top: var(--co-border-width) solid var(--co-line);
 }
 
-.co-sheet__footer[data-layout="stack"] { flex-direction: column; align-items: stretch; }
+/* Uma sobre a outra, as ações têm a distância da `TaskBar`: o dedo erra na vertical. */
+.co-sheet__footer[data-layout="stack"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--co-space-16);
+}
 
 /* ----------------------------------------------------------------- trilho --- */
 

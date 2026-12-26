@@ -27,6 +27,7 @@ describe("o rodapé da folha empilhado", () => {
     expect(Object.fromEntries(bloco('.co-sheet__footer[data-layout="stack"]'))).toEqual({
       "flex-direction": "column",
       "align-items": "stretch",
+      gap: "var(--co-space-16)",
     });
     await semFalha(container);
   });
