@@ -100,9 +100,9 @@ violação, o PR não entra.
   ícone, texto e borda, e entra no nome do card; o card de ação tem o nome da ação e não entra na contagem; lado a lado,
   nenhum card fica `hidden`, e não há setas nem arrasto; o arco feito do `DayDial` tem o disco com o visto e ", feita"
   no nome, e o disco nunca esconde o arco.
-- **O texto sobre o vidro tem halo, e o halo garante o piso** (ADR-030): cada rótulo e ícone da camada de vidro fica
-  sobre uma área na cor oposta à da tinta, que cobre a faixa inteira e fecha 4,5:1 sobre qualquer fundo; a amostra do
-  que passa por baixo só escolhe o lado e a força. A tinta não tem transição. A aba ativa tem `aria-current`, pílula e
+- **O texto sobre o vidro tem um véu, e o véu garante o piso** (ADR-030, adendo 2.9.0): um só na peça inteira, na cor
+  oposta à da tinta, e fecha 4,5:1 sobre qualquer fundo. A tinta e o véu são sempre os do tema: nada olha o que passa por
+  baixo, e nenhuma cor da camada muda ao rolar. Nenhum rótulo tem fundo próprio. A aba ativa tem `aria-current`, pílula e
   3:1 de luminância contra as outras, nunca só a cor. A camada fica sólida nos cinco casos, abre com o foco do teclado,
   e a reserva da tela acompanha a altura dela. Na `TaskBar`, a secundária fica a 16 px da principal, lado a lado e quando
   uma vai sobre a outra: é nela que mora o "Descartar". O arrasto da pílula tem o toque como alternativa (WCAG 2.5.7).

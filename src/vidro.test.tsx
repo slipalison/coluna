@@ -573,17 +573,18 @@ describe("o vidro", () => {
   });
 
   it("o véu é UM na peça inteira: nenhum item tem fundo próprio, e nada liga nem desliga por cima dele", () => {
-    expect(daRegra(".co-glass::before")["background"]).toBe("var(--co-glass-solid-bg, var(--co-glass-item-halo))");
+    expect(daRegra(".co-glass::before")["background"]).toBe("var(--co-glass-solid-bg, var(--co-glass-halo))");
     // Nem o rótulo nem a aba pintam área: na acesa, quem pinta é a pílula.
     const doRotulo = REGRAS.filter((r) => r.seletores.some((s) => /\.co-(glass-ink|glass-label|capsule__item)(\[[^\]]*\])*(::?[\w-]+)?$/.test(s)));
     const pintam = doRotulo.flatMap((r) => r.declaracoes).filter(([p, v]) => /^(background|box-shadow|text-shadow)/.test(p) && !/^(transparent|none)$/.test(v));
     expect(doRotulo.length).toBeGreaterThan(5);
     expect(pintam).toEqual([]);
-    expect(daRegra(".co-capsule__pill")["background"]).toContain("var(--co-glass-item-pill)");
-    // A tinta, o véu e a pílula trocam juntos, e só por peça.
-    const queEscolhe = REGRAS.flatMap((r) => r.seletores).filter((s) => s.includes("data-ink"));
-    expect(queEscolhe).toEqual(['.co-glass[data-ink="light"]', '.co-glass[data-ink="dark"]']);
-    expect(publicada).not.toContain("data-halo");
+    expect(daRegra(".co-capsule__pill")["background"]).toContain("var(--co-glass-pill-fill)");
+    const doDestaque = REGRAS.filter((r) => r.declaracoes.some(([p, v]) => p === "color" && v.includes("--co-glass-accent")));
+    expect(doDestaque.flatMap((r) => r.seletores).every((s) => /aria-current="page"|data-hot/.test(s))).toBe(true);
+    expect(doDestaque).toHaveLength(1);
+    // A tinta, o véu e a pílula são os do tema: nenhum estado da peça troca a cor dela.
+    for (const estado of ["data-ink", "data-halo", "--sampling"]) expect(publicada, estado).not.toContain(estado);
   });
 
   it("o rótulo da acesa fica inteiro na pílula, quina incluída, e ela cresce com a letra", () => {

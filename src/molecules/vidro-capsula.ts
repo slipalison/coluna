@@ -25,9 +25,6 @@ function abertura(camada: HTMLElement, repouso: number): number {
   return percurso.de + (percurso.para - percurso.de) * progresso;
 }
 
-/** A cápsula está no meio do caminho? A amostra da tinta espera ela chegar. */
-export const capsulaEmMovimento = (camada: HTMLElement) => emCurso.has(camada);
-
 /** Leva a cápsula ao fim do caminho na hora: a janela mudou de largura. */
 export function assentarCapsula(camada: HTMLElement): void {
   const percurso = emCurso.get(camada);

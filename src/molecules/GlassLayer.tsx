@@ -27,7 +27,7 @@ export interface ScreenAction {
 interface GlassLayerProps {
   /** Só a cápsula encolhe; a barra de tarefa fica do mesmo tamanho. */
   shrinks: boolean;
-  /** O que está escrito na camada: muda, e ela se mede e se amostra de novo. */
+  /** O que está escrito na camada: muda, e ela se mede de novo. */
   signature: string;
   /** A aba atual: muda, e a cápsula abre. */
   current?: string | undefined;
@@ -77,15 +77,15 @@ export function GlassLayer({
   const abriuEm = useRef(Number.NEGATIVE_INFINITY);
   const comTeclado = useRef(false);
 
-  // O que está escrito mudou, ou a camada virou sólida: a MESMA vigia mede e
-  // amostra de novo, antes da pintura. Remontá-la a cada troca de rótulo zerava
+  // O que está escrito mudou, ou a camada virou sólida: a MESMA vigia mede de
+  // novo, antes da pintura. Remontá-la a cada troca de rótulo zerava
   // a direção da rolagem e tirava a reserva da tela no meio do caminho. Vem
   // antes do efeito que a cria, e por isso não mede duas vezes ao montar.
   useLayoutEffect(() => {
     vigia.current?.trocou();
   }, [signature, solid]);
 
-  // Antes da pintura: o primeiro quadro já sai com a tinta certa.
+  // Antes da pintura: o primeiro quadro já sai com o arranjo certo.
   useLayoutEffect(() => {
     if (camada.current === null) return;
     const nova = vigiarVidro(camada.current, {
@@ -102,18 +102,13 @@ export function GlassLayer({
 
   useLayoutEffect(() => {
     encolher(false);
-    vigia.current?.mudou();
   }, [current]);
 
-  // Primeiro o movimento: a amostra lê o fundo em mais de cem pontos, e no mesmo
-  // quadro do toque ela atrasava a largada. Com a cápsula a caminho, a vigia a
-  // deixa para a chegada; até lá, o véu garante a leitura com a tinta que há.
   const estava = useRef(encolhida);
   useLayoutEffect(() => {
     if (estava.current === encolhida || camada.current === null) return;
     estava.current = encolhida;
     moverCapsula(camada.current);
-    if (!encolhida) vigia.current?.mudou();
   }, [encolhida]);
 
   const abrir = useCallback(() => encolher(false), []);

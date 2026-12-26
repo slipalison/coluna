@@ -90,19 +90,6 @@ describe("a cápsula é uma janela sobre a fileira de abas", () => {
     expect(daCapsula().at(-1)).toEqual(["0 0 290px", "0 0 68px"]);
   });
 
-  it("no toque que abre, a cápsula larga primeiro, e a amostra fica para depois", () => {
-    const criar = vi.spyOn(vigia, "vigiarVidro");
-    render(barra());
-    comMedidas();
-    rolar(100, 400);
-    const dela = criar.mock.results[0]?.value as vigia.Vigia;
-    const [mudou, trocou] = [vi.spyOn(dela, "mudou"), vi.spyOn(dela, "trocou")];
-    mudou.mockImplementation(() => expect(daCapsula(), "já saiu do lugar").toHaveLength(2));
-    rolar(300);
-    expect(mudou).toHaveBeenCalledTimes(1);
-    expect(trocou).not.toHaveBeenCalled();
-  });
-
   it("com menos movimento, ela muda na hora; e a janela que muda de largura a assenta", () => {
     const semMovimento = menosMovimento();
     const { unmount } = render(barra());

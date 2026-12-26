@@ -912,10 +912,9 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     '.co-toast[data-leaving="true"]: none',
     ".co-grain::after: none",
     // A camada de vidro (ADR-030): o vão entre as peças e a pintura delas deixam
-    // o toque passar, e a camada inteira, só enquanto dura a amostra do fundo.
+    // o toque passar.
     ".co-glass-layer: none",
     ".co-glass-layer > *: auto",
-    ".co-glass-layer--sampling, .co-glass-layer--sampling *: none !important",
     ".co-glass::before, .co-glass::after: none",
     ".co-glass-edge: none",
     // A malha de hexágonos atrás do palco (ADR-027): desenho, nunca alvo.

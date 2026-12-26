@@ -4726,7 +4726,8 @@ fieldset.co-nav-list {
  * VÉU: uma cor só na peça inteira, oposta à da tinta, que fecha 4,5:1 sobre
  * QUALQUER fundo (`tokens/contraste.test.ts`). Ele não tem ilha por item nem
  * força que liga e desliga: a peça é uma área contínua (ADR-030, adendo 2.9.0).
- * A amostra (`vidro-vigia.ts`) escolhe só o lado, `data-ink`, um por peça.
+ * A tinta e o véu são sempre os do TEMA: nada na peça olha o que passa por baixo,
+ * e nenhuma cor dela muda ao rolar.
  *
  * O SÓLIDO é um conjunto de `--co-glass-solid-*`, que toda regra daqui lê
  * primeiro. Cada um dos cinco casos só as declara; o script pergunta à folha
@@ -4760,21 +4761,10 @@ fieldset.co-nav-list {
   pointer-events: auto;
 }
 
-/* Enquanto dura a amostra do fundo, `elementFromPoint` atravessa a camada. */
-.co-glass-layer--sampling,
-.co-glass-layer--sampling * {
-  pointer-events: none !important;
-}
-
 .co-glass {
-  /* A tinta, o véu, a pílula e o destaque da peça. Antes da primeira amostra, os
-   * do tema. */
+  /* A tinta e o véu forte do anel do foco: a ação desligada troca os dois. */
   --co-glass-item-ink: var(--co-glass-ink);
-  --co-glass-item-halo: var(--co-glass-halo);
   --co-glass-item-strong: var(--co-glass-halo-strong);
-  --co-glass-item-pill: var(--co-glass-pill-fill);
-  --co-glass-item-edge: var(--co-glass-pill-edge);
-  --co-glass-item-accent: var(--co-hora-ink);
   position: relative;
   isolation: isolate;
   border-radius: var(--co-glass-radius);
@@ -4798,7 +4788,7 @@ fieldset.co-nav-list {
  */
 .co-glass::before {
   border: var(--co-glass-solid-edge, 0 solid transparent);
-  background: var(--co-glass-solid-bg, var(--co-glass-item-halo));
+  background: var(--co-glass-solid-bg, var(--co-glass-halo));
   -webkit-backdrop-filter: blur(2px) saturate(170%);
   backdrop-filter: var(--co-glass-solid-filter, var(--co-glass-filter));
   box-shadow: var(--co-glass-solid-shadow, var(--co-glass-shade));
@@ -4812,24 +4802,6 @@ fieldset.co-nav-list {
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-
-.co-glass[data-ink="light"] {
-  --co-glass-item-ink: var(--co-glass-ink-on-dark);
-  --co-glass-item-halo: var(--co-glass-halo-on-dark);
-  --co-glass-item-strong: var(--co-glass-halo-strong-on-dark);
-  --co-glass-item-pill: var(--co-glass-pill-fill-on-dark);
-  --co-glass-item-edge: var(--co-glass-pill-edge-on-dark);
-  --co-glass-item-accent: var(--co-glass-accent-on-dark);
-}
-
-.co-glass[data-ink="dark"] {
-  --co-glass-item-ink: var(--co-glass-ink-on-light);
-  --co-glass-item-halo: var(--co-glass-halo-on-light);
-  --co-glass-item-strong: var(--co-glass-halo-strong-on-light);
-  --co-glass-item-pill: var(--co-glass-pill-fill-on-light);
-  --co-glass-item-edge: var(--co-glass-pill-edge-on-light);
-  --co-glass-item-accent: var(--co-glass-accent-on-light);
 }
 
 /*
@@ -4918,9 +4890,9 @@ fieldset.co-nav-list {
   position: absolute;
   inset: 0;
   z-index: 0;
-  border: var(--co-control-width) solid var(--co-glass-solid-line, var(--co-glass-item-edge));
+  border: var(--co-control-width) solid var(--co-glass-solid-line, var(--co-glass-pill-edge));
   border-radius: inherit;
-  background: var(--co-glass-solid-pill, var(--co-glass-item-pill));
+  background: var(--co-glass-solid-pill, var(--co-glass-pill-fill));
 }
 
 /*
@@ -4931,7 +4903,7 @@ fieldset.co-nav-list {
  */
 .co-capsule:not([data-dragging]):not([data-arriving]) .co-capsule__item[aria-current="page"] .co-glass-ink,
 .co-capsule:not([data-arriving]) .co-capsule__item[data-hot] .co-glass-ink {
-  color: var(--co-glass-solid-current, var(--co-glass-item-accent));
+  color: var(--co-glass-solid-current, var(--co-glass-accent));
 }
 
 /*
