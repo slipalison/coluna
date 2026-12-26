@@ -707,21 +707,26 @@ it("o foco do teclado não fica atrás da faixa: o :root recua a rolagem pela al
   // (ADR-017), recua a rolagem DELE pela altura da busca — o "quem rola dentro
   // de um contêiner próprio põe o mesmo recuo nele" do adendo 1.7.1 do ADR-012.
   // O valor é provado em `busca-presa.test.tsx`; aqui, só que são esses dois
-  // lugares e mais nenhum.
+  // lugares e o corpo sem busca, que recua os 4px do anel de foco, em cima e
+  // embaixo, e mais nenhum.
   const recuos = REGRAS.flatMap((r) =>
     r.declaracoes.filter(([p]) => /^scroll-padding/.test(p)).map(([p, v]) => [lugar(r), p, v]),
   );
-  const daFolha = (onde: string) => onde.startsWith(".co-sheet__body:has(");
+  const daFolha = (onde: string) => onde === ".co-sheet__body" || onde.startsWith(".co-sheet__body:has(");
   expect(recuos.filter(([onde, p]) => p !== "scroll-padding-bottom" && !daFolha(onde ?? ""))).toEqual([
     [":root", RECUO, "calc(var(--co-statusbar-height) * 4 / 3)"],
     // Com a camada de vidro, mais a borda de rolagem de 24px (ADR-030).
     [VIDRO.recuo, RECUO, "calc(var(--co-statusbar-height) * 4 / 3 + var(--co-space-24))"],
   ]);
   expect(recuos.filter(([onde]) => daFolha(onde ?? "")).map(([onde, p]) => [onde, p])).toEqual([
+    [".co-sheet__body", RECUO],
+    [".co-sheet__body", "scroll-padding-bottom"],
     [".co-sheet__body:has(.co-search-field)", RECUO],
     ['.co-sheet__body:has(.co-search[data-size="lg"])', RECUO],
   ]);
-  expect(recuos.filter(([, p]) => p === "scroll-padding-bottom").map(([onde]) => onde)).toEqual([
+  expect(
+    recuos.filter(([onde, p]) => p === "scroll-padding-bottom" && !daFolha(onde ?? "")).map(([onde]) => onde),
+  ).toEqual([
     ":root",
     BARRA_DE_ACAO.recuoComAbas,
     BARRA_DE_ACAO.recuo,

@@ -3821,9 +3821,17 @@ button.co-chip {
  * sumia de cima. Os 4px de cima são do anel; o cabeçalho cede os mesmos 4px do
  * respiro dele, e o conteúdo começa no lugar de sempre.
  */
+/*
+ * O recuo da rolagem são os 4px do anel de foco: sem ele, o Tab e o
+ * `scrollIntoView` param o controle rente ao recorte, e o rodapé ou o cabeçalho
+ * cortam a borda do anel (WCAG 2.2, 2.4.11). A abertura com `initialFocus` lê o
+ * mesmo recuo.
+ */
 .co-sheet__body {
   overflow-y: auto;
   padding: var(--co-space-4) var(--co-inset-text) var(--co-space-16);
+  scroll-padding-top: var(--co-space-4);
+  scroll-padding-bottom: var(--co-space-4);
 }
 
 /*

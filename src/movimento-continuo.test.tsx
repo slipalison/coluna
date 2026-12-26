@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode, useRef, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Input } from "./atoms/Input";
 import { Deck } from "./molecules/Deck";
+import { Field } from "./molecules/Field";
 import { Sheet } from "./molecules/Sheet";
 import { Toast } from "./molecules/Toast";
 import { bloco } from "./test/folha";
@@ -100,6 +102,21 @@ describe("a folha sai como entrou", () => {
   });
 
   describe("o foco que entra na folha ainda embaixo da tela", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    /** A rolagem de quem rola, começando em `inicio`, com cada escrita anotada. */
+    function comRolagem(inicio: number) {
+      const rolagem = { agora: inicio, escritas: 0 };
+      vi.spyOn(Element.prototype, "scrollTop", "get").mockImplementation(() => rolagem.agora);
+      vi.spyOn(Element.prototype, "scrollTop", "set").mockImplementation((v) => {
+        rolagem.agora = v;
+        rolagem.escritas += 1;
+      });
+      return rolagem;
+    }
+
     function ComCampo({ mode }: Readonly<{ mode?: "inline" }>) {
       const campo = useRef<HTMLInputElement>(null);
       return (
@@ -113,24 +130,81 @@ describe("a folha sai como entrou", () => {
       vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
         return this.matches(".co-sheet__body") ? 900 : 0;
       });
-      let rolado = 50;
-      vi.spyOn(Element.prototype, "scrollTop", "get").mockImplementation(() => rolado);
-      vi.spyOn(Element.prototype, "scrollTop", "set").mockImplementation((v) => {
-        rolado = v;
-      });
+      const rolagem = comRolagem(50);
       relogio.caixa = (e) => (e.matches("input") ? new DOMRect(0, topo, 300, 44) : new DOMRect(0, 100, 390, 300));
       const focar = vi.spyOn(HTMLElement.prototype, "focus");
       render(<ComCampo {...(mode ? { mode } : {})} />);
       expect(screen.getByLabelText("Buscar")).toHaveFocus();
-      return { opcoes: focar.mock.calls.at(-1)?.[0], rolado };
+      return { opcoes: focar.mock.calls.at(-1)?.[0], rolado: rolagem.agora };
     }
 
     it.each([
       ["à vista, nada rola", 120, 50],
-      ["abaixo do corpo, ele rola até o campo caber", 500, 194],
-      ["acima dele, volta até o campo", 80, 30],
+      ["rente ao rodapé, ele rola os 4px do anel de foco", 356, 54],
+      ["abaixo do corpo, ele rola até o campo caber com o anel", 500, 198],
+      ["acima dele, volta até o campo, com o anel", 80, 26],
     ])("%s, e a página nunca", (_, topo, esperado) => {
       expect(abrirCom(topo)).toEqual({ opcoes: { preventScroll: true }, rolado: esperado });
+    });
+
+    /** O `Field` em `topo`: rótulo de 20, moldura de 44 e dica de `dica`, num corpo que mostra de 100 a 400. */
+    function abrirNoField(topo: number, dica: number) {
+      vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+        return this.matches(".co-sheet__body") ? 900 : 0;
+      });
+      const rolagem = comRolagem(0);
+      relogio.caixa = (e) => {
+        if (e.matches(".co-field")) return new DOMRect(20, topo, 350, 64 + dica);
+        if (e.matches(".co-input")) return new DOMRect(20, topo + 20, 350, 44);
+        if (e.matches("input")) return new DOMRect(21, topo + 21, 348, 42);
+        return new DOMRect(0, 100, 390, 300);
+      };
+      render(
+        <Sheet open onClose={() => undefined} title="Trocar por" initialFocus="first-field">
+          <Field label="Quantidade" hint="Em gramas">
+            {(controle) => <Input {...controle} />}
+          </Field>
+        </Sheet>,
+      );
+      expect(screen.getByLabelText("Quantidade")).toHaveFocus();
+      return rolagem.agora;
+    }
+
+    it.each([
+      // A moldura termina em 394 e o anel em 398: quem falta é a dica, até 416.
+      ["a dica cortada pelo rodapé entra inteira", 330, 22, 20],
+      ["o rótulo cortado pelo cabeçalho entra inteiro", 90, 22, -14],
+      ["inteiro à vista, nada rola", 200, 22, 0],
+      // O campo de 364 não cabe em 292: o controle, que termina em 464, para em 396.
+      ["mais alto que o corpo, quem aparece é o controle com o anel", 400, 300, 68],
+      ["mais alto que o corpo e com o controle à vista, nada rola", 200, 300, 0],
+    ])("o campo aparece com o rótulo e a dica: %s", (_, topo, dica, esperado) => {
+      expect(abrirNoField(topo, dica)).toBe(esperado);
+    });
+
+    it("numa caixa que rola dentro do corpo, sem recuo próprio, o anel também aparece inteiro", () => {
+      vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+        return this.matches("[data-lista]") ? 900 : 0;
+      });
+      const rolagem = comRolagem(0);
+      relogio.caixa = (e) => (e.matches("input") ? new DOMRect(0, 356, 300, 44) : new DOMRect(0, 100, 390, 300));
+      render(
+        <Sheet open onClose={() => undefined} title="Trocar por" initialFocus="first-field">
+          <div data-lista>
+            <input aria-label="Buscar" />
+          </div>
+        </Sheet>,
+      );
+      expect(rolagem.agora).toBe(4);
+    });
+
+    it("com o foco no painel, nada rola: nem a página, que está embaixo dele", () => {
+      vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(900);
+      const rolagem = comRolagem(0);
+      relogio.caixa = (e) => (e.matches(".co-sheet") ? new DOMRect(0, 700, 390, 300) : new DOMRect(0, 0, 390, 700));
+      render(<Tela />);
+      expect(screen.getByRole("dialog")).toHaveFocus();
+      expect(rolagem.escritas).toBe(0);
     });
 
     it("em `inline` a folha está no fluxo, e o navegador rola até ela como antes", () => {

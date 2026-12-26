@@ -40,7 +40,9 @@ caminho da saída: subia 16 px esmaecendo, e não do rodapé.
 7. **O foco entra sem rolar a página** (`preventScroll`): ele vai para a folha enquanto ela ainda está embaixo da tela, e
    um navegador que rola até o alvo move o que está atrás. Medido com a folha na moldura (`position="absolute"`): sem isso
    a página pulava até 549 px no Chromium e 173 no WebKit. Na tela inteira (`fixed`) nenhum dos dois a movia. Só o corpo
-   da folha rola, o mínimo para o campo ficar à vista. Em `inline`, no fluxo, continua como era.
+   da folha rola, o mínimo para o `Field` inteiro ficar à vista: rótulo, dica, erro e os 4 px do anel de foco. Num campo
+   mais alto que o corpo, quem aparece é o controle com o anel. O corpo tem os mesmos 4 px de `scroll-padding`, para o
+   Tab. Em `inline`, no fluxo, continua como era.
 8. **Com menos movimento ninguém anda**: a peça esmaece em 120 ms (`--co-duration-reduced`).
 9. **Nenhum estilo injetado** (ADR-024): `element.animate()`, atributo e classe.
 
@@ -67,4 +69,7 @@ máximo 0,1 px na folha do WebKit), com nenhum resto no documento e nenhum erro 
   tela sobe é o iOS, e isso só se vê no aparelho.
 - Com a folha na moldura e o foco num campo que nasce abaixo da tela, o WebKit ainda rola a página até o cursor (162 px
   na medida), mesmo com `preventScroll`: é o recorte `overflow: clip` da camada, e trocá-lo faz a moldura rolar.
+- O Tab até um campo cortado pelo recorte do corpo, no WebKit. Ele rola até a linha do texto, e não até a moldura: o anel
+  fica com até 12 px fora (15,8 px na 2.8.1), e um campo já à vista a 1 px da borda perde até 3,7 px do anel, como antes.
+  No Chromium o anel aparece inteiro nos dois casos.
 - A `Sheet` `inline` e a troca de painel das `Tabs` continuam sem movimento.
