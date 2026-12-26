@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
+import { AoSair, calar, levarEmbora, poseDe, retomar, temSaida, type Pose } from "./saida";
 
 export interface SheetProps {
   open: boolean;
@@ -92,6 +93,106 @@ const FOCALIZAVEIS = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
+/** A folha que está saindo: onde ela está agora, e como tirá-la do caminho. */
+interface FolhaDeSaida {
+  pose: () => { painel: Pose; veu: Pose };
+  tirar: () => void;
+}
+
+const pecasDe = (camada: HTMLElement) => ({
+  painel: camada.querySelector<HTMLElement>(":scope > .co-sheet"),
+  veu: camada.querySelector<HTMLElement>(":scope > button"),
+  corpo: camada.querySelector<HTMLElement>(":scope > .co-sheet > .co-sheet__body"),
+});
+
+/**
+ * O escudo da folha que sai: o toque atravessa o fantasma, que é `inert`, e o
+ * segundo toque de um toque duplo no "×" acionaria o botão que estava atrás.
+ * Transparente e fora do fantasma, ele recebe esse toque e não faz nada, nem
+ * tira o foco de quem o recebeu de volta.
+ */
+function escudar(fantasma: HTMLElement): HTMLElement {
+  const escudo = document.createElement("div");
+  escudo.className = "co-sheet-shield";
+  escudo.setAttribute("aria-hidden", "true");
+  const { position } = fantasma.dataset;
+  if (position !== undefined) escudo.dataset["position"] = position;
+  escudo.addEventListener("mousedown", (evento) => evento.preventDefault());
+  fantasma.after(escudo);
+  return escudo;
+}
+
+/**
+ * O React vai tirar a camada do documento agora. Lê onde ela está, e, na mesma
+ * tarefa, antes de qualquer pintura, devolve o PRÓPRIO nó ao lugar como
+ * fantasma: outra classe (as barras de baixo já se rearmam, ADR-013), sem papel,
+ * sem foco e sem toque. Desce até fora e se remove, com o escudo.
+ */
+function despedir(camada: HTMLElement | null, guardar: (saida: FolhaDeSaida | null) => void): void {
+  if (!temSaida(camada)) return;
+  const { painel, veu, corpo } = pecasDe(camada);
+  const [pai, seguinte] = [camada.parentNode, camada.nextSibling];
+  if (!painel || !veu || !pai) return;
+  const [doPainel, doVeu, rolagem] = [poseDe(painel), poseDe(veu), corpo?.scrollTop ?? 0];
+  queueMicrotask(() => {
+    // Ainda no documento: o React só refez o efeito, e a folha não saiu.
+    if (camada.isConnected || !pai.isConnected) return;
+    camada.className = "co-sheet-ghost";
+    calar(camada);
+    pai.insertBefore(camada, seguinte?.parentNode === pai ? seguinte : null);
+    if (corpo) corpo.scrollTop = rolagem;
+    const escudo = escudar(camada);
+    const tirar = levarEmbora(
+      [
+        { alvo: painel, de: doPainel, para: "translateY(100%)" },
+        { alvo: veu, de: doVeu },
+      ],
+      () => {
+        camada.remove();
+        escudo.remove();
+        guardar(null);
+      },
+    );
+    guardar({ pose: () => ({ painel: poseDe(painel), veu: poseDe(veu) }), tirar });
+  });
+}
+
+/**
+ * Foca sem que o navegador role a página atrás do alvo: a folha ainda está
+ * embaixo da tela, a caminho, e é ele que vem até o lugar. Só rola o que está
+ * DENTRO dela, para um alvo no meio de um corpo comprido ficar à vista — com o
+ * foco no próprio painel, nada rola.
+ */
+function focarNaFolha(alvo: HTMLElement, painel: HTMLElement) {
+  alvo.focus({ preventScroll: true });
+  if (alvo === painel) return;
+  for (let caixa = alvo.parentElement; caixa !== null && caixa !== painel; caixa = caixa.parentElement) {
+    if (caixa.scrollHeight > caixa.clientHeight) mostrarNaCaixa(alvo, caixa);
+  }
+}
+
+/** O que o anel de foco ocupa fora do controle: 2px de afastamento e 2px de traço. */
+const ANEL = 4;
+
+/**
+ * Rola a caixa o mínimo para o alvo aparecer com o anel de foco inteiro.
+ *
+ * O que aparece é o `Field`, e não só o controle: quem chega ao campo lê o
+ * rótulo, a dica e o erro sem rolar. Um campo mais alto que a caixa não cabe
+ * inteiro, e aí quem fica à vista é o controle.
+ */
+function mostrarNaCaixa(alvo: HTMLElement, caixa: HTMLElement) {
+  const [c, estilo] = [caixa.getBoundingClientRect(), getComputedStyle(caixa)];
+  const topo = c.top + Math.max(ANEL, Number.parseFloat(estilo.scrollPaddingTop) || 0);
+  const base = c.bottom - Math.max(ANEL, Number.parseFloat(estilo.scrollPaddingBottom) || 0);
+  // O anel de um campo de texto é da moldura, e não do `input` dentro dela.
+  const controle = alvo.closest(".co-input, .co-search") ?? alvo;
+  const campo = (alvo.closest(".co-field") ?? controle).getBoundingClientRect();
+  const a = campo.height <= base - topo ? campo : controle.getBoundingClientRect();
+  if (a.top < topo) caixa.scrollTop -= topo - a.top;
+  else if (a.bottom > base) caixa.scrollTop += Math.min(a.bottom - base, a.top - topo);
+}
+
 /**
  * O painel que abre por cima (telefone) ou por dentro (desktop).
  *
@@ -140,10 +241,27 @@ export function Sheet({
 }: SheetProps) {
   const painel = useRef<HTMLDivElement>(null);
   const corpo = useRef<HTMLDivElement>(null);
+  const camada = useRef<HTMLDivElement>(null);
+  /** A camada desta abertura: o React zera a `ref` antes de a folha sair. */
+  const aberta = useRef<HTMLDivElement | null>(null);
+  const saindo = useRef<FolhaDeSaida | null>(null);
   const quemAbriu = useRef<HTMLElement | null>(null);
   const idTitulo = useId();
   const idCorpo = useId();
   const sobreposto = mode === "overlay";
+
+  // Reaberta no meio da saída, ela volta de onde estava, e não do rodapé.
+  useLayoutEffect(() => {
+    if (!open || camada.current === null) return;
+    aberta.current = camada.current;
+    const antes = saindo.current;
+    if (antes === null) return;
+    const pose = antes.pose();
+    antes.tirar();
+    const { veu } = pecasDe(camada.current);
+    retomar(painel.current, pose.painel, "--co-duration-slow");
+    retomar(veu, pose.veu, "--co-duration-base");
+  }, [open]);
 
   // Só `open` dispara: o alvo é lido na hora de abrir. Reabrir o efeito
   // porque o `initialFocus` mudou de identidade devolveria o foco a quem abriu
@@ -160,7 +278,10 @@ export function Sheet({
       initialFocus === "first-field"
         ? corpo.current?.querySelector<HTMLElement>(CAMPOS)
         : initialFocus?.current;
-    (alvo ?? painel.current)?.focus();
+    const destino = alvo ?? painel.current;
+    // Em `inline` a folha está no fluxo, e rolar até ela é o que a mostra.
+    if (sobreposto && destino && painel.current) focarNaFolha(destino, painel.current);
+    else destino?.focus();
 
     return () => {
       quemAbriu.current?.focus();
@@ -245,7 +366,14 @@ export function Sheet({
   if (!sobreposto) return painelJsx;
 
   return (
-    <div className="co-sheet-overlay" data-position={position === "fixed" ? undefined : position}>
+    <div ref={camada} className="co-sheet-overlay" data-position={position === "fixed" ? undefined : position}>
+      <AoSair
+        fazer={() =>
+          despedir(aberta.current, (saida) => {
+            saindo.current = saida;
+          })
+        }
+      />
       {/*
         O véu fecha ao ser tocado, e ele é um `<button>` para que isso não seja
         um `<div>` com `onClick` — mas ele fica FORA da ordem do Tab e sem nome

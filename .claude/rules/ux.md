@@ -33,7 +33,7 @@ violação, o PR não entra.
 | Espaço | uma escala em que o espaço entre grupos possa ser 1,5 a 2 vezes o de dentro (4, 8, 12, 16, 24, 32, 48, 64) | revisão dos tokens |
 | Alvo | `--co-target-min` (44 px) em todo controle no toque, com a moldura inteira tocável; com ponteiro fino, o botão e o botão-ícone têm 40 px e o principal 46 px (plano s7, ADR-022), acima dos 24 px do WCAG 2.5.8 | teste de componente; `src/botao.test.tsx` mede o projeto de toque e o de ponteiro |
 | Cor | nunca é o único sinal (ADR-005); os papéis do alimento têm a mesma luminosidade de propósito (a identidade), e se separam da tinta de ação e dos estados por croma e luminância (ADR-022); a cor da hora é cor de lugar, nunca de ação | `src/tokens/contraste.test.ts`, os papéis do alimento |
-| Movimento | `prefers-reduced-motion` reduz o que não é essencial; os tempos e as curvas da identidade, o toque abaixo de 100 ms, só `transform` e `opacity` animados | `src/forma-e-movimento.test.ts` |
+| Movimento | `prefers-reduced-motion` reduz o que não é essencial; os tempos e as curvas da identidade, o toque abaixo de 100 ms, só `transform` e `opacity` animados; o que entra também sai, e o que é interrompido continua de onde está (ADR-032) | `src/forma-e-movimento.test.ts`, `src/movimento-continuo.test.tsx`, `src/capsula-continua.test.tsx` |
 | Área segura | `--co-safe-*` (ADR-011) | já existe |
 
 ## 2. Os componentes
@@ -100,9 +100,9 @@ violação, o PR não entra.
   ícone, texto e borda, e entra no nome do card; o card de ação tem o nome da ação e não entra na contagem; lado a lado,
   nenhum card fica `hidden`, e não há setas nem arrasto; o arco feito do `DayDial` tem o disco com o visto e ", feita"
   no nome, e o disco nunca esconde o arco.
-- **O texto sobre o vidro tem halo, e o halo garante o piso** (ADR-030): cada rótulo e ícone da camada de vidro fica
-  sobre uma área na cor oposta à da tinta, que cobre a faixa inteira e fecha 4,5:1 sobre qualquer fundo; a amostra do
-  que passa por baixo só escolhe o lado e a força. A tinta não tem transição. A aba ativa tem `aria-current`, pílula e
+- **O texto sobre o vidro tem um véu, e o véu garante o piso** (ADR-030, adendo 2.9.0): um só na peça inteira, na cor
+  oposta à da tinta, e fecha 4,5:1 sobre qualquer fundo. A tinta e o véu são sempre os do tema: nada olha o que passa por
+  baixo, e nenhuma cor da camada muda ao rolar. Nenhum rótulo tem fundo próprio. A aba ativa tem `aria-current`, pílula e
   3:1 de luminância contra as outras, nunca só a cor. A camada fica sólida nos cinco casos, abre com o foco do teclado,
   e a reserva da tela acompanha a altura dela. Na `TaskBar`, a secundária fica a 16 px da principal, lado a lado e quando
   uma vai sobre a outra: é nela que mora o "Descartar". O arrasto da pílula tem o toque como alternativa (WCAG 2.5.7).

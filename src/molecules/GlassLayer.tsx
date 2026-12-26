@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import type { IconName } from "../atoms/Icon";
+import { moverCapsula } from "./vidro-capsula";
 import { vigiarVidro, type Vigia } from "./vidro-vigia";
 
 /** Onde a camada de vidro fica: a mesma escolha da `TabBar`. */
@@ -26,7 +27,7 @@ export interface ScreenAction {
 interface GlassLayerProps {
   /** Só a cápsula encolhe; a barra de tarefa fica do mesmo tamanho. */
   shrinks: boolean;
-  /** O que está escrito na camada: muda, e ela se mede e se amostra de novo. */
+  /** O que está escrito na camada: muda, e ela se mede de novo. */
   signature: string;
   /** A aba atual: muda, e a cápsula abre. */
   current?: string | undefined;
@@ -38,6 +39,11 @@ interface GlassLayerProps {
 
 /** Quanto um toque pode demorar até virar clique, em ms (o toque emula o mouse depois). */
 const DO_TOQUE_AO_CLIQUE = 700;
+/**
+ * Depois do toque que abre, quanto dura o toque duplo, em ms: a abertura leva
+ * 420, e um segundo toque dentro dela cai na aba que acabou de chegar ali.
+ */
+const DO_TOQUE_DUPLO = 420;
 
 /** A aba atual, encolhida, é a única que se toca: quem a toca quer ver as outras. */
 const naAbaAtual = (alvo: EventTarget) =>
@@ -67,9 +73,19 @@ export function GlassLayer({
   const [rolada, sairDoTopo] = useState(false);
   /** O toque em curso, e se ele começou com a cápsula encolhida. */
   const toque = useRef<{ encolhida: boolean } | null>(null);
+  /** Quando um toque abriu a encolhida. */
+  const abriuEm = useRef(Number.NEGATIVE_INFINITY);
   const comTeclado = useRef(false);
 
-  // Antes da pintura: o primeiro quadro já sai com a tinta certa.
+  // O que está escrito mudou, ou a camada virou sólida: a MESMA vigia mede de
+  // novo, antes da pintura. Remontá-la a cada troca de rótulo zerava
+  // a direção da rolagem e tirava a reserva da tela no meio do caminho. Vem
+  // antes do efeito que a cria, e por isso não mede duas vezes ao montar.
+  useLayoutEffect(() => {
+    vigia.current?.trocou();
+  }, [signature, solid]);
+
+  // Antes da pintura: o primeiro quadro já sai com o arranjo certo.
   useLayoutEffect(() => {
     if (camada.current === null) return;
     const nova = vigiarVidro(camada.current, {
@@ -82,12 +98,18 @@ export function GlassLayer({
       vigia.current = null;
       nova.parar();
     };
-  }, [signature, shrinks, solid]);
+  }, [shrinks]);
 
   useLayoutEffect(() => {
     encolher(false);
-    vigia.current?.mudou();
   }, [current]);
+
+  const estava = useRef(encolhida);
+  useLayoutEffect(() => {
+    if (estava.current === encolhida || camada.current === null) return;
+    estava.current = encolhida;
+    moverCapsula(camada.current);
+  }, [encolhida]);
 
   const abrir = useCallback(() => encolher(false), []);
 
@@ -100,8 +122,8 @@ export function GlassLayer({
   };
 
   /**
-   * O primeiro toque na encolhida SÓ a abre. Barrado na captura, antes do
-   * clique da aba. Sem ponteiro (o leitor de tela), só a aba atual abre: quem
+   * O primeiro toque na encolhida SÓ a abre, e o segundo de um toque duplo não
+   * faz nada. Barrados na captura, antes do clique da aba. Sem ponteiro (o leitor de tela), só a aba atual abre: quem
    * escolheu outra pela lista do leitor quer ir até ela.
    */
   const barrarOPrimeiroToque = (evento: MouseEvent) => {
@@ -109,9 +131,13 @@ export function GlassLayer({
     toque.current = null;
     const estava = doPonteiro === null ? encolhida : doPonteiro.encolhida;
     const naCapsula = evento.target instanceof Element && evento.target.closest(".co-capsule") !== null;
-    if (!estava || !naCapsula || (doPonteiro === null && !naAbaAtual(evento.target))) return;
+    if (!naCapsula || (doPonteiro === null && !naAbaAtual(evento.target))) return;
+    const repetido = doPonteiro !== null && performance.now() - abriuEm.current < DO_TOQUE_DUPLO;
+    if (!estava && !repetido) return;
     evento.preventDefault();
     evento.stopPropagation();
+    if (!estava) return;
+    abriuEm.current = performance.now();
     abrir();
   };
 

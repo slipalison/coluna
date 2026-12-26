@@ -9,12 +9,14 @@
  */
 
 const RESERVA: Readonly<Record<string, string>> = {
+  "--co-duration-quick": "160ms",
   "--co-duration-base": "260ms",
   "--co-duration-slow": "420ms",
   "--co-duration-roll": "700ms",
   "--co-duration-reduced": "120ms",
   "--co-ease-move": "cubic-bezier(0.65, 0, 0.35, 1)",
   "--co-ease-settle": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  "--co-ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
 };
 
 /** O valor de um token de movimento no elemento, ou o da identidade. */
@@ -41,4 +43,13 @@ export function movimentoReduzido(): boolean {
 /** O elemento sabe animar? (o happy-dom não sabe; o navegador sabe.) */
 export function podeAnimar(elemento: Element | null | undefined): elemento is Element & { animate: Element["animate"] } {
   return !!elemento && typeof (elemento as { animate?: unknown }).animate === "function";
+}
+
+/**
+ * Desfaz uma animação no meio. A promessa `finished` rejeita, e quem não a
+ * espera não quer um erro solto (o navegador o cala; o happy-dom não).
+ */
+export function cancelar(animacao: Animation | undefined): void {
+  animacao?.finished?.catch(() => undefined);
+  animacao?.cancel();
 }

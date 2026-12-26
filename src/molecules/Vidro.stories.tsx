@@ -19,8 +19,8 @@ type Destino = (typeof DESTINOS)[number]["value"];
  * ação da tela ao lado, e a barra de tarefa.
  *
  * A cápsula é a `TabBar` com `variant="glass"`, e a barra opaca de sempre fica
- * para quem não quer vidro. A tinta de cada item se adapta ao que passa por
- * baixo dele; o halo atrás do rótulo e do ícone garante o contraste sobre
+ * para quem não quer vidro. A tinta de cada peça se adapta ao que passa por
+ * baixo dela, e o véu contínuo garante o contraste sobre
  * qualquer fundo. Role as caixas: ela encolhe ao descer, abre ao subir, e o
  * primeiro toque na encolhida só a abre.
  *
@@ -122,7 +122,7 @@ export const Encolhida: Story = {
   render: () => <Moldura rolagem={520}><Capsula /></Moldura>,
 };
 
-/** Sobre listras: nenhuma tinta serve em cada ponto, e o halo cresce. */
+/** Sobre listras: nenhuma tinta serve em cada ponto, e o véu fecha o piso. */
 export const FundoMisto: Story = {
   name: "Cápsula · fundo misto",
   render: () => <Moldura altura={600}><Capsula /></Moldura>,
@@ -153,7 +153,6 @@ const contraste = (tinta: string, sobreATinta: string, papel: string) =>
     "--co-glass-solid-shadow": "none",
     "--co-glass-solid-edge": `2px solid ${tinta}`,
     "--co-glass-solid-ink": tinta,
-    "--co-glass-solid-halo": "transparent",
     "--co-glass-solid-pill": tinta,
     "--co-glass-solid-line": tinta,
     "--co-glass-solid-current": sobreATinta,
@@ -179,13 +178,13 @@ export const CoresForçadas: Story = {
   ),
 };
 
-/** A medida da guarda, 1 de 2: sem o texto, com o halo. */
+/** A medida da guarda, 1 de 2: sem o texto, com o véu. */
 export const MedidaTinta: Story = {
   name: "Medida · --probe-ink",
   render: () => <Moldura><Capsula className="co-glass-layer--probe-ink" /></Moldura>,
 };
 
-/** A medida da guarda, 2 de 2: sem o desenho dos ícones, com o halo. */
+/** A medida da guarda, 2 de 2: sem o desenho dos ícones, com o véu. */
 export const MedidaÍcone: Story = {
   name: "Medida · --probe-icon",
   render: () => <Moldura><Capsula className="co-glass-layer--probe-icon" /></Moldura>,

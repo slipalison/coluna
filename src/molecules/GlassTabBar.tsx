@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from "rea
 import { Icon } from "../atoms/Icon";
 import { GlassLayer, type GlassPosition, type ScreenAction } from "./GlassLayer";
 import type { TabItem } from "./TabBar";
-import { deslizar, LIMIAR_DO_ARRASTO, lugarDa, seguirODedo, soltar, type Arrastada, type Lugar } from "./vidro-arrasto";
+import { deslizar, LIMIAR_DO_ARRASTO, lugarDa, pegar, pilulaNoCaminho, seguirODedo, soltar, type Arrastada, type Lugar } from "./vidro-arrasto";
 
 interface GlassTabBarProps<T extends string> {
   label: string;
@@ -15,7 +15,7 @@ interface GlassTabBarProps<T extends string> {
   className?: string | undefined;
 }
 
-/** O ícone cheio de 24px e o rótulo de 11px, sobre o halo dos dois. */
+/** O ícone cheio de 24px e o rótulo de 11px, sobre o véu da peça. */
 export function GlassInk({ icon, label }: Readonly<{ icon: TabItem<string>["icon"]; label: string }>) {
   return (
     <span className="co-glass-ink">
@@ -51,18 +51,27 @@ export function GlassTabBar<T extends string>({
   const capsula = useRef<HTMLElement>(null);
   const arrasto = useRef<Arrasto | null>(null);
   const arrastou = useRef(false);
-  /** De onde a pílula sai na próxima troca: a aba anterior, ou onde o dedo a deixou. */
-  const saida = useRef<Lugar | null>(null);
+  /** Onde o dedo largou a pílula, quando a troca vem de um arrasto. */
+  const largada = useRef<Lugar | null>(null);
+  const anterior = useRef<T | null>(null);
   const ativa = items.findIndex((item) => item.value === value);
+
+  const encolhida = () => capsula.current?.closest('[data-compact="true"]') != null;
 
   useLayoutEffect(() => {
     const cap = capsula.current;
-    const aba = cap?.querySelector<HTMLElement>('.co-capsule__item[aria-current="page"]');
-    if (cap && saida.current) deslizar(cap, saida.current);
-    saida.current = aba ? lugarDa(aba) : null;
+    const antes = items.findIndex((item) => item.value === anterior.current);
+    const largou = largada.current;
+    anterior.current = value;
+    largada.current = null;
+    // Encolhida, só a aba nova está à vista: quem anda é a cápsula, que abre.
+    if (cap === null || encolhida()) return;
+    const aba = cap.querySelectorAll<HTMLElement>(".co-capsule__item")[antes];
+    // Interrompida, a pílula parte de onde está, e não da aba de que saiu.
+    const de = largou ?? pilulaNoCaminho(cap) ?? (aba ? lugarDa(aba) : null);
+    if (de) deslizar(cap, de);
+    // A troca é do valor: a lista de abas nova não move a pílula.
   }, [value]);
-
-  const encolhida = () => capsula.current?.closest('[data-compact="true"]') != null;
 
   const desceu = (evento: PointerEvent) => {
     arrastou.current = false;
@@ -75,7 +84,11 @@ export function GlassTabBar<T extends string>({
     const cap = capsula.current;
     if (este?.ponteiro !== evento.pointerId || cap === null) return;
     if (este.onde === null && Math.abs(evento.clientX - este.inicio) < LIMIAR_DO_ARRASTO) return;
-    if (este.onde === null) cap.setPointerCapture?.(evento.pointerId);
+    if (este.onde === null) {
+      cap.setPointerCapture?.(evento.pointerId);
+      este.onde = pegar(cap, ativa, evento.clientX);
+      return;
+    }
     este.onde = seguirODedo(cap, ativa, evento.clientX);
   };
 
@@ -93,7 +106,7 @@ export function GlassTabBar<T extends string>({
       deslizar(cap, este.onde);
       return;
     }
-    saida.current = este.onde;
+    largada.current = este.onde;
     onChange(destino.value);
   };
 

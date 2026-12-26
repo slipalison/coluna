@@ -1,49 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { amostrador, EM_LINHA } from "./vidro-fundo";
-import { adaptarTinta, aoRolar, arranjar, camadaSolida, vigiarVidro, type Rolagem } from "./vidro-vigia";
+import { aoRolar, arranjar, camadaSolida, vigiarVidro, type Rolagem } from "./vidro-vigia";
 
 /**
- * O happy-dom não tem layout: a caixa e o `elementFromPoint` são simulados, e
- * o resto (a cor computada, a classe da amostra, os atributos) é o de verdade.
- * A folha fica de fora: ele aplica o `@supports not (…)` como se valesse, e a
+ * O happy-dom não tem layout: a caixa é simulada, e o resto (os atributos, a
+ * variável no `:root`) é o de verdade. A folha fica de fora: ele aplica o `@supports not (…)` como se valesse, e a
  * camada seria sempre a sólida.
  */
 const caixa = (left: number, top: number, width: number, height: number) => new DOMRect(left, top, width, height);
 
-function camadaCom(itens: readonly { x: number; largura?: number }[]) {
+/** Uma cápsula com uma aba. */
+function camadaCom() {
   const camada = document.createElement("div");
   camada.className = "co-glass-layer";
   camada.dataset["position"] = "static";
-  for (const { x, largura = 60 } of itens) {
-    const item = document.createElement("button");
-    item.className = "co-glass-item";
-    item.innerHTML = '<svg></svg><span class="co-glass-label">Hoje</span>';
-    const [svg, rotulo] = [item.querySelector("svg"), item.querySelector("span")];
-    if (svg) svg.getBoundingClientRect = () => caixa(x, 700, Math.min(largura, 24), 24);
-    if (rotulo) rotulo.getBoundingClientRect = () => caixa(x, 726, largura, 12);
-    camada.append(item);
-  }
+  camada.innerHTML = '<div class="co-glass"><button class="co-glass-item"><svg></svg><span class="co-glass-label">Hoje</span></button></div>';
   document.body.append(camada);
   return camada;
 }
-
-/** O conteúdo atrás: um fundo por faixa de x, na ordem. */
-function fundos(...faixas: readonly [ate: number, html: string][]) {
-  const nos = faixas.map(([ate, html]) => {
-    const no = document.createElement("div");
-    no.innerHTML = html;
-    document.body.append(no);
-    return { ate, alvo: no.querySelector("[data-alvo]") ?? no.firstElementChild };
-  });
-  const achar = vi.fn((x: number) => nos.find(({ ate }) => x < ate)?.alvo ?? null);
-  document.elementFromPoint = achar as typeof document.elementFromPoint;
-  return achar;
-}
-
-const PRETO = '<div style="background-color: rgb(0, 0, 0)"></div>';
-const BRANCO = '<div style="background-color: rgb(255, 255, 255)"></div>';
-const tintas = (camada: HTMLElement) =>
-  [...camada.querySelectorAll<HTMLElement>(".co-glass-item")].map((i) => [i.dataset["ink"], i.dataset["halo"]]);
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -51,92 +24,8 @@ afterEach(() => {
   document.documentElement.removeAttribute("style");
 });
 
-describe("a tinta de cada item, com fundos computados simulados", () => {
-  it("cada item tem a tinta do fundo debaixo DELE", () => {
-    const camada = camadaCom([{ x: 10 }, { x: 200 }]);
-    fundos([100, PRETO], [400, BRANCO]);
-    adaptarTinta(camada);
-    expect(tintas(camada)).toEqual([["light", "soft"], ["dark", "soft"]]);
-  });
-
-  it("um item sobre os dois fundos é misto: uma tinta só, com o halo forte", () => {
-    const camada = camadaCom([{ x: 60, largura: 80 }]);
-    fundos([100, PRETO], [400, BRANCO]);
-    adaptarTinta(camada);
-    expect(tintas(camada)[0]?.[1]).toBe("strong");
-  });
-
-  it("a foto e o degradê não se leem: valem os dois extremos, com o halo forte", () => {
-    for (const html of ["<img alt='' />", '<div style="background-image: linear-gradient(red, blue)"></div>']) {
-      const camada = camadaCom([{ x: 10 }]);
-      fundos([400, html]);
-      adaptarTinta(camada);
-      expect(tintas(camada), html).toEqual([["dark", "strong"]]);
-      document.body.replaceChildren();
-    }
-  });
-
-  it("o filho sem fundo mostra o do ancestral, e um véu fraco não cobre o de trás", () => {
-    const camada = camadaCom([{ x: 10 }]);
-    fundos([
-      400,
-      '<div style="background-color: rgb(0, 0, 0)"><p style="background-color: rgba(255, 255, 255, 0.2)"><b data-alvo></b></p></div>',
-    ]);
-    adaptarTinta(camada);
-    expect(tintas(camada)).toEqual([["light", "soft"]]);
-  });
-
-  it("o texto atrás do vidro entra na conta: letra preta sobre branco é fundo misto", () => {
-    const linha = vi.spyOn(Range.prototype, "getClientRects");
-    linha.mockReturnValue([caixa(0, 0, 400, 900)] as unknown as DOMRectList);
-    const camada = camadaCom([{ x: 10 }]);
-    fundos([400, '<p style="background-color: rgb(255, 255, 255); color: rgb(0, 0, 0)">Arroz e feijão</p>']);
-    adaptarTinta(camada);
-    linha.mockRestore();
-    expect(tintas(camada)[0]?.[1]).toBe("strong");
-  });
-
-  it("a camada só sai do caminho enquanto dura a amostra", () => {
-    const camada = camadaCom([{ x: 10 }]);
-    const achar = fundos([400, PRETO]);
-    const durante: boolean[] = [];
-    achar.mockImplementation(() => {
-      durante.push(camada.classList.contains("co-glass-layer--sampling"));
-      return null;
-    });
-    adaptarTinta(camada);
-    expect(durante.length).toBeGreaterThan(0);
-    expect(durante.every(Boolean)).toBe(true);
-    expect(camada).not.toHaveClass("co-glass-layer--sampling");
-  });
-
-  it("a aba sem largura (a que sumiu na encolhida) fica com a tinta que tinha", () => {
-    const camada = camadaCom([{ x: 10, largura: 0 }]);
-    fundos([400, PRETO]);
-    adaptarTinta(camada);
-    expect(tintas(camada)).toEqual([[undefined, undefined]]);
-  });
-
-  it("sólida, não amostra nada", () => {
-    const camada = camadaCom([{ x: 10 }]);
-    camada.dataset["solid"] = "true";
-    const achar = fundos([400, PRETO]);
-    adaptarTinta(camada);
-    expect(achar).not.toHaveBeenCalled();
-  });
-
-  it("os estilos são lidos uma vez por elemento em cada passada", () => {
-    fundos([400, PRETO]);
-    const espia = vi.spyOn(globalThis, "getComputedStyle");
-    const luzes = amostrador(false, [1, 1, 1, 1]);
-    luzes(caixa(0, 0, 90, 12), 3, 1, EM_LINHA);
-    expect(espia).toHaveBeenCalledTimes(1);
-    espia.mockRestore();
-  });
-});
-
 it("a camada é sólida pela prop ou pelo que a folha declara, e só então", () => {
-  const camada = camadaCom([]);
+  const camada = camadaCom();
   expect(camadaSolida(camada)).toBe(false);
   camada.style.setProperty("--co-glass-solid-bg", "white");
   expect(camadaSolida(camada)).toBe(true);
@@ -166,8 +55,8 @@ describe("a regra de rolagem", () => {
 
 it.each([
   ["com folga, nada muda", [358, 60, [30, 30, 38, 28]], { empilha: false, aperto: undefined }],
-  ["a 320px, o esfumado tocaria o vizinho", [288, 60, [24, 26, 34, 26]], { empilha: false, aperto: "halo" }],
-  ["a 390px com 200%, a ação sobe", [358, 79, [48, 51, 67, 52]], { empilha: true, aperto: "halo" }],
+  ["a 320px, os rótulos ainda cabem em partes iguais", [288, 60, [24, 26, 34, 26]], { empilha: false, aperto: undefined }],
+  ["a 390px com 200%, a ação sobe", [358, 79, [48, 51, 67, 52]], { empilha: true, aperto: undefined }],
   ["a 320px com 200%, cada aba na largura do rótulo", [288, 79, [48, 51, 67, 52]], { empilha: true, aperto: "label" }],
   ["sem ação, só o aperto", [288, 0, [48, 51, 67, 52]], { empilha: false, aperto: "label" }],
   ["sem aba, nada", [288, 80, []], { empilha: false, aperto: undefined }],
@@ -189,8 +78,7 @@ describe("a vigia", () => {
   }
 
   it("a rolagem da janela e a do contêiner da camada contam; a de um vizinho, não", () => {
-    const camada = camadaCom([{ x: 10 }]);
-    fundos([400, PRETO]);
+    const camada = camadaCom();
     const moldura = document.createElement("div");
     const vizinho = document.createElement("div");
     document.body.append(moldura, vizinho);
@@ -211,58 +99,31 @@ describe("a vigia", () => {
     expect(a.aoEncolher).toHaveBeenCalledTimes(2);
   });
 
-  it("rolando depressa só a amostra final conta; devagar, uma a cada 220 ms", () => {
-    const camada = camadaCom([{ x: 10 }]);
-    const achar = fundos([400, PRETO]);
+  it("rolando, chegando conteúdo ou trocando o tema, nada do que está atrás é lido, e nada muda na camada", async () => {
+    const camada = camadaCom();
     const vigia = vigiarVidro(camada, avisos());
-    vi.advanceTimersByTime(1000);
-    const passadas = () => achar.mock.calls.length / POR_PASSADA;
-    const POR_PASSADA = achar.mock.calls.length / 2;
-    expect(passadas()).toBe(2);
-
-    // O primeiro evento depois de parada não tem velocidade: amostra uma vez.
-    rolar(document, 1);
-    vi.advanceTimersByTime(0);
-    expect(passadas()).toBe(3);
-
-    for (let i = 1; i <= 10; i++) {
-      vi.advanceTimersByTime(16);
-      rolar(document, i * 200);
-    }
-    expect(passadas()).toBe(3);
-    vi.advanceTimersByTime(140);
-    expect(passadas()).toBe(4);
-
+    const antes = camada.outerHTML;
+    const [ponto, estilo] = [vi.fn(() => null), vi.spyOn(globalThis, "getComputedStyle")];
+    document.elementFromPoint = ponto as typeof document.elementFromPoint;
     for (let i = 1; i <= 40; i++) {
       vi.advanceTimersByTime(16);
-      rolar(document, 2000 + i * 8);
+      rolar(document, i * 8);
     }
-    // 640 ms de rolagem devagar: três amostras no meio, no máximo, e a final.
-    vi.advanceTimersByTime(140);
-    expect(passadas()).toBeGreaterThanOrEqual(6);
-    expect(passadas()).toBeLessThanOrEqual(8);
-    vigia.parar();
-  });
-
-  it("com a medida da guarda em curso a tinta não muda, e a amostra vem depois dela", () => {
-    const camada = camadaCom([{ x: 10 }]);
-    fundos([400, PRETO]);
-    const vigia = vigiarVidro(camada, avisos());
-    camada.classList.add("co-glass-layer--probe-ink", "co-glass-layer--probe-icon");
-    fundos([400, BRANCO]);
-    vigia.mudou();
+    document.body.insertAdjacentHTML("afterbegin", '<div style="background-color: rgb(0, 0, 0)"></div>');
+    document.documentElement.dataset["theme"] = "dark";
+    await Promise.resolve();
     vi.advanceTimersByTime(3000);
-    expect(tintas(camada)).toEqual([["light", "soft"]]);
-    camada.classList.remove("co-glass-layer--probe-ink", "co-glass-layer--probe-icon");
-    vi.advanceTimersByTime(300);
-    expect(tintas(camada)).toEqual([["dark", "soft"]]);
+    delete document.documentElement.dataset["theme"];
+    expect(ponto).not.toHaveBeenCalled();
+    expect(estilo).not.toHaveBeenCalled();
+    expect(camada.outerHTML).toBe(antes);
+    estilo.mockRestore();
     vigia.parar();
   });
 
   it("a altura medida, acima da de repouso, vai para o <html>, e sai com a camada", () => {
-    const camada = camadaCom([{ x: 10 }]);
+    const camada = camadaCom();
     delete camada.dataset["position"];
-    fundos([400, PRETO]);
     camada.getBoundingClientRect = () => caixa(0, 0, 300, 96.4);
     const vigia = vigiarVidro(camada, avisos());
     const altura = () => document.documentElement.style.getPropertyValue("--co-glass-height");
@@ -275,8 +136,7 @@ describe("a vigia", () => {
     [40, 34, false, undefined],
     [55, 67, true, "label"],
   ])("o rótulo de %ipx de altura e %ipx de largura marca o canto e o aperto", (alto, largo, canto, aperto) => {
-    const camada = camadaCom([{ x: 10 }]);
-    fundos([400, PRETO]);
+    const camada = camadaCom();
     camada.innerHTML = '<div class="co-capsule"><span class="co-glass-ink"></span></div>';
     const tinta = camada.querySelector(".co-glass-ink") as HTMLElement;
     Object.defineProperties(tinta, { offsetHeight: { value: alto }, offsetWidth: { value: largo } });
@@ -288,10 +148,9 @@ describe("a vigia", () => {
   });
 
   it("encolhida, a reserva continua a da cápsula aberta", () => {
-    const camada = camadaCom([{ x: 10 }]);
+    const camada = camadaCom();
     delete camada.dataset["position"];
     camada.dataset["compact"] = "true";
-    fundos([400, PRETO]);
     camada.getBoundingClientRect = () => caixa(0, 0, 300, 96.4);
     const vigia = vigiarVidro(camada, avisos());
     expect(document.documentElement.style.getPropertyValue("--co-glass-height")).toBe("");
@@ -300,8 +159,7 @@ describe("a vigia", () => {
 
   describe("a página que encurta", () => {
     function encolhida(quem: "janela" | "contêiner") {
-      const camada = camadaCom([{ x: 10 }]);
-      fundos([400, PRETO]);
+      const camada = camadaCom();
       const moldura = document.createElement("div");
       document.body.append(moldura);
       moldura.append(camada);
@@ -380,11 +238,13 @@ describe("a vigia", () => {
     afterEach(() => vi.unstubAllGlobals());
 
     function capsula() {
-      const camada = camadaCom([]);
+      const camada = camadaCom();
       delete camada.dataset["position"];
-      camada.innerHTML = '<div class="co-capsule"><button class="co-glass-item"><span class="co-glass-ink"><span class="co-glass-label">Hoje</span></span></button></div>';
+      camada.innerHTML = '<div class="co-glass co-capsule"><button class="co-glass-item"><span class="co-glass-ink"><span class="co-glass-label">Hoje</span></span></button></div>';
       const tinta = camada.querySelector(".co-glass-ink") as HTMLElement;
-      (camada.querySelector(".co-glass-label") as HTMLElement).getBoundingClientRect = () => caixa(10, 726, 40, 12);
+      for (const parte of [".co-glass-label", ".co-glass-item"]) {
+        (camada.querySelector(parte) as HTMLElement).getBoundingClientRect = () => caixa(10, 726, 40, 12);
+      }
       const medida = { alto: 40, largo: 34 };
       Object.defineProperties(tinta, {
         offsetHeight: { configurable: true, get: () => medida.alto },
@@ -399,25 +259,18 @@ describe("a vigia", () => {
       return { camada, tinta, crescer };
     }
 
-    it("o arranjo e a tinta mudam no próprio aviso, sem esperar um quadro", () => {
+    it("o arranjo muda no próprio aviso, sem esperar um quadro", () => {
       const { camada, crescer } = capsula();
-      fundos([400, PRETO]);
       const vigia = vigiarVidro(camada, avisos());
-      const item = camada.querySelector(".co-glass-item") as HTMLElement;
-      expect(item.dataset["ink"]).toBe("light");
-      fundos([400, BRANCO]);
-      vi.advanceTimersByTime(1000);
+      expect("tall" in camada.dataset).toBe(false);
       crescer();
       expect("tall" in camada.dataset).toBe(true);
       expect(camada.dataset["tight"]).toBe("label");
-      vi.advanceTimersByTime(0);
-      expect(item.dataset["ink"]).toBe("dark");
       vigia.parar();
     });
 
     it("a camada sai da observação durante o aviso e volta no quadro seguinte", () => {
       const { camada, crescer } = capsula();
-      fundos([400, PRETO]);
       const vigia = vigiarVidro(camada, avisos());
       const observada = () => observadores.some((o) => o.alvos.has(camada));
       expect(observada()).toBe(true);
@@ -432,7 +285,6 @@ describe("a vigia", () => {
     it("encolhida, o canto e o aperto acompanham a letra, e a reserva não muda", () => {
       const { camada, crescer } = capsula();
       camada.dataset["compact"] = "true";
-      fundos([400, PRETO]);
       const vigia = vigiarVidro(camada, avisos());
       crescer();
       expect("tall" in camada.dataset).toBe(true);
@@ -441,9 +293,22 @@ describe("a vigia", () => {
       vigia.parar();
     });
 
+    it("a tinta que chega depois é observada pela mesma vigia, e a que saiu deixa de ser", () => {
+      const { camada, tinta } = capsula();
+      const vigia = vigiarVidro(camada, avisos());
+      const nova = document.createElement("span");
+      nova.className = "co-glass-ink";
+      tinta.replaceWith(nova);
+      const observada = (alvo: Element) => observadores.some((o) => o.alvos.has(alvo));
+      expect(observada(nova)).toBe(false);
+      vigia.trocou();
+      expect(observada(nova)).toBe(true);
+      expect(observada(tinta)).toBe(false);
+      vigia.parar();
+    });
+
     it("a janela que muda de largura arruma no próprio evento", () => {
       const { camada, tinta } = capsula();
-      fundos([400, PRETO]);
       const vigia = vigiarVidro(camada, avisos());
       Object.defineProperty(tinta, "offsetHeight", { value: 55 });
       window.dispatchEvent(new Event("resize"));

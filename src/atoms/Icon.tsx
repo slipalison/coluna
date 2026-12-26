@@ -37,6 +37,7 @@ export type IconName =
   | "refresh"
   | "info"
   | "alert"
+  | "triangle-alert"
   | "bell"
   | "gear"
   | "user"
@@ -133,6 +134,9 @@ const CAMINHOS: Record<IconName, string | readonly Parte[]> = {
   // tem o alerta, e a nota tem a informação.
   info: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 16v-4.5M12 8h.01",
   alert: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v4.5M12 16h.01",
+  // A atenção, e não a falha: o triângulo do Lucide 0.460. A forma separa os
+  // dois tons do `Notice` para quem não vê a cor (ADR-031).
+  "triangle-alert": "M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01",
   bell: "M6 10a6 6 0 0 1 12 0c0 4 1.5 5 1.5 5h-15S6 14 6 10M10.5 19a1.8 1.8 0 0 0 3 0",
   gear:
     "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",

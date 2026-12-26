@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "../atoms/Button";
 import { Stack } from "../atoms/Stack";
 import { Text } from "../atoms/Text";
 import { Notice } from "./Notice";
@@ -6,14 +7,14 @@ import { Notice } from "./Notice";
 /**
  * Aviso.
  *
- * Este componente **não tem variante de erro**, não tem fundo vermelho e não
- * exige ser fechado — e isso é decisão de produto, não lacuna. Aqui aviso
- * INFORMA, nunca bloqueia: quando um número sai do que a literatura sustenta,
- * o app diz o que mudou e por quê, e depois registra a escolha da pessoa do
- * mesmo jeito.
+ * Aviso INFORMA, nunca bloqueia, e **não exige ser fechado**: quando um número
+ * sai do que a literatura sustenta, o app diz o que mudou e por quê, no tom
+ * `accent`, e registra a escolha da pessoa do mesmo jeito.
  *
- * Erro de verdade — entrada sem significado — não é um aviso: é uma mensagem
- * junto do campo que a produziu, e isso pertence ao aplicativo.
+ * `attention` e `error` são da OPERAÇÃO, e não da pessoa: "a rede caiu", "não
+ * deu para guardar" (ADR-031). O tom se diz no desenho do ícone, na palavra que
+ * o leitor de tela lê e na cor. A entrada sem significado continua sendo uma
+ * mensagem junto do campo que a produziu.
  */
 const meta = {
   title: "Moléculas/Notice",
@@ -26,7 +27,8 @@ const meta = {
     live: "polite",
   },
   argTypes: {
-    tone: { control: "inline-radio", options: ["accent", "status"] },
+    tone: { control: "inline-radio", options: ["accent", "status", "attention", "error"] },
+    size: { control: "inline-radio", options: ["note", "body"] },
     live: { control: "inline-radio", options: ["polite", "off"] },
   },
 } satisfies Meta<typeof Notice>;
@@ -85,6 +87,57 @@ export const UmaFraseSó: Story = {
         <Notice>Sem sinal. O que você mudar sobe quando a rede voltar.</Notice>
         <Notice tone="status">Guardado.</Notice>
       </Stack>
+    </div>
+  ),
+};
+
+/** Os quatro tons. Sem a cor, o ícone ainda separa os três sentidos: "i", triângulo e "!" no círculo. */
+export const Tons: Story = {
+  render: () => (
+    <div style={{ maxWidth: "420px" }}>
+      <Stack gap={12}>
+        <Notice title="Ritmo ajustado">A conta usou 0,85 kg por semana.</Notice>
+        <Notice tone="status" title="Guardado">A meta nova vale a partir de hoje.</Notice>
+        <Notice tone="attention" title="Sem sinal">
+          O que você mudar fica neste aparelho e sobe quando a rede voltar.
+        </Notice>
+        <Notice tone="error" title="Não deu para guardar">
+          O servidor não respondeu. O que você escreveu continua aqui.
+        </Notice>
+      </Stack>
+    </div>
+  ),
+};
+
+/** A falha com o caminho de volta: a ação fica embaixo do texto e fora da região viva. */
+export const ComAção: Story = {
+  name: "Com ação",
+  render: () => (
+    <div style={{ maxWidth: "420px" }}>
+      <Notice
+        tone="error"
+        title="Não deu para guardar"
+        action={<Button variant="secondary">Tentar de novo</Button>}
+      >
+        O servidor não respondeu. O que você escreveu continua aqui.
+      </Notice>
+    </div>
+  ),
+};
+
+/** O aviso que é o conteúdo da tela, com a letra de corpo. */
+export const ConteúdoDaTela: Story = {
+  name: "Conteúdo da tela",
+  render: () => (
+    <div style={{ maxWidth: "420px" }}>
+      <Notice
+        size="body"
+        tone="attention"
+        title="Não deu para abrir a rotina"
+        action={<Button full>Tentar de novo</Button>}
+      >
+        A rede caiu no meio do caminho. Nada do que você guardou se perdeu.
+      </Notice>
     </div>
   ),
 };

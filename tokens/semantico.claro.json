@@ -167,7 +167,7 @@
     "glass-tint": {
       "$type": "color",
       "$value": "rgba(246, 248, 246, 0.06)",
-      "$description": "A tinta minima do vidro da camada de baixo (ADR-030)."
+      "$description": "Sem uso desde a 2.9.0: o veu do vidro (glass-halo) tomou o lugar da tinta minima. Fica ate a proxima versao maior."
     },
     "glass-filter": {
       "$type": "other",
@@ -192,62 +192,77 @@
     "glass-ink-on-dark": {
       "$type": "color",
       "$value": "{branco}",
-      "$description": "A tinta do rotulo e do icone do vidro quando o que passa por baixo e escuro. Fixa nos dois temas."
+      "$description": "Sem uso desde a 2.9.0: a cor do vidro e a do tema (veja glass-ink). Fica ate a proxima versao maior."
     },
     "glass-ink-on-light": {
       "$type": "color",
       "$value": "{preto}",
-      "$description": "A tinta do vidro quando o que passa por baixo e claro. Fixa nos dois temas."
+      "$description": "Sem uso desde a 2.9.0: a cor do vidro e a do tema (veja glass-ink). Fica ate a proxima versao maior."
     },
     "glass-halo-on-dark": {
       "$type": "color",
       "$value": "{preto-62}",
-      "$description": "O halo atras da tinta clara: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,54; ADR-030)."
+      "$description": "Sem uso desde a 2.9.0: a cor do vidro e a do tema (veja glass-halo). Fica ate a proxima versao maior."
     },
     "glass-halo-on-light": {
       "$type": "color",
       "$value": "{branco-56}",
-      "$description": "O halo atras da tinta escura: sozinho garante 4,5:1 sobre QUALQUER fundo (o piso da conta e 0,46)."
+      "$description": "Sem uso desde a 2.9.0: a cor do vidro e a do tema (veja glass-halo). Fica ate a proxima versao maior."
     },
     "glass-halo-strong-on-dark": {
       "$type": "color",
       "$value": "{preto-90}",
-      "$description": "O halo forte: fundo misto e, sempre, a aba ativa, cujo destaque e a cor da hora (4,5:1 a todo minuto)."
+      "$description": "Sem uso desde a 2.9.0: a cor do vidro e a do tema (veja glass-halo-strong). Fica ate a proxima versao maior."
     },
     "glass-halo-strong-on-light": {
       "$type": "color",
       "$value": "{branco-92}",
-      "$description": "O halo forte atras da tinta escura e do destaque escuro."
+      "$description": "Sem uso desde a 2.9.0: a cor do vidro e a do tema (veja glass-halo-strong). Fica ate a proxima versao maior."
     },
     "pill-on-dark-1": {
       "$type": "color",
       "$value": "{preto-38}",
-      "$description": "A pilula da aba ativa sobre fundo escuro: uma area mais escura, nunca cor chapada. Vale pelo FUNDO, nao pelo tema."
+      "$description": "Sem uso desde a 2.9.0 (veja glass-pill-fill). Fica ate a proxima versao maior."
     },
     "pill-on-light-1": {
       "$type": "color",
       "$value": "{preto-10}",
-      "$description": "A pilula da aba ativa sobre fundo claro."
+      "$description": "Sem uso desde a 2.9.0 (veja glass-pill-fill). Fica ate a proxima versao maior."
     },
     "glass-ink": {
       "$type": "color",
       "$value": "{preto}",
-      "$description": "A tinta do vidro antes da primeira amostra: a do tema."
+      "$description": "A tinta do rotulo e do icone do vidro: a do tema, qualquer que seja o fundo (ADR-030, adendo 2.9.0)."
     },
     "glass-halo": {
       "$type": "color",
       "$value": "{branco-56}",
-      "$description": "O halo antes da primeira amostra."
+      "$description": "O veu da peca inteira: sozinho garante 4,5:1 a tinta sobre QUALQUER fundo (o piso da conta e 0,46)."
     },
     "glass-halo-strong": {
       "$type": "color",
       "$value": "{branco-92}",
-      "$description": "O halo forte antes da primeira amostra."
+      "$description": "O veu forte, por dentro do anel do foco."
+    },
+    "glass-pill-fill": {
+      "$type": "color",
+      "$value": "{cinza-242-97}",
+      "$description": "A pilula da aba ativa. Quase opaca: e ela que da 4,5:1 ao destaque, cuja cor e a da hora, sobre QUALQUER fundo."
+    },
+    "glass-pill-edge": {
+      "$type": "color",
+      "$value": "{preto-10}",
+      "$description": "O contorno da pilula: a linha dela no claro."
+    },
+    "glass-accent-l": {
+      "$type": "number",
+      "$value": 0.49,
+      "$description": "A luminosidade do destaque da aba ativa do vidro: 4,5:1 na pilula e 3:1 contra a tinta das outras abas, a todo minuto (ADR-030)."
     },
     "glass-pill": {
       "$type": "color",
       "$value": "{preto-10}",
-      "$description": "A pilula antes da primeira amostra."
+      "$description": "Sem uso desde a 2.9.0 (veja glass-pill-fill). Fica ate a proxima versao maior."
     }
   }
 }

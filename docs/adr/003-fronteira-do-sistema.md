@@ -81,4 +81,5 @@ verdade, e nada muda de cor.
 primeira frase. **O `title` do `Notice` passa a ser opcional.** Sem ele, a frase é o nome da região, por
 `aria-labelledby`: `status` não toma o nome do conteúdo, e o aviso ficaria anônimo. Com título, a árvore é a de antes.
 
-A recusa continua: não há tom de alerta nem de erro.
+A recusa continua: não há tom de alerta nem de erro. (Emendado em 2026-12-26 pelo
+[ADR-031](031-o-aviso-de-falha.md): há, e são da operação que falhou.)

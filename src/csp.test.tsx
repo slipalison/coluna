@@ -247,6 +247,9 @@ const MONTAGENS: Record<string, () => ReactNode> = {
         A meta foi ajustada.
       </coluna.Notice>
       <coluna.Notice>Sem sinal.</coluna.Notice>
+      <coluna.Notice tone="error" size="body" title="Não deu para guardar" action={<coluna.Button>Tentar de novo</coluna.Button>}>
+        A rede caiu.
+      </coluna.Notice>
     </>
   ),
   Plate: () => (

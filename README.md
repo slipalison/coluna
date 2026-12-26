@@ -171,15 +171,19 @@ de tela de 26px no toque e de 30px com ponteiro fino.
 
 ### Aviso informa, nunca bloqueia
 
-O `Notice` não tem variante de erro, não tem fundo vermelho e não exige ser
-fechado. Isso é decisão de produto, não lacuna: quando um número sai do que a
-literatura sustenta, o app **diz** o que mudou e por quê, e depois registra a
-escolha da pessoa do mesmo jeito
+O `Notice` não exige ser fechado. Quando um número sai do que a literatura
+sustenta, o app **diz** o que mudou e por quê, no tom `accent`, e depois registra
+a escolha da pessoa do mesmo jeito
 ([ADR-006 do Basalto](https://github.com/slipalison/basalto/blob/main/docs/adr/006-limites-de-escopo.md)).
 
+Os tons `attention` e `error` são da **operação**, e não da pessoa: "sem sinal",
+"não deu para guardar". Cada um tem o próprio ícone, a palavra que o leitor de
+tela diz ("Atenção", "Falha") e a cor, e a falha leva a ação que a resolve em
+`action` ([ADR-031](docs/adr/031-o-aviso-de-falha.md)).
+
 O único vermelho de ação do sistema é o `Button variant="danger"`, e ele existe
-por uma razão concreta: apagar a conta apaga os dados de verdade. O outro dono
-do `--co-bad` é o erro de campo, sempre com ícone e texto.
+por uma razão concreta: apagar a conta apaga os dados de verdade. Os outros donos
+do `--co-bad` são o erro de campo e o aviso de falha, sempre com ícone e texto.
 
 ### O contêiner arredonda, o conteúdo é reto
 
@@ -513,7 +517,7 @@ Alguns que merecem nota:
 
   Quem mede o contraste na captura liga por `classList`, na `.co-glass-layer`,
   as classes `co-glass-layer--probe-ink` e `co-glass-layer--probe-icon`: elas
-  apagam a tinta e deixam o halo.
+  apagam a tinta e deixam o véu.
 - **As peças da cara do protótipo** ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md)):
   a marca (`Brand`, o hexágono da roda do sol e o nome), a malha (`co-hexmesh`,
   só classe), o ícone em hexágono (`HexIcon`, decorativo), os ícones do trilho
@@ -648,3 +652,5 @@ a esteira reprova o que estiver fora.
 - [ADR-028 — o número que rola, o carrossel de opções e a refeição feita](docs/adr/028-o-que-o-hoje-acrescenta.md)
 - [ADR-029 — o centro do relógio do dia com o texto ampliado](docs/adr/029-o-centro-do-relogio-com-texto-ampliado.md)
 - [ADR-030 — o vidro da camada da base](docs/adr/030-o-vidro-da-camada-da-base.md)
+- [ADR-031 — o aviso de atenção e o de falha](docs/adr/031-o-aviso-de-falha.md)
+- [ADR-032 — a saída e a troca que continuam de onde estão](docs/adr/032-a-saida-e-a-troca-que-continuam.md)

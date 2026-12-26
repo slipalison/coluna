@@ -52,6 +52,8 @@ describe("a forma", () => {
   it("cada peça usa o raio do papel dela", () => {
     // O último bloco do nível de cima com o seletor (o grupo tem dois: o
     // contêiner e o recuo do fio).
+    const comRaio = (lista: string) =>
+      REGRAS.find((r) => r.seletores.join(", ") === lista)?.declaracoes.find(([p]) => p === "border-radius")?.[1];
     const raio = (seletor: string) =>
       REGRAS.filter((r) => r.profundidade === 0 && r.seletores.length === 1 && r.seletores[0] === seletor)
         .flatMap((r) => r.declaracoes)
@@ -66,7 +68,7 @@ describe("a forma", () => {
     expect(raio(".co-notice")).toBe("var(--co-radius-container)");
     // O cartão de receita é cartão (22px, a identidade), e o aviso passageiro também.
     expect(raio(".co-recipe-card")).toBe("var(--co-radius-container)");
-    expect(raio('.co-toast[data-open="true"]')).toBe("var(--co-radius-container)");
+    expect(comRaio('.co-toast[data-open="true"], .co-toast[data-leaving="true"]')).toBe("var(--co-radius-container)");
     expect(raio(".co-chip")).toBe("var(--co-radius-pill)");
     // O segmentado é pílula de UMA fileira: meia altura dela, e não 999px, para
     // a quebra em linhas não tirar a opção do canto da curva (lote 1, item 2).
@@ -98,12 +100,11 @@ describe("a forma", () => {
     expect(comSombra(REGRAS)).toEqual([
       [".co-sheet", "var(--co-shadow-float)"],
       ['.co-rail__item[aria-current="page"]', "var(--co-shadow-lift)"],
-      ['.co-toast[data-open="true"]', "var(--co-shadow-float)"],
+      ['.co-toast[data-open="true"], .co-toast[data-leaving="true"]', "var(--co-shadow-float)"],
       // A camada de vidro (ADR-030), que flutua: a sombra dela, a interna curta,
-      // o esfumado do halo e o anel interno do foco. Sólida, as duas primeiras saem.
+      // o anel interno do foco. Sólida, as duas primeiras saem.
       [".co-glass", "var(--co-glass-solid-shadow, var(--co-glass-shadow))"],
       [".co-glass::before", "var(--co-glass-solid-shadow, var(--co-glass-shade))"],
-      [".co-glass-ink::before", "0 0 var(--co-space-4) var(--co-space-2) var(--co-glass-ink-halo)"],
       [
         ".co-glass-layer .co-glass-item:focus-visible",
         "inset 0 0 0 6px var(--co-glass-solid-bg, var(--co-glass-item-strong))",
@@ -114,7 +115,7 @@ describe("a forma", () => {
   it("a isca: um cartão com sombra reprova", () => {
     const cartao: Regra = { profundidade: 0, seletores: [".co-group"], declaracoes: [["box-shadow", "var(--co-shadow-float)"]] };
     expect(comSombra([...REGRAS, cartao])).toContainEqual([".co-group", "var(--co-shadow-float)"]);
-    expect(comSombra([...REGRAS, cartao])).toHaveLength(8);
+    expect(comSombra([...REGRAS, cartao])).toHaveLength(7);
   });
 
   it("nada de barra colorida na lateral: nenhum border-left nem border-right de cor", () => {
