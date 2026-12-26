@@ -898,7 +898,8 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     ".co-roll__art: none",
     // O aviso de que há mais abas (ADR-019, adendo): desenho, o toque atravessa.
     // O card que sai do carrossel e a folha e o aviso que saem (ADR-032): já não
-    // são de ninguém, e o toque passa por eles.
+    // são de ninguém. O toque passa pelo card e pelo aviso, e o que passa pela
+    // folha para no escudo dela, que o recebe (`Sheet`).
     '.co-deck__card[hidden][data-leaving="true"]: none',
     ".co-tabs__more: none",
     ".co-input__unit: none",

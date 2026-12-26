@@ -106,10 +106,27 @@ const pecasDe = (camada: HTMLElement) => ({
 });
 
 /**
+ * O escudo da folha que sai: o toque atravessa o fantasma, que é `inert`, e o
+ * segundo toque de um toque duplo no "×" acionaria o botão que estava atrás.
+ * Transparente e fora do fantasma, ele recebe esse toque e não faz nada, nem
+ * tira o foco de quem o recebeu de volta.
+ */
+function escudar(fantasma: HTMLElement): HTMLElement {
+  const escudo = document.createElement("div");
+  escudo.className = "co-sheet-shield";
+  escudo.setAttribute("aria-hidden", "true");
+  const { position } = fantasma.dataset;
+  if (position !== undefined) escudo.dataset["position"] = position;
+  escudo.addEventListener("mousedown", (evento) => evento.preventDefault());
+  fantasma.after(escudo);
+  return escudo;
+}
+
+/**
  * O React vai tirar a camada do documento agora. Lê onde ela está, e, na mesma
  * tarefa, antes de qualquer pintura, devolve o PRÓPRIO nó ao lugar como
  * fantasma: outra classe (as barras de baixo já se rearmam, ADR-013), sem papel,
- * sem foco e sem toque. Desce até fora e se remove.
+ * sem foco e sem toque. Desce até fora e se remove, com o escudo.
  */
 function despedir(camada: HTMLElement | null, guardar: (saida: FolhaDeSaida | null) => void): void {
   if (!temSaida(camada)) return;
@@ -124,6 +141,7 @@ function despedir(camada: HTMLElement | null, guardar: (saida: FolhaDeSaida | nu
     calar(camada);
     pai.insertBefore(camada, seguinte?.parentNode === pai ? seguinte : null);
     if (corpo) corpo.scrollTop = rolagem;
+    const escudo = escudar(camada);
     const tirar = levarEmbora(
       [
         { alvo: painel, de: doPainel, para: "translateY(100%)" },
@@ -131,6 +149,7 @@ function despedir(camada: HTMLElement | null, guardar: (saida: FolhaDeSaida | nu
       ],
       () => {
         camada.remove();
+        escudo.remove();
         guardar(null);
       },
     );

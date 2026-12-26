@@ -25,7 +25,9 @@ caminho da saída: subia 16 px esmaecendo, e não do rodapé.
    foco volta a quem abriu, as barras de baixo se rearmam (ADR-013) e o leitor de tela já não a acha.
 2. **O que anda até fora é um fantasma**, só para o olho. Na folha é o próprio nó, devolvido ao lugar antes da
    pintura seguinte; no aviso é uma cópia, porque a região viva fica. O fantasma é `inert` e `aria-hidden`, perde o
-   papel de diálogo, não recebe toque e se remove no fim.
+   papel de diálogo, não recebe toque e se remove no fim. O toque que o atravessa para num escudo transparente, ao lado
+   dele e com o mesmo fim: sem ele, o segundo toque de um toque duplo no "×" acionava o botão que estava atrás. O escudo
+   não toma o foco, e sai na hora se a folha volta.
 3. **As duas pontas são a mesma.** A folha sobe do rodapé e desce até ele. O aviso sobe 16 px e desce 16 px. O véu
    clareia e escurece com a folha.
 4. **Interrompida, a peça parte de onde a tela a mostra.** O estilo computado é lido antes de a animação velha ser

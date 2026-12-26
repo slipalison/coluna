@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Deck } from "./molecules/Deck";
 import { Sheet } from "./molecules/Sheet";
 import { Toast } from "./molecules/Toast";
+import { bloco } from "./test/folha";
 import { comRelogio, menosMovimento } from "./test/relogio";
 import "./styles.css";
 
@@ -19,6 +20,7 @@ const relogio = comRelogio();
 
 describe("a folha sai como entrou", () => {
   const fantasma = () => document.querySelector<HTMLElement>(".co-sheet-ghost");
+  const escudo = () => document.querySelector<HTMLElement>(".co-sheet-shield");
   function Tela({ aberta = true }: Readonly<{ aberta?: boolean }>) {
     return (
       <>
@@ -42,7 +44,8 @@ describe("a folha sai como entrou", () => {
     expect(fantasma()).toHaveAttribute("aria-hidden", "true");
     expect(fantasma()?.inert).toBe(true);
     expect(fantasma()?.querySelector("[aria-modal], [role='dialog']")).toBeNull();
-    expect(fantasma()?.nextSibling?.textContent, "no lugar de onde saiu").toBe("Depois");
+    expect(fantasma()?.nextSibling).toBe(escudo());
+    expect(escudo()?.nextSibling?.textContent, "no lugar de onde saiu").toBe("Depois");
 
     const [painel] = relogio.de(".co-sheet");
     const [veu] = relogio.de(".co-sheet-overlay__veil");
@@ -51,6 +54,30 @@ describe("a folha sai como entrou", () => {
     expect(painel?.opcoes).toMatchObject({ duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)" });
     relogio.terminar(...relogio.pedidos);
     expect(fantasma()).toBeNull();
+  });
+
+  it("o toque que atravessa o fantasma para no escudo, que não toma o foco e some com ele", async () => {
+    const { rerender } = render(<Tela />);
+    await fechar(rerender);
+    const veu = escudo();
+    // Fora do nó inerte: dentro dele, o toque atravessaria também.
+    expect(veu?.closest("[inert]")).toBeNull();
+    expect(veu).toHaveAttribute("aria-hidden", "true");
+    expect(veu?.tabIndex).toBe(-1);
+    expect(Object.fromEntries(bloco(".co-sheet-shield"))).toEqual({ position: "fixed", inset: "0", "z-index": "40" });
+    // `false` é o padrão barrado: o foco fica com quem o recebeu de volta.
+    expect(veu && fireEvent.mouseDown(veu)).toBe(false);
+    relogio.terminar(...relogio.pedidos);
+    expect(escudo()).toBeNull();
+    expect(fantasma()).toBeNull();
+  });
+
+  it("reaberta no meio da saída, o escudo sai na hora: ele cobriria a folha", async () => {
+    const { rerender } = render(<Tela />);
+    await fechar(rerender);
+    expect(escudo()).not.toBeNull();
+    await fechar(rerender, <Tela />);
+    expect(escudo()).toBeNull();
   });
 
   it("fechada no meio da entrada, desce de onde está; reaberta, sobe de onde está", async () => {

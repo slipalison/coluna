@@ -3301,6 +3301,7 @@ button.co-chip {
 }
 
 .co-sheet-overlay[data-position="absolute"],
+.co-sheet-shield[data-position="absolute"],
 .co-sheet-ghost[data-position="absolute"] {
   position: absolute;
 }
@@ -3318,6 +3319,14 @@ button.co-chip {
   align-items: flex-end;
   justify-content: center;
   overflow: clip;
+}
+
+/* O escudo dela: o toque que atravessa o fantasma para aqui, e não no que está
+ * atrás. Dura o que dura a saída. */
+.co-sheet-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
 }
 
 /* Nada nele recebe o toque nem recomeça a animação de entrada ao voltar. */
