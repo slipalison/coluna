@@ -1887,7 +1887,13 @@ div.co-sheet-overlay {
   background: var(--co-control);
 }
 
-.co-reckoning__step > .co-reckoning__line { align-self: center; }
+.co-reckoning__step > .co-reckoning__line { align-self: start; }
+
+/* A primeira linha do rótulo fica no meio do hexágono, também quando ele quebra
+ * ou tem a expressão embaixo. */
+.co-reckoning__step .co-reckoning__label > .co-text:first-child {
+  padding-top: max(0px, calc((2.2 * var(--co-text-17) - 1lh) / 2));
+}
 
 .co-reckoning__step > .co-reckoning__line[data-total="true"] {
   padding-top: 0;

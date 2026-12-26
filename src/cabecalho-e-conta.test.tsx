@@ -181,6 +181,16 @@ describe("Reckoning: a letra e os passos", () => {
     await semFalha(container);
   });
 
+  it("o número do passo fica na primeira linha do rótulo, e não no meio das duas", () => {
+    expect(estilo(".co-reckoning__step > .co-reckoning__line")["align-self"]).toBe("start");
+    const primeira = ".co-reckoning__step .co-reckoning__label > .co-text:first-child";
+    expect(estilo(primeira)["padding-top"]).toBe("max(0px, calc((2.2 * var(--co-text-17) - 1lh) / 2))");
+    // A altura do hexágono é a mesma da conta.
+    expect(estilo(".co-reckoning__number")["height"]).toBe("calc(2.2 * var(--co-text-17))");
+    const { container } = render(<Reckoning lines={LINHAS} numbered />);
+    expect(container.querySelectorAll(primeira)).toHaveLength(2);
+  });
+
   it("sem as props novas, a árvore e a letra são as de antes", () => {
     const { container } = render(<Reckoning lines={LINHAS} />);
     expect(screen.queryByRole("list")).toBeNull();
