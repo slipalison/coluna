@@ -545,6 +545,11 @@ describe("o vidro", () => {
     expect(avaliar("var(--co-glass-height)", SEM_AREA)).toBe(60);
   });
 
+  it("a cápsula e a ação têm a mesma altura, a da maior, também quando só uma cresce com a letra", () => {
+    expect(daRegra(".co-glass-layer")["align-items"]).toBe("stretch");
+    expect(REGRAS.filter((r) => r.seletores.includes(".co-glass-action")).flatMap((r) => r.declaracoes).map(([p]) => p)).not.toContain("align-self");
+  });
+
   it("o véu é UM na peça inteira: nenhum item tem fundo próprio, e nada liga nem desliga por cima dele", () => {
     expect(daRegra(".co-glass::before")["background"]).toBe("var(--co-glass-solid-bg, var(--co-glass-item-halo))");
     // Nem o rótulo nem a aba pintam área: na acesa, quem pinta é a pílula.

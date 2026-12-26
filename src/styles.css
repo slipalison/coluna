@@ -4740,7 +4740,8 @@ fieldset.co-nav-list {
   left: max(var(--co-space-16), var(--co-safe-left));
   z-index: 20;
   display: flex;
-  align-items: center;
+  /* A cápsula e a ação têm a mesma altura, também com a letra ampliada. */
+  align-items: stretch;
   gap: var(--co-space-8);
   font-family: var(--co-font-body);
   /* O vão entre as peças deixa o toque passar ao conteúdo. */
