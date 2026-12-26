@@ -141,6 +141,7 @@ const REGRAS_DE_LETRA: Readonly<Record<string, Papel>> = {
   ".co-choice__title": "corpo",
   ".co-choice__figure": "corpo",
   '.co-group[data-layout="tiles"] > .co-choice .co-choice__title': "secundario",
+  ".co-reckoning__number": "corpo",
   // A linha de estado (ADR-033).
   ".co-status-line": "secundario",
   ".co-switch__label": "corpo",

@@ -49,6 +49,7 @@ const MONTAGENS: Record<string, () => ReactNode> = {
       <coluna.ChoiceCard title="Ganhar" unavailable="Falta o peso" selected={false} onSelect={() => {}} />
     </coluna.RadioGroup>
   ),
+  SummaryBand: () => <coluna.SummaryBand label="A sua meta">2.100 kcal</coluna.SummaryBand>,
   StatusLine: () => (
     <coluna.StatusLine tone="error" reserve={["Guardado neste aparelho"]} action={<button type="button">De novo</button>}>
       Não deu para guardar

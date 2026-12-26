@@ -1741,6 +1741,58 @@ div.co-sheet-overlay {
   font-weight: 600;
 }
 
+/* -------------------------------------------------------- faixa de resumo --- */
+
+/*
+ * A faixa presa no topo (ADR-033). Ela e o cabeçalho preso medem a própria
+ * altura (`altura-presa.ts`): acima de 35% da janela a diferença fica negativa,
+ * o fator a leva para longe, e a peça nunca prende.
+ */
+.co-summary-band {
+  position: sticky;
+  /* O cabeçalho só conta quando ele próprio está preso; e os dois juntos não
+   * passam de metade da janela. */
+  --co-band-under: clamp(0px, calc((35svh - var(--co-header-height, 0px)) * 1000), var(--co-header-height, 0px));
+  top: min(
+    calc(var(--co-statusbar-height) + var(--co-band-under) + var(--co-space-8)),
+    calc((35svh - var(--co-band-height, 0px)) * 1000),
+    calc((50svh - var(--co-band-height, 0px) - var(--co-band-under)) * 1000)
+  );
+  z-index: 1;
+  min-width: 0;
+  padding: var(--co-space-12) var(--co-space-16);
+  /* O fundo da página tapa os cantos e, no `::after`, a fresta de cima: sem ele,
+   * o texto que rola aparece cortado entre o cabeçalho e a faixa. */
+  background: var(--co-bg);
+}
+
+.co-summary-band::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--co-space-8)) 0 100%;
+  background: var(--co-bg);
+}
+
+.co-summary-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--co-border-width) solid var(--co-line);
+  border-radius: var(--co-radius-container);
+  background: var(--co-surface);
+}
+
+/* O foco que chega de baixo para depois do que está preso (WCAG 2.4.11). */
+:is(.co-summary-band, .co-screen-header[data-sticky="true"]) ~ :is(a, button, input, select, textarea, [tabindex]),
+:is(.co-summary-band, .co-screen-header[data-sticky="true"]) ~ * :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-top: calc(
+    clamp(0px, calc((35svh - var(--co-band-height, 0px)) * 1000), var(--co-band-height, 0px)) +
+      clamp(0px, calc((35svh - var(--co-header-height, 0px)) * 1000), var(--co-header-height, 0px)) +
+      var(--co-space-20)
+  );
+}
+
 /* ------------------------------------------------------------------ conta --- */
 
 /*
@@ -1761,11 +1813,20 @@ div.co-sheet-overlay {
   gap: var(--co-space-8);
 }
 
+/* A palavra mais longa do rótulo e o número dividem a linha; quando não cabem
+ * juntos, o número desce inteiro, à direita (a conta do `.co-macro__head`). */
 .co-reckoning__line {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--co-space-12);
+  gap: var(--co-space-2) var(--co-space-12);
+}
+
+.co-reckoning__value {
+  flex: 1 0 auto;
+  max-width: 100%;
+  text-align: right;
 }
 
 .co-reckoning__line[data-total="true"] {
@@ -1775,9 +1836,61 @@ div.co-sheet-overlay {
 
 .co-reckoning__label {
   display: flex;
+  flex: 999 1 auto;
   flex-direction: column;
   gap: var(--co-space-2);
+  width: min-content;
   min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Os passos numerados (ADR-033): o número no hexágono da casa, e o fio que leva
+ * de um ao outro. O número cresce com a letra. */
+.co-reckoning__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--co-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-reckoning__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--co-space-12);
+}
+
+.co-reckoning__number {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: calc(2 * var(--co-text-17));
+  height: calc(2.2 * var(--co-text-17));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--co-ink);
+  color: var(--co-on-ink);
+  font-size: var(--co-text-17);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-reckoning__step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(2.2 * var(--co-text-17) + var(--co-space-2));
+  bottom: calc(-1 * var(--co-space-16) + var(--co-space-2));
+  left: calc(var(--co-text-17) - var(--co-border-width) / 2);
+  width: var(--co-border-width);
+  background: var(--co-control);
+}
+
+.co-reckoning__step > .co-reckoning__line { align-self: center; }
+
+.co-reckoning__step > .co-reckoning__line[data-total="true"] {
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* ------------------------------------------------------------------ macro --- */
@@ -2481,8 +2594,51 @@ div.co-sheet-overlay {
 /* A ação da tela desce para a linha dela quando falta largura, e ali encolhe
  * até a largura da linha: com a letra ampliada, o rótulo quebra dentro do botão
  * em vez de passar do cabeçalho (adendo do ADR-027). */
+/* O título e a seta na mesma linha, também quando o título quebra. */
+.co-screen-header > .co-screen-header__back + .co-screen-header__body:not(:has(> .co-screen-header__eyebrow)) {
+  align-self: flex-start;
+  padding-top: max(0px, calc((var(--co-target-min) - var(--co-leading-title) * var(--co-text-26)) / 2));
+}
+
+.co-screen-header[data-align="edge"] { padding-inline: 0; }
+
+/* Com fundo, a caixa do voltar é que alinha com a coluna, e não a seta. */
+.co-screen-header .co-screen-header__back:not([data-variant="ghost"]) { margin-left: 0; }
+
+.co-screen-header__top {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: var(--co-space-12);
+  min-width: 0;
+}
+
+.co-screen-header__top-body { flex: 1 1 auto; min-width: 0; }
+.co-screen-header__top > .co-screen-header__back { align-self: center; }
+
+/* Preso no topo: o fundo da tela por baixo, e um esfumado curto no lugar do
+ * corte seco onde o conteúdo some. */
+.co-screen-header[data-sticky="true"] {
+  position: sticky;
+  top: min(var(--co-statusbar-height), calc((35svh - var(--co-header-height, 0px)) * 1000));
+  z-index: 2;
+  padding-block: var(--co-space-12);
+  background: var(--co-bg);
+}
+
+.co-screen-header[data-sticky="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--co-space-8);
+  background: linear-gradient(to bottom, var(--co-bg), transparent);
+  pointer-events: none;
+}
+
 .co-screen-header__screen-action {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--co-space-8);
   flex-shrink: 1;
   min-width: 0;
 }
@@ -4507,6 +4663,11 @@ fieldset.co-nav-list {
    * específica que a da variante, que dá a família, o peso e a largura. */
   .co-screen-header .co-screen-header__title {
     font-size: var(--co-text-40);
+  }
+
+  /* O título de 40px já tem a altura da seta. */
+  .co-screen-header > .co-screen-header__back + .co-screen-header__body:not(:has(> .co-screen-header__eyebrow)) {
+    padding-top: max(0px, calc((var(--co-target-min) - var(--co-leading-title) * var(--co-text-40)) / 2));
   }
 
   .co-stat[data-size="display"] .co-stat__number {

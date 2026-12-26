@@ -902,6 +902,8 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     // folha para no escudo dela, que o recebe (`Sheet`).
     '.co-deck__card[hidden][data-leaving="true"]: none',
     ".co-tabs__more: none",
+    // O esmaecer embaixo do cabeçalho preso (ADR-033): desenho.
+    '.co-screen-header[data-sticky="true"]::after: none',
     ".co-input__unit: none",
     ".co-search__icon: none",
     ".co-search__end: none",

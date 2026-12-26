@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Button, type ButtonVariant } from "../atoms/Button";
 import { Icon, type IconName } from "../atoms/Icon";
 import { IconButton } from "../atoms/IconButton";
 import { Text } from "../atoms/Text";
 import { hourStyle } from "../theme/hour";
+import { useAlturaPresa } from "./altura-presa";
+import type { TaskAction } from "./TaskBar";
 
 export interface ScreenHeaderProps {
   title: ReactNode;
@@ -14,11 +16,23 @@ export interface ScreenHeaderProps {
   eyebrow?: string;
   /** A linha embaixo do título: a data, a contagem, o que a tela cobre. */
   subtitle?: ReactNode;
+  /** A letra do `subtitle`: `body` (17px) quando ele é uma frase que se lê; o padrão, `note`, é a de 13px. */
+  subtitleSize?: "note" | "body";
+  /**
+   * A linha de cima, na largura da tela: o `StepProgress` do fluxo. Com ela, o
+   * voltar sobe para essa linha, e o título começa na borda da coluna.
+   */
+  top?: ReactNode;
   /**
    * O voltar, à esquerda do título: a seta, com o nome acessível ("Voltar",
    * ou "Voltar para Você"). É o primeiro na ordem do foco.
    */
-  back?: { label?: string; onClick: () => void };
+  back?: {
+    label?: string;
+    onClick: () => void;
+    /** `surface` dá um fundo ao voltar; o padrão, `ghost`, é só a seta. */
+    variant?: "ghost" | "surface";
+  };
   /** Uma ação de ícone, e uma só. Duas já são uma barra de ferramentas, e isso é outro componente. */
   action?: { icon: IconName; label: string; onClick: () => void };
   /**
@@ -30,12 +44,23 @@ export interface ScreenHeaderProps {
    * `variant` é o peso: `primary` (o padrão) ou `secondary`, para a tela cujo
    * conteúdo já tem a ação principal dela (uma só por tela).
    */
-  screenAction?: {
-    label: string;
-    icon?: IconName;
-    onClick: () => void;
-    variant?: Extract<ButtonVariant, "primary" | "secondary">;
-  };
+  screenAction?: TaskAction & { variant?: Extract<ButtonVariant, "primary" | "secondary"> };
+  /**
+   * A segunda ação, à esquerda da `screenAction` ("Descartar" ao lado de
+   * "Guardar"): no computador, o par que no celular mora na `TaskBar`.
+   */
+  secondaryAction?: TaskAction;
+  /**
+   * Prende o cabeçalho no topo enquanto a tela rola, para as ações dele ficarem
+   * à mão num formulário comprido. É a barra de ação do computador; no celular,
+   * a barra é a `TaskBar`.
+   */
+  sticky?: boolean;
+  /**
+   * Onde o título começa: 4px para dentro da coluna (`inset`, o padrão) ou na
+   * borda dela (`edge`), como no `Group`.
+   */
+  align?: "inset" | "edge";
   /**
    * A hora da tela (`"12:30"`), para o cabeçalho levar o lavado da cor dela e a
    * sobrancelha na tinta da hora: a tela de uma refeição. É cor de lugar, e a
@@ -67,28 +92,48 @@ export function ScreenHeader({
   title,
   eyebrow,
   subtitle,
+  subtitleSize = "note",
+  top,
   back,
   action,
   screenAction,
+  secondaryAction,
+  sticky = false,
+  align = "inset",
   hour,
   as = "h1",
   className,
 }: ScreenHeaderProps) {
   const classe = className ? `co-screen-header ${className}` : "co-screen-header";
-  // O ícone da ação da tela é opcional, e a prop do `Button` não aceita `undefined`.
-  const iconeDaAcao = screenAction?.icon ? { icon: screenAction.icon } : {};
+  const cabecalho = useRef<HTMLElement>(null);
+  useAlturaPresa(cabecalho, "--co-header-height", sticky);
   // A cor vai pela prop `style` (CSSOM): o atributo de marcação a CSP recusaria.
   const tinta = hour === undefined ? {} : { "data-tint": "hora", style: hourStyle(hour) };
+  const voltar =
+    back === undefined ? null : (
+      <IconButton
+        className="co-screen-header__back"
+        icon="arrow-left"
+        variant={back.variant ?? "ghost"}
+        label={back.label ?? "Voltar"}
+        onClick={back.onClick}
+      />
+    );
   return (
-    <header className={classe} {...tinta}>
-      {back === undefined ? null : (
-        <IconButton
-          className="co-screen-header__back"
-          icon="arrow-left"
-          variant="ghost"
-          label={back.label ?? "Voltar"}
-          onClick={back.onClick}
-        />
+    <header
+      ref={cabecalho}
+      className={classe}
+      data-sticky={sticky ? "true" : undefined}
+      data-align={align === "inset" ? undefined : align}
+      {...tinta}
+    >
+      {top === undefined ? (
+        voltar
+      ) : (
+        <div className="co-screen-header__top">
+          {voltar}
+          <div className="co-screen-header__top-body">{top}</div>
+        </div>
       )}
       <div className="co-screen-header__body">
         {eyebrow === undefined ? null : (
@@ -100,7 +145,7 @@ export function ScreenHeader({
           {title}
         </Text>
         {subtitle === undefined ? null : (
-          <Text variant="subhead" tone="subtle">
+          <Text variant={subtitleSize === "body" ? "body" : "subhead"} tone={subtitleSize === "body" ? "secondary" : "subtle"}>
             {subtitle}
           </Text>
         )}
@@ -115,13 +160,16 @@ export function ScreenHeader({
           <Icon name={action.icon} size={20} />
         </button>
       )}
-      {screenAction === undefined ? null : (
+      {screenAction === undefined && secondaryAction === undefined ? null : (
         <div className="co-screen-header__screen-action">
-          <Button {...iconeDaAcao} variant={screenAction.variant ?? "primary"} onClick={screenAction.onClick}>
-            {screenAction.label}
-          </Button>
+          {secondaryAction === undefined ? null : <Acao variant="secondary" {...secondaryAction} />}
+          {screenAction === undefined ? null : <Acao variant="primary" {...screenAction} />}
         </div>
       )}
     </header>
   );
+}
+
+function Acao({ label, ...resto }: Readonly<TaskAction & { variant: ButtonVariant }>) {
+  return <Button {...resto}>{label}</Button>;
 }

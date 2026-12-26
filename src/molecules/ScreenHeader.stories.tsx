@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { StepProgress } from "./StepProgress";
 import { ScreenHeader } from "./ScreenHeader";
 
 /**
@@ -140,3 +141,34 @@ export const TingidoEscuro: Story = {
   render: () => <NasHoras />,
 };
 
+
+/** O passo do fluxo: o voltar com fundo na linha do progresso, e o título na borda da coluna. */
+export const NoFluxo: Story = {
+  name: "No fluxo, com o progresso",
+  args: {
+    title: "Conte sobre o seu corpo",
+    subtitle: "A fórmula do gasto usa estes dados.",
+    subtitleSize: "body",
+    align: "edge",
+    back: { onClick: () => {}, variant: "surface" },
+    top: <StepProgress step={2} total={5} />,
+  },
+};
+
+/** No computador, numa tarefa: o par de ações, preso no topo enquanto o formulário rola. */
+export const Tarefa: Story = {
+  name: "Tarefa no computador, preso no topo",
+  args: {
+    title: "Objetivo e ritmo",
+    sticky: true,
+    back: { label: "Voltar para Você", onClick: () => {} },
+    secondaryAction: { label: "Descartar", onClick: () => {} },
+    screenAction: { label: "Guardar", onClick: () => {} },
+  },
+  render: (args) => (
+    <div>
+      <ScreenHeader {...args} />
+      <div style={{ height: "1600px" }} />
+    </div>
+  ),
+};

@@ -136,6 +136,8 @@ export { TaskBar } from "./molecules/TaskBar";
 export type { TaskAction, TaskBarProps } from "./molecules/TaskBar";
 export { StatusLine } from "./molecules/StatusLine";
 export type { StatusLineProps } from "./molecules/StatusLine";
+export { SummaryBand } from "./molecules/SummaryBand";
+export type { SummaryBandProps } from "./molecules/SummaryBand";
 export { Tabs } from "./molecules/Tabs";
 export type { TabsItem, TabsProps } from "./molecules/Tabs";
 
