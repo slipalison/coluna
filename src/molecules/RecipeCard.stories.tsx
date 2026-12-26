@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Badge } from "../atoms/Badge";
 import { Grid } from "../atoms/Grid";
 import { Stack } from "../atoms/Stack";
 import { RecipeCard } from "./RecipeCard";
@@ -101,6 +102,25 @@ export const Em320px: Story = {
   name: "A 320 px",
   render: (args) => (
     <div style={{ width: "288px" }}>
+      <RecipeCard {...args} />
+    </div>
+  ),
+};
+
+/** Em que refeições ela está, e os selos. A fileira de selos quebra a 320px. */
+export const ComRefeiçõesESelos: Story = {
+  name: "Com as refeições e os selos",
+  args: {
+    meals: "No almoço e no jantar",
+    badges: (
+      <>
+        <Badge tone="status">Combina com o seu estilo</Badge>
+        <Badge>Conferido em parte</Badge>
+      </>
+    ),
+  },
+  render: (args) => (
+    <div style={{ maxWidth: "320px" }}>
       <RecipeCard {...args} />
     </div>
   ),

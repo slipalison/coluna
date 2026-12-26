@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { StepProgress } from "./StepProgress";
 import { ScreenHeader } from "./ScreenHeader";
 
 /**
@@ -8,9 +9,9 @@ import { ScreenHeader } from "./ScreenHeader";
  * abre sempre na mesma tela isso some rápido se o nome do lugar tiver o mesmo
  * tamanho do resto.
  *
- * Ele não é `position: sticky`: encolher um título de 36 para 17 durante a
- * rolagem é bonito na demonstração e custa um reflow por quadro num aparelho
- * lento.
+ * Com `sticky`, o cabeçalho fica preso no topo, e o título não encolhe: mudar o
+ * tamanho dele durante a rolagem é bonito na demonstração e custa um reflow por
+ * quadro num aparelho lento.
  */
 const meta = {
   title: "Moléculas/ScreenHeader",
@@ -140,3 +141,48 @@ export const TingidoEscuro: Story = {
   render: () => <NasHoras />,
 };
 
+
+/** O passo do fluxo: o voltar com fundo na linha do progresso, e o título na borda da coluna. */
+export const NoFluxo: Story = {
+  name: "No fluxo, com o progresso",
+  args: {
+    title: "Conte sobre o seu corpo",
+    subtitle: "A fórmula do gasto usa estes dados.",
+    subtitleSize: "body",
+    align: "edge",
+    back: { onClick: () => {}, variant: "surface" },
+    top: <StepProgress step={2} total={5} />,
+  },
+};
+
+/** Preso e tingido pela hora: role, e nada aparece nas quinas do lavado. */
+export const TingidoEPreso: Story = {
+  name: "Tingido pela hora, preso no topo",
+  args: { title: "Almoço", subtitle: "Arroz, feijão e frango", hour: "12:30", sticky: true },
+  render: (args) => (
+    <div>
+      <ScreenHeader {...args} />
+      {Array.from({ length: 30 }, (_, i) => (
+        <p key={i}>Linha {i + 1} do conteúdo que passa por baixo do cabeçalho.</p>
+      ))}
+    </div>
+  ),
+};
+
+/** No computador, numa tarefa: o par de ações, preso no topo enquanto o formulário rola. */
+export const Tarefa: Story = {
+  name: "Tarefa no computador, preso no topo",
+  args: {
+    title: "Objetivo e ritmo",
+    sticky: true,
+    back: { label: "Voltar para Você", onClick: () => {} },
+    secondaryAction: { label: "Descartar", onClick: () => {} },
+    screenAction: { label: "Guardar", onClick: () => {} },
+  },
+  render: (args) => (
+    <div>
+      <ScreenHeader {...args} />
+      <div style={{ height: "1600px" }} />
+    </div>
+  ),
+};

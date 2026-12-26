@@ -819,6 +819,150 @@ div.co-sheet-overlay {
   padding: var(--co-space-10) var(--co-space-4) 0;
 }
 
+/* `align="edge"`: o rótulo, a nota e o erro na borda da caixa, onde o `Field`
+ * põe os dele. Num formulário que mistura os dois, é uma borda só (ADR-033). */
+.co-group__wrap[data-align="edge"] > .co-group__label,
+.co-group__wrap[data-align="edge"] > .co-group__note,
+.co-group__wrap[data-align="edge"] > .co-group__error {
+  padding-inline: 0;
+}
+
+.co-group__wrap[data-align="edge"] > .co-group__label { padding-bottom: var(--co-space-6); }
+
+/* Os cartões soltos: cada filho tem a própria caixa, sem fio entre eles e sem o
+ * corte dos cantos, que comeria a borda e o anel de foco. */
+.co-group[data-layout] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--co-space-8);
+  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+}
+
+.co-group[data-layout="tiles"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5rem, 5 * var(--co-text-14))), 1fr));
+}
+
+.co-group[data-layout] > * + *::before { content: none; }
+.co-group[data-layout] :focus-visible { outline-offset: 2px; }
+
+/* ------------------------------------------------------ cartão de escolha -- */
+
+.co-choice {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--co-space-8) var(--co-space-12);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--co-space-12) var(--co-space-16);
+  border: var(--co-control-width) solid var(--co-control);
+  border-radius: var(--co-radius-container);
+  background: var(--co-surface);
+  color: var(--co-ink);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--co-duration-quick) var(--co-ease-settle),
+    border-color var(--co-duration-quick) var(--co-ease-settle),
+    transform var(--co-duration-press) var(--co-ease-settle);
+}
+
+.co-choice:hover { background: var(--co-surface-2); }
+.co-choice:active:not([aria-disabled="true"]) { transform: scale(0.985); }
+
+.co-choice[aria-checked="true"] {
+  border-color: var(--co-ink);
+  background: var(--co-surface-2);
+}
+
+.co-choice[aria-disabled="true"] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--co-ink-2);
+  cursor: not-allowed;
+}
+
+/* A palavra mais longa do texto não encolhe: sem lugar, o texto desce inteiro
+ * (a conta do `.co-macro__head`). */
+.co-choice__body {
+  display: flex;
+  flex: 999 1 auto;
+  flex-direction: column;
+  gap: var(--co-space-2);
+  width: min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.co-choice__title {
+  font-size: var(--co-text-17);
+  font-weight: var(--co-weight-semibold);
+  line-height: var(--co-leading-snug);
+}
+
+.co-choice__figure {
+  flex-shrink: 0;
+  font-family: var(--co-font-num);
+  font-size: var(--co-text-26);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--co-tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Redonda, porque se escolhe uma (ADR-007). O visto nasce no tempo da resposta,
+ * e o lugar dele existe antes: marcar não mexe no texto. */
+.co-choice__mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--co-mark-size);
+  height: var(--co-mark-size);
+  border: var(--co-control-width) solid var(--co-control);
+  border-radius: var(--co-radius-pill);
+  color: var(--co-on-ink);
+}
+
+.co-choice__mark > .co-icon {
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity var(--co-duration-quick) var(--co-ease-settle),
+    transform var(--co-duration-base) var(--co-ease-spring);
+}
+
+.co-choice[aria-checked="true"] .co-choice__mark {
+  border-color: var(--co-ink);
+  background: var(--co-ink);
+}
+
+.co-choice[aria-checked="true"] .co-choice__mark > .co-icon {
+  opacity: 1;
+  transform: none;
+}
+
+.co-choice[aria-disabled="true"] .co-choice__mark { border-style: dashed; }
+
+/* Em fileira: o número grande em cima do nome, e a marca no canto. */
+.co-group[data-layout="tiles"] > .co-choice {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: var(--co-space-4);
+  min-height: 88px;
+  padding: var(--co-space-12) var(--co-space-8);
+  text-align: center;
+}
+
+/* Em coluna, o número não usa a marca para nada: ela sai do fluxo. */
+.co-group[data-layout="tiles"] > .co-choice .co-choice__body { flex: 0 1 auto; width: auto; max-width: 100%; }
+.co-group[data-layout="tiles"] > .co-choice .co-choice__title {
+  font-size: var(--co-text-14);
+  font-weight: var(--co-weight-regular);
+}
+
 /* ------------------------------------------------------------------ linha -- */
 
 /*
@@ -854,6 +998,8 @@ div.co-sheet-overlay {
 .co-list-row[data-align="start"] { align-items: flex-start; }
 
 .co-list-row[data-interactive="true"] { cursor: pointer; }
+.co-list-row[data-interactive="true"][aria-busy="true"] { cursor: progress; }
+.co-list-row__activity { color: var(--co-ink-2); }
 .co-list-row[data-selected="true"] { background: var(--co-surface-2); }
 
 .co-list-row__leading {
@@ -1427,29 +1573,30 @@ div.co-sheet-overlay {
 .co-segmented,
 .co-segmented-field {
   --co-seg-gap: var(--co-space-2);
-  --co-seg-cell: max(var(--co-target-min), calc(var(--co-seg-chars, 0) * 0.6 * var(--co-text-13) + 2 * var(--co-space-12)));
+  --co-seg-text: var(--co-text-13);
+  --co-seg-cell: max(var(--co-target-min), calc(var(--co-seg-chars, 0) * 0.6 * var(--co-seg-text) + 2 * var(--co-space-12)));
   --co-seg-k2: round(up, calc(var(--co-seg-n, 1) / 2), 1);
   --co-seg-k3: round(up, calc(var(--co-seg-n, 1) / 3), 1);
   --co-seg-fit1: calc(var(--co-seg-n, 1) * var(--co-seg-cell) + (var(--co-seg-n, 1) - 1) * var(--co-seg-gap));
   --co-seg-fit2: calc(var(--co-seg-k2) * var(--co-seg-cell) + (var(--co-seg-k2) - 1) * var(--co-seg-gap));
   --co-seg-m2: calc((100% - (var(--co-seg-k2) - 1) * var(--co-seg-gap)) / var(--co-seg-k2) - 0.5px);
   --co-seg-m3: calc((100% - (var(--co-seg-k3) - 1) * var(--co-seg-gap)) / var(--co-seg-k3) - 0.5px);
+  --co-seg-track: max(
+    var(--co-seg-cell),
+    min(var(--co-seg-m2), calc(10000 * (var(--co-seg-fit1) - 100%))),
+    min(var(--co-seg-m3), calc(10000 * (var(--co-seg-fit2) - 100%)))
+  );
   --co-seg-outer: calc(var(--co-seg-fit1) + 2 * (var(--co-space-2) + var(--co-control-width)));
+}
+
+.co-segmented[data-size="lg"],
+.co-segmented-field[data-size="lg"] {
+  --co-seg-text: var(--co-text-17);
 }
 
 .co-segmented {
   display: inline-grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(
-      max(
-        var(--co-seg-cell),
-        min(var(--co-seg-m2), calc(10000 * (var(--co-seg-fit1) - 100%))),
-        min(var(--co-seg-m3), calc(10000 * (var(--co-seg-fit2) - 100%)))
-      ),
-      1fr
-    )
-  );
+  grid-template-columns: repeat(auto-fit, minmax(var(--co-seg-track), 1fr));
   width: min(100%, var(--co-seg-outer));
   max-width: 100%;
   gap: var(--co-seg-gap);
@@ -1460,6 +1607,11 @@ div.co-sheet-overlay {
 }
 
 .co-segmented[data-full="true"] { display: grid; width: 100%; }
+
+/* Na letra grande, a última fileira se enche: a opção que sobra tem a largura
+ * inteira, e não um buraco ao lado. */
+.co-segmented[data-size="lg"] { display: inline-flex; flex-wrap: wrap; }
+.co-segmented[data-size="lg"][data-full="true"] { display: flex; }
 
 /* Com a legenda visível (`legend`): o rótulo em cima, com o mesmo respiro do
  * rótulo do `Field` até o controle. O embrulho tem a largura do grupo, que lê
@@ -1493,6 +1645,11 @@ div.co-sheet-overlay {
   cursor: pointer;
   /* Só quebra o rótulo que passa da célula; o resto fica numa linha. */
   text-align: center;
+}
+
+.co-segmented[data-size="lg"] .co-segmented__option {
+  flex: 1 1 var(--co-seg-track);
+  font-size: var(--co-text-17);
 }
 
 .co-segmented__option[aria-checked="true"] {
@@ -1587,6 +1744,59 @@ div.co-sheet-overlay {
   font-weight: 600;
 }
 
+/* -------------------------------------------------------- faixa de resumo --- */
+
+/*
+ * A faixa presa no topo (ADR-033). Ela e o cabeçalho preso medem a própria
+ * altura (`altura-presa.ts`): acima de 35% da janela a diferença fica negativa,
+ * o fator a leva para longe, e a peça nunca prende.
+ */
+.co-summary-band {
+  position: sticky;
+  /* O cabeçalho só conta quando ele próprio está preso; e os dois juntos não
+   * passam de metade da janela. */
+  --co-band-under: clamp(0px, calc((35svh - var(--co-header-height, 0px)) * 1000), var(--co-header-height, 0px));
+  top: min(
+    calc(var(--co-statusbar-height) + var(--co-band-under) + var(--co-space-8)),
+    calc((35svh - var(--co-band-height, 0px)) * 1000),
+    calc((50svh - var(--co-band-height, 0px) - var(--co-band-under)) * 1000)
+  );
+  z-index: 1;
+  min-width: 0;
+  padding: var(--co-space-12) var(--co-space-16);
+}
+
+/* O fundo da página atrás da faixa: tapa a fresta de cima e os cantos, onde o
+ * texto que rola apareceria cortado, e embaixo se esfuma, como o do cabeçalho. */
+.co-summary-band::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--co-space-8)) 0;
+  z-index: -2;
+  background: linear-gradient(to top, transparent, var(--co-bg) var(--co-space-8));
+  pointer-events: none;
+}
+
+.co-summary-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--co-border-width) solid var(--co-line);
+  border-radius: var(--co-radius-container);
+  background: var(--co-surface);
+}
+
+/* O foco que chega de baixo para depois do que está preso (WCAG 2.4.11). */
+:is(.co-summary-band, .co-screen-header[data-sticky="true"]) ~ :is(a, button, input, select, textarea, [tabindex]),
+:is(.co-summary-band, .co-screen-header[data-sticky="true"]) ~ * :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-top: calc(
+    clamp(0px, calc((35svh - var(--co-band-height, 0px)) * 1000), var(--co-band-height, 0px)) +
+      clamp(0px, calc((35svh - var(--co-header-height, 0px)) * 1000), var(--co-header-height, 0px)) +
+      var(--co-space-20)
+  );
+}
+
 /* ------------------------------------------------------------------ conta --- */
 
 /*
@@ -1607,11 +1817,20 @@ div.co-sheet-overlay {
   gap: var(--co-space-8);
 }
 
+/* A palavra mais longa do rótulo e o número dividem a linha; quando não cabem
+ * juntos, o número desce inteiro, à direita (a conta do `.co-macro__head`). */
 .co-reckoning__line {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--co-space-12);
+  gap: var(--co-space-2) var(--co-space-12);
+}
+
+.co-reckoning__value {
+  flex: 1 0 auto;
+  max-width: 100%;
+  text-align: right;
 }
 
 .co-reckoning__line[data-total="true"] {
@@ -1621,9 +1840,67 @@ div.co-sheet-overlay {
 
 .co-reckoning__label {
   display: flex;
+  flex: 999 1 auto;
   flex-direction: column;
   gap: var(--co-space-2);
+  width: min-content;
   min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Os passos numerados (ADR-033): o número no hexágono da casa, e o fio que leva
+ * de um ao outro. O número cresce com a letra. */
+.co-reckoning__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--co-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-reckoning__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--co-space-12);
+}
+
+.co-reckoning__number {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: calc(2 * var(--co-text-17));
+  height: calc(2.2 * var(--co-text-17));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--co-ink);
+  color: var(--co-on-ink);
+  font-size: var(--co-text-17);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-reckoning__step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(2.2 * var(--co-text-17) + var(--co-space-2));
+  bottom: calc(-1 * var(--co-space-16) + var(--co-space-2));
+  left: calc(var(--co-text-17) - var(--co-border-width) / 2);
+  width: var(--co-border-width);
+  background: var(--co-control);
+}
+
+.co-reckoning__step > .co-reckoning__line { align-self: start; }
+
+/* A primeira linha do rótulo fica no meio do hexágono, também quando ele quebra
+ * ou tem a expressão embaixo. */
+.co-reckoning__step .co-reckoning__label > .co-text:first-child {
+  padding-top: max(0px, calc((2.2 * var(--co-text-17) - 1lh) / 2));
+}
+
+.co-reckoning__step > .co-reckoning__line[data-total="true"] {
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* ------------------------------------------------------------------ macro --- */
@@ -1748,6 +2025,20 @@ div.co-sheet-overlay {
 
 /* O nome comprido quebra onde precisar; o número, não. */
 .co-macro[data-layout="compact"] .co-macro__value {
+  overflow-wrap: break-word;
+}
+
+/* A `Grid` com `wrap`: `columns` é o máximo por fileira, e o que não cabe inteiro
+ * desce. O meio pixel é a folga do arredondamento. */
+.co-grid[data-wrap="true"] > * {
+  flex: 1 1 calc((100% - (var(--co-grid-columns) - 1) * var(--co-grid-gap)) / var(--co-grid-columns) - 0.5px);
+  min-width: min-content;
+  max-width: 100%;
+}
+
+/* E ali o nome do macro tem para onde ir: ele desce inteiro, em vez de quebrar. */
+.co-grid[data-wrap="true"] .co-macro[data-layout="compact"] .co-text {
+  min-width: auto;
   overflow-wrap: break-word;
 }
 
@@ -2324,15 +2615,74 @@ div.co-sheet-overlay {
   height: var(--co-target-min);
 }
 
-/* A ação da tela desce para a linha dela quando falta largura, e ali encolhe
- * até a largura da linha: com a letra ampliada, o rótulo quebra dentro do botão
- * em vez de passar do cabeçalho (adendo do ADR-027). */
+/* O título e a seta na mesma linha, também quando o título quebra. */
+.co-screen-header > .co-screen-header__back + .co-screen-header__body:not(:has(> .co-screen-header__eyebrow)) {
+  align-self: flex-start;
+  padding-top: max(0px, calc((var(--co-target-min) - var(--co-leading-title) * var(--co-text-26)) / 2));
+}
+
+.co-screen-header[data-align="edge"] { padding-inline: 0; }
+
+/* Com fundo, a caixa do voltar é que alinha com a coluna, e não a seta. */
+.co-screen-header .co-screen-header__back:not([data-variant="ghost"]) { margin-left: 0; }
+
+.co-screen-header__top {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: var(--co-space-12);
+  min-width: 0;
+}
+
+.co-screen-header__top-body { flex: 1 1 auto; min-width: 0; }
+.co-screen-header__top > .co-screen-header__back { align-self: center; }
+
+/* Preso no topo: o fundo da tela por baixo, e um esfumado curto no lugar do
+ * corte seco onde o conteúdo some. */
+.co-screen-header[data-sticky="true"] {
+  position: sticky;
+  top: min(var(--co-statusbar-height), calc((35svh - var(--co-header-height, 0px)) * 1000));
+  z-index: 2;
+  padding-block: var(--co-space-12);
+  background: var(--co-bg);
+}
+
+/* Preso e tingido: o fundo opaco é um retângulo inteiro, e o lavado da hora, com
+ * o canto redondo dele, vai por cima. O canto recortado deixaria ver o que rola. */
+.co-screen-header[data-sticky="true"][data-tint="hora"] {
+  border-radius: 0;
+  background: var(--co-bg);
+}
+.co-screen-header[data-sticky="true"][data-tint="hora"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--co-radius-container);
+  background: linear-gradient(135deg, var(--co-hora-soft), transparent 75%);
+}
+
+.co-screen-header[data-sticky="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--co-space-8);
+  background: linear-gradient(to bottom, var(--co-bg), transparent);
+  pointer-events: none;
+}
+
 .co-screen-header__screen-action {
   display: flex;
+  flex-wrap: wrap;
+  /* A distância da `TaskBar`: é aqui que o "Descartar" fica ao lado do "Guardar". */
+  gap: var(--co-space-16);
   flex-shrink: 1;
   min-width: 0;
 }
 
+/* A ação da tela desce para a linha dela quando falta largura, e ali encolhe
+ * até a largura da linha: com a letra ampliada, o rótulo quebra dentro do botão
+ * em vez de passar do cabeçalho (adendo do ADR-027). */
 .co-screen-header__screen-action > .co-button {
   min-width: 0;
   padding-block: var(--co-space-2);
@@ -3554,6 +3904,13 @@ button.co-chip {
   border-top: var(--co-border-width) solid var(--co-line);
 }
 
+/* Uma sobre a outra, as ações têm a distância da `TaskBar`: o dedo erra na vertical. */
+.co-sheet__footer[data-layout="stack"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--co-space-16);
+}
+
 /* ----------------------------------------------------------------- trilho --- */
 
 .co-rail {
@@ -3999,6 +4356,8 @@ fieldset.co-nav-list {
 }
 
 .co-recipe-card__action {
+  /* Em `inline`, o que o link é, a altura mínima não vale: o alvo media 43px. */
+  display: inline-block;
   margin: 0;
   padding: 0;
   border: 0;
@@ -4035,6 +4394,21 @@ fieldset.co-nav-list {
 }
 
 .co-recipe-card__legend { margin-top: var(--co-space-4); }
+
+/* Os selos quebram a fileira, e um selo comprido quebra a linha dele: no cartão
+ * estreito com letra ampliada, nenhum passa da borda. */
+.co-recipe-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--co-space-6);
+  margin-top: var(--co-space-4);
+}
+
+.co-recipe-card__badges > .co-badge {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 /* ------------------------------------------------------- aviso passageiro --- */
 
@@ -4233,6 +4607,92 @@ fieldset.co-nav-list {
 .co-skeleton__bone[data-bone="legend"] { width: 85%; }
 .co-skeleton__bone[data-bone="legend-2"] { width: 55%; }
 
+/* ---------------------------------------------------- espera e estado --- */
+
+/* O giro da espera longa (ADR-033): um anel de 270 graus na cor do texto. Gira
+ * enquanto existir, e só com `transform`. */
+.co-activity {
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid;
+  border-color: currentColor transparent currentColor currentColor;
+  border-radius: var(--co-radius-pill);
+  animation: co-girar var(--co-duration-roll) linear infinite;
+}
+
+.co-activity[data-size="lg"] {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+
+/* Nas cores do sistema a borda transparente ganha cor, e o anel fechado não
+ * parece girar: a máscara abre o mesmo quarto. */
+@media (forced-colors: active) {
+  .co-root .co-activity {
+    -webkit-mask-image: conic-gradient(from 45deg, transparent 90deg, #000 0);
+    mask-image: conic-gradient(from 45deg, transparent 90deg, #000 0);
+  }
+}
+
+@keyframes co-girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* A linha de estado: as frases possíveis ocupam a mesma célula, invisíveis, e a
+ * mais alta dá a altura. O estado troca, e nada embaixo dele se mexe. */
+.co-status-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--co-space-8);
+  min-width: 0;
+  color: var(--co-ink-2);
+  font-size: var(--co-text-14);
+  line-height: var(--co-leading-note);
+}
+
+.co-status-line[data-tone="error"] { color: var(--co-bad); }
+
+.co-status-line__place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  /* Menos de 80 caracteres: o `ch` é a largura do "0", maior que a média. */
+  max-width: 52ch;
+}
+
+.co-status-line__now,
+.co-status-line__reserve {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: flex-start;
+  gap: var(--co-space-8);
+  min-width: 0;
+  min-height: 1lh;
+}
+
+.co-status-line__reserve { visibility: hidden; }
+
+/* O sinal fica na primeira linha, e a linha não cresce com ele. */
+.co-status-line__sign {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 18px;
+  height: 1lh;
+}
+
+.co-status-line__text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 @keyframes co-skeleton-pulso {
   to {
     opacity: 0.55;
@@ -4285,6 +4745,11 @@ fieldset.co-nav-list {
    * específica que a da variante, que dá a família, o peso e a largura. */
   .co-screen-header .co-screen-header__title {
     font-size: var(--co-text-40);
+  }
+
+  /* O título de 40px já tem a altura da seta. */
+  .co-screen-header > .co-screen-header__back + .co-screen-header__body:not(:has(> .co-screen-header__eyebrow)) {
+    padding-top: max(0px, calc((var(--co-target-min) - var(--co-leading-title) * var(--co-text-40)) / 2));
   }
 
   .co-stat[data-size="display"] .co-stat__number {
@@ -5436,18 +5901,32 @@ fieldset.co-nav-list {
 .co-switch {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--co-space-12);
+  gap: var(--co-space-8) var(--co-space-12);
   min-height: var(--co-target-min);
   cursor: pointer;
 }
 
+/* A palavra mais longa do texto e o controle dividem a linha; quando não cabem
+ * juntos, o controle desce inteiro, à direita (a conta do `.co-macro__head`). */
 .co-switch__text {
   display: flex;
-  flex: 1 1 auto;
+  flex: 999 1 auto;
   flex-direction: column;
   gap: var(--co-space-2);
+  width: min-content;
   min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.co-switch__control {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--co-space-12);
+  max-width: 100%;
 }
 
 .co-switch__label {
@@ -5463,11 +5942,20 @@ fieldset.co-nav-list {
   color: var(--co-ink-2);
 }
 
+/* O outro estado está embaixo, invisível e sem altura: a largura é a do maior. */
 .co-switch__state {
-  flex-shrink: 0;
+  text-align: right;
   font-size: var(--co-text-14);
   font-weight: 600;
   color: var(--co-ink-2);
+}
+
+.co-switch__state::after {
+  content: attr(data-other);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .co-switch__input {
@@ -5600,6 +6088,12 @@ fieldset.co-nav-list {
    * meias-voltas piscarem de uma vez. */
   .co-root .co-skeleton__item {
     animation-name: none !important;
+  }
+
+  /* O giro não gira: o anel esmaece e volta, devagar, e a espera continua à
+   * vista. Parado de vez, ele diria que travou. */
+  .co-root .co-activity {
+    animation: co-skeleton-pulso var(--co-duration-roll) var(--co-ease-move) infinite alternate !important;
   }
 
   /* A cor da hora e o arco esmaecem em 120 ms, em vez do corte geral; o

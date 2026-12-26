@@ -33,6 +33,18 @@ export interface GroupProps extends HTMLAttributes<HTMLElement> {
    */
   error?: ReactNode;
   inset?: GroupInset;
+  /**
+   * Onde o rótulo, a nota e o erro começam: 4px para dentro da caixa (`inset`, o
+   * padrão, para a tela de listas) ou na borda dela (`edge`, onde o `Field` põe
+   * os dele, para o formulário que mistura os dois).
+   */
+  align?: "inset" | "edge";
+  /**
+   * `list` (o padrão) é a caixa única com o fio entre as linhas. `cards` e
+   * `tiles` são para filhos que têm a própria caixa, como o `ChoiceCard`: um
+   * embaixo do outro, ou em fileira que quebra quando falta largura.
+   */
+  layout?: "list" | "cards" | "tiles";
   elevation?: "flat" | "sunken" | "none";
   children?: ReactNode;
 }
@@ -64,6 +76,8 @@ export function Group({
   note,
   error,
   inset = "text",
+  align = "inset",
+  layout = "list",
   elevation = "flat",
   className,
   children,
@@ -102,6 +116,7 @@ export function Group({
     <Elemento
       className={className ? `co-group ${className}` : "co-group"}
       data-inset={inset === "text" ? undefined : inset}
+      data-layout={layout === "list" ? undefined : layout}
       data-elevation={elevation === "flat" ? undefined : elevation}
       aria-labelledby={nomeado}
       aria-describedby={descreve === "" ? undefined : descreve}
@@ -115,7 +130,7 @@ export function Group({
   if (label === undefined && note === undefined && error === undefined) return caixa;
 
   return (
-    <div className="co-group__wrap">
+    <div className="co-group__wrap" data-align={align === "inset" ? undefined : align}>
       {label === undefined ? null : (
         <div
           className="co-group__label"

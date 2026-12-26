@@ -620,6 +620,9 @@ it("só a faixa, o recuo da rolagem e a folha de altura cheia leem a altura dela
   expect(leem).toEqual([
     `:root ${RECUO}`,
     ".co-screen__statusbar height",
+    // O que fica preso no topo para abaixo do relógio (ADR-033).
+    ".co-summary-band top",
+    '.co-screen-header[data-sticky="true"] top',
     '.co-sheet[data-size="full"] height',
     ".co-glass-edge height",
     ".co-glass-edge background",

@@ -896,12 +896,16 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     ".co-group > * + *::before: none",
     // O desenho das colunas do número que rola (ADR-028).
     ".co-roll__art: none",
+    // O fundo esfumado em volta da faixa presa (ADR-033): desenho.
+    ".co-summary-band::after: none",
     // O aviso de que há mais abas (ADR-019, adendo): desenho, o toque atravessa.
     // O card que sai do carrossel e a folha e o aviso que saem (ADR-032): já não
     // são de ninguém. O toque passa pelo card e pelo aviso, e o que passa pela
     // folha para no escudo dela, que o recebe (`Sheet`).
     '.co-deck__card[hidden][data-leaving="true"]: none',
     ".co-tabs__more: none",
+    // O esmaecer embaixo do cabeçalho preso (ADR-033): desenho.
+    '.co-screen-header[data-sticky="true"]::after: none',
     ".co-input__unit: none",
     ".co-search__icon: none",
     ".co-search__end: none",
@@ -1192,6 +1196,16 @@ it("o movimento reduzido não zera a trava da barra, das abas nem da folha", () 
       ],
     ],
     [".co-root .co-skeleton__item", [["animation-name", "none !important"]]],
+    // O giro da espera esmaece e volta em vez de girar (ADR-033).
+    [
+      ".co-root .co-activity",
+      [
+        [
+          "animation",
+          "co-skeleton-pulso var(--co-duration-roll) var(--co-ease-move) infinite alternate !important",
+        ],
+      ],
+    ],
     // A cor da hora e o arco esmaecem em 120 ms (slipalison/basalto#203,
     // ADR-026): mexem só na transição, e não tocam na trava.
     [

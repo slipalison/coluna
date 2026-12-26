@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Dot } from "../atoms/Dot";
 import { HexIcon } from "../atoms/HexIcon";
 import { Text } from "../atoms/Text";
+import { Input } from "../atoms/Input";
+import { Field } from "./Field";
 import { Group } from "./Group";
 import { ListRow } from "./ListRow";
 
@@ -189,4 +191,20 @@ export const EscolhaComErro: Story = {
       </div>
     );
   },
+};
+
+/** Num formulário com `Field`, o rótulo, a nota e o erro na mesma borda dos dele. */
+export const TextosNaBorda: Story = {
+  name: "Textos na borda, ao lado do Field",
+  render: () => (
+    <div style={{ maxWidth: "390px", display: "grid", gap: "20px" }}>
+      <Field label="Altura" hint="Em centímetros">
+        {(control) => <Input {...control} defaultValue="178" />}
+      </Field>
+      <Group label="Sexo para o cálculo" note="A fórmula usa um dos dois." error="Escolha um dos dois." align="edge">
+        <ListRow>Feminino</ListRow>
+        <ListRow>Masculino</ListRow>
+      </Group>
+    </div>
+  ),
 };

@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Activity } from "./atoms/Activity";
 import { Badge } from "./atoms/Badge";
 import { Button } from "./atoms/Button";
 import { Chip } from "./atoms/Chip";
@@ -15,6 +16,7 @@ import { Stack } from "./atoms/Stack";
 import { Surface } from "./atoms/Surface";
 import { Text } from "./atoms/Text";
 import { VisuallyHidden } from "./atoms/VisuallyHidden";
+import { ChoiceCard } from "./molecules/ChoiceCard";
 import { Diff } from "./molecules/Diff";
 import { Disclosure } from "./molecules/Disclosure";
 import { EmptyState } from "./molecules/EmptyState";
@@ -34,6 +36,8 @@ import { Rail } from "./molecules/Rail";
 import { SegmentedControl } from "./molecules/SegmentedControl";
 import { Sheet } from "./molecules/Sheet";
 import { Stat } from "./molecules/Stat";
+import { StatusLine } from "./molecules/StatusLine";
+import { SummaryBand } from "./molecules/SummaryBand";
 import { Stepper } from "./molecules/Stepper";
 import { ThemeProvider } from "./theme/ThemeProvider";
 
@@ -50,6 +54,10 @@ const CASOS: [nome: string, elemento: React.ReactElement, classeDoSistema: strin
   ["Stack", <Stack className="x" key="s" />, "co-stack"],
   ["Grid", <Grid className="x" key="g" />, "co-grid"],
   ["Surface", <Surface className="x" key="u" />, "co-surface"],
+  ["Activity", <Activity className="x" key="ac" />, "co-activity"],
+  ["ChoiceCard", <ChoiceCard className="x" key="cc" title="a" selected={false} onSelect={() => {}} />, "co-choice"],
+  ["SummaryBand", <SummaryBand className="x" key="sb" label="Meta">2.100</SummaryBand>, "co-summary-band"],
+  ["StatusLine", <StatusLine className="x" key="sln">Guardado</StatusLine>, "co-status-line"],
   ["Badge", <Badge className="x" key="b">TACO</Badge>, "co-badge"],
   ["Button", <Button className="x" key="bt">ok</Button>, "co-button"],
   ["Divider", <Divider className="x" key="d" />, "co-divider"],

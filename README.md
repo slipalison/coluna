@@ -233,13 +233,14 @@ quantidade vão sempre ao lado.
 
 **Átomos** — `Text` `Stack` `Grid` `Surface` `Screen` `Divider` `Dot` `Button`
 `IconButton` `Icon` `HexIcon` `HourChip` `Brand` `Badge` `Slat` `Chip` `Input`
-`SearchField` `Series` `Switch` `Roll` `VisuallyHidden`
+`Activity` `SearchField` `Series` `Switch` `Roll` `VisuallyHidden`
 
 **Moléculas** — `Group` `ListRow` `RadioGroup` `Reckoning` `MacroBar` `Stat` `Notice`
 `SegmentedControl` `Stepper` `ScreenHeader` `PageHeader` `TabBar` `Rail`
 `NavList` `Pager` `Field` `Sheet` `Legend` `Ruler` `Disclosure` `EmptyState`
 `Diff` `Deck` `Tabs` `Plate` `RecipeCard` `Toast` `Skeleton` `DayLine`
-`DayDial` `StepProgress` `MacroSplit` `TaskBar`
+`DayDial` `StepProgress` `MacroSplit` `TaskBar` `ChoiceCard` `StatusLine`
+`SummaryBand`
 
 **Classe** — `co-hexmesh`, a malha de hexágonos atrás de um palco.
 
@@ -486,7 +487,9 @@ Alguns que merecem nota:
 - **`MacroBar layout="compact"`** empilha ponto e nome, o número e a barra
   curta numa coluna de uns 104px — a faixa de três macros do telefone —, sem a
   altura mínima nem o respiro da linha de lista. O texto comprido quebra
-  dentro da coluna em vez de vazar para a do vizinho.
+  dentro da coluna em vez de vazar para a do vizinho. Numa tela estreita ou com
+  a letra ampliada, ponha os três numa `Grid columns={3} wrap`: a coluna que não
+  cabe desce inteira, e nenhum nome quebra.
 - **`HourChip`, `DayLine` e `DayDial`** são a rotina: o hexágono da hora (o
   nome é o horário, num `<time>`; o hexágono é desenho), a linha do dia (uma
   `<ol>` com a faixa do intervalo, compacta com 7 e 8 itens, `flip` ao
@@ -654,3 +657,4 @@ a esteira reprova o que estiver fora.
 - [ADR-030 — o vidro da camada da base](docs/adr/030-o-vidro-da-camada-da-base.md)
 - [ADR-031 — o aviso de atenção e o de falha](docs/adr/031-o-aviso-de-falha.md)
 - [ADR-032 — a saída e a troca que continuam de onde estão](docs/adr/032-a-saida-e-a-troca-que-continuam.md)
+- [ADR-033 — as peças que os cartões da F4 pediram](docs/adr/033-as-pecas-que-os-cartoes-pediram.md)

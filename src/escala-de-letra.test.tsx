@@ -136,6 +136,14 @@ const REGRAS_DE_LETRA: Readonly<Record<string, Papel>> = {
   ".co-macro-split__name": "secundario",
   ".co-macro-split__grams": "corpo",
   ".co-macro-split__unit": "secundario",
+  // A escolha grande (ADR-033): em fileira, o nome é a legenda do número.
+  '.co-segmented[data-size="lg"] .co-segmented__option': "corpo",
+  ".co-choice__title": "corpo",
+  ".co-choice__figure": "corpo",
+  '.co-group[data-layout="tiles"] > .co-choice .co-choice__title': "secundario",
+  ".co-reckoning__number": "corpo",
+  // A linha de estado (ADR-033).
+  ".co-status-line": "secundario",
   ".co-switch__label": "corpo",
   ".co-switch__hint": "secundario",
   ".co-switch__state": "secundario",

@@ -8,6 +8,13 @@ export interface GridProps extends HTMLAttributes<HTMLElement> {
   /** Trilhas explícitas, para colunas de larguras diferentes ("236px 1fr"). */
   template?: string;
   gap?: Space;
+  /**
+   * A coluna que nao couber inteira desce de fileira, e a ultima se enche.
+   * `columns` passa a ser o maximo por fileira, e `template` nao vale. E o
+   * caminho dos tres `MacroBar` compactos numa tela estreita ou com a letra
+   * ampliada: sem ele, "Carboidrato" quebra no meio.
+   */
+  wrap?: boolean;
   align?: CSSProperties["alignItems"];
 }
 
@@ -24,6 +31,7 @@ export function Grid({
   columns = 2,
   template,
   gap = 12,
+  wrap = false,
   align,
   className,
   style,
@@ -31,16 +39,15 @@ export function Grid({
   ...resto
 }: GridProps) {
   const classe = className ? `co-grid ${className}` : "co-grid";
+  const espaco = `var(--co-space-${gap})`;
+  const trilhas = wrap
+    ? { display: "flex", flexWrap: "wrap", "--co-grid-columns": columns, "--co-grid-gap": espaco }
+    : { display: "grid", gridTemplateColumns: template ?? `repeat(${columns}, minmax(0, 1fr))` };
   return (
     <Elemento
       className={classe}
-      style={{
-        display: "grid",
-        gridTemplateColumns: template ?? `repeat(${columns}, minmax(0, 1fr))`,
-        gap: `var(--co-space-${gap})`,
-        alignItems: align,
-        ...style,
-      }}
+      data-wrap={wrap ? "true" : undefined}
+      style={{ ...trilhas, gap: espaco, alignItems: align, ...style } as CSSProperties}
       {...resto}
     >
       {children}

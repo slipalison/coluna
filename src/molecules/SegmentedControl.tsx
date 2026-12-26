@@ -31,6 +31,11 @@ export interface SegmentedControlProps<T extends string> {
   onChange: (value: T) => void;
   full?: boolean;
   /**
+   * `lg` tem as opções na letra de corpo (17px), para a escolha que é o assunto
+   * da tela. O padrão, `md`, é a letra de 13px do controle ao lado do conteúdo.
+   */
+  size?: "md" | "lg";
+  /**
    * Vai para o elemento de fora: o grupo, ou o embrulho (`.co-segmented-field`)
    * quando há `legend`, que é o que ocupa o lugar do controle na tela.
    */
@@ -66,6 +71,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   full = false,
+  size = "md",
   className,
 }: SegmentedControlProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -130,6 +136,7 @@ export function SegmentedControl<T extends string>({
     "--co-seg-chars": Math.max(0, ...options.map((opcao) => [...opcao.label].length)),
   } as CSSProperties;
 
+  const tamanho = size === "md" ? undefined : size;
   const grupo = (
     <div
       className={legend ? "co-segmented" : classeDeFora("co-segmented")}
@@ -137,6 +144,7 @@ export function SegmentedControl<T extends string>({
       aria-label={legend ? undefined : label}
       aria-labelledby={legend ? idLegenda : undefined}
       data-full={full ? "true" : undefined}
+      data-size={tamanho}
       style={legend ? undefined : contas}
     >
       {options.map((opcao, indice) => {
@@ -170,7 +178,12 @@ export function SegmentedControl<T extends string>({
   // A legenda e o grupo juntos, com o respiro do rótulo do `Field` até o
   // controle: os dois se leem como uma peça só.
   return (
-    <div className={classeDeFora("co-segmented-field")} data-full={full ? "true" : undefined} style={contas}>
+    <div
+      className={classeDeFora("co-segmented-field")}
+      data-full={full ? "true" : undefined}
+      data-size={tamanho}
+      style={contas}
+    >
       <Text as="span" id={idLegenda} variant="label" tone="subtle" className="co-segmented__legend">
         {label}
       </Text>

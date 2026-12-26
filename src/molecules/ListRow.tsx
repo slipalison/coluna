@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Activity } from "../atoms/Activity";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
 
@@ -50,6 +51,12 @@ export interface ListRowProps {
    * vazio), ela é a de sempre.
    */
   unavailable?: string | undefined;
+  /**
+   * A ação da linha está em curso ("Saindo…"): o giro aparece à direita, a linha
+   * sai `aria-busy`, guarda o foco e não aceita outro toque. O texto continua
+   * sendo de quem usa: troque-o para dizer o que está acontecendo (ADR-033).
+   */
+  busy?: boolean;
   /** Abre e fecha conteúdo abaixo. Liga a seta e o `aria-expanded`. */
   expanded?: boolean;
   size?: "sm" | "md" | "lg";
@@ -107,6 +114,7 @@ export function ListRow({
   selected = false,
   expanded,
   unavailable,
+  busy = false,
   size = "md",
   align = "center",
   onClick,
@@ -136,6 +144,7 @@ export function ListRow({
         <Motivo>{motivo}</Motivo>
       </span>
       {trailing === undefined ? null : <span className="co-list-row__trailing">{trailing}</span>}
+      {busy ? <Activity className="co-list-row__activity" /> : null}
       {expanded === undefined ? null : (
         <span className="co-list-row__chevron">
           <Icon name="chevron-down" size={15} />
@@ -153,7 +162,11 @@ export function ListRow({
   } as const;
 
   if (!interativa) {
-    return <div {...atributos}>{conteudo}</div>;
+    return (
+      <div {...atributos} aria-busy={busy || undefined}>
+        {conteudo}
+      </div>
+    );
   }
 
   return (
@@ -171,7 +184,9 @@ export function ListRow({
       aria-expanded={expanded}
       // `aria-disabled`, e não `disabled`: o foco continua chegando, e com ele o motivo.
       aria-disabled={motivo === undefined ? undefined : true}
-      onClick={motivo === undefined ? onClick : undefined}
+      aria-busy={busy || undefined}
+      // Ocupada, a linha guarda o foco e não repete a ação.
+      onClick={motivo === undefined && !busy ? onClick : undefined}
     >
       {conteudo}
     </button>

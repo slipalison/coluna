@@ -204,6 +204,19 @@ describe("primitivas de layout", () => {
     });
   });
 
+  it("Grid com `wrap` desce a coluna que não cabe inteira, e sem ele nada muda", () => {
+    const { container, rerender } = render(<Grid columns={3} gap={8} wrap template="1fr 2fr" />);
+    const grade = container.firstElementChild as HTMLElement;
+    expect(grade).toHaveAttribute("data-wrap", "true");
+    expect([grade.style.display, grade.style.flexWrap, grade.style.gridTemplateColumns]).toEqual(["flex", "wrap", ""]);
+    expect(grade.style.getPropertyValue("--co-grid-columns")).toBe("3");
+    expect(grade.style.getPropertyValue("--co-grid-gap")).toBe("var(--co-space-8)");
+    rerender(<Grid columns={3} gap={8} />);
+    expect(grade).not.toHaveAttribute("data-wrap");
+    expect(grade.style.getPropertyValue("--co-grid-columns")).toBe("");
+    expect([grade.style.display, grade.style.gap]).toEqual(["grid", "var(--co-space-8)"]);
+  });
+
   it("Grid aceita trilhas explícitas", () => {
     const { container } = render(<Grid template="236px 1fr" />);
     expect(container.firstElementChild).toHaveStyle({ gridTemplateColumns: "236px 1fr" });

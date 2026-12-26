@@ -22,6 +22,8 @@ export type {
 export { applyHour, hourStops, hourStyle, hourVars } from "./theme/hour";
 export type { HourStyle, HourVars } from "./theme/hour";
 
+export { Activity } from "./atoms/Activity";
+export type { ActivityProps } from "./atoms/Activity";
 export { Badge } from "./atoms/Badge";
 export type { BadgeProps } from "./atoms/Badge";
 export { Brand } from "./atoms/Brand";
@@ -73,6 +75,8 @@ export { DayLine } from "./molecules/DayLine";
 export type { DayLineEffect, DayLineInterval, DayLineItem, DayLineProps } from "./molecules/DayLine";
 export { Diff } from "./molecules/Diff";
 export type { DiffProps } from "./molecules/Diff";
+export { ChoiceCard } from "./molecules/ChoiceCard";
+export type { ChoiceCardProps } from "./molecules/ChoiceCard";
 export { Deck } from "./molecules/Deck";
 export type { DeckProps } from "./molecules/Deck";
 export { Disclosure } from "./molecules/Disclosure";
@@ -130,6 +134,10 @@ export type { TabBarProps, TabItem } from "./molecules/TabBar";
 export type { ScreenAction } from "./molecules/GlassLayer";
 export { TaskBar } from "./molecules/TaskBar";
 export type { TaskAction, TaskBarProps } from "./molecules/TaskBar";
+export { StatusLine } from "./molecules/StatusLine";
+export type { StatusLineProps } from "./molecules/StatusLine";
+export { SummaryBand } from "./molecules/SummaryBand";
+export type { SummaryBandProps } from "./molecules/SummaryBand";
 export { Tabs } from "./molecules/Tabs";
 export type { TabsItem, TabsProps } from "./molecules/Tabs";
 

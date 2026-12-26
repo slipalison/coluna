@@ -37,6 +37,24 @@ const nada = () => {};
 /** Cada componente exportado, montado com o que ele precisa para pintar. */
 const MONTAGENS: Record<string, () => ReactNode> = {
   ThemeProvider: () => <coluna.ThemeProvider storageKey={null}>tema</coluna.ThemeProvider>,
+  Activity: () => (
+    <>
+      <coluna.Activity />
+      <coluna.Activity size="lg" label="Gravando a receita" />
+    </>
+  ),
+  ChoiceCard: () => (
+    <coluna.RadioGroup label="Objetivo" layout="cards">
+      <coluna.ChoiceCard icon="target" hour="12:30" figure="3" title="Perder" description="Aos poucos" selected onSelect={() => {}} />
+      <coluna.ChoiceCard title="Ganhar" unavailable="Falta o peso" selected={false} onSelect={() => {}} />
+    </coluna.RadioGroup>
+  ),
+  SummaryBand: () => <coluna.SummaryBand label="A sua meta">2.100 kcal</coluna.SummaryBand>,
+  StatusLine: () => (
+    <coluna.StatusLine tone="error" reserve={["Guardado neste aparelho"]} action={<button type="button">De novo</button>}>
+      Não deu para guardar
+    </coluna.StatusLine>
+  ),
   Badge: () => (
     <>
       <coluna.Badge>Novo</coluna.Badge>

@@ -213,3 +213,43 @@ export const Compacta: Story = {
     </div>
   ),
 };
+
+/**
+ * A mesma faixa com `wrap` na `Grid`, em 248px (o telefone de 320 com a calha
+ * dentro de um cartão): "Carboidrato" não cabe em três colunas, então a terceira
+ * desce inteira, e nenhuma palavra quebra. Com a letra no dobro, fica uma por
+ * fileira.
+ */
+export const CompactaQueDesce: Story = {
+  name: "Compacta, com a coluna que desce",
+  render: () => (
+    <div style={{ width: "248px" }}>
+      <Grid columns={3} gap={8} wrap>
+        <MacroBar
+          name="Proteína"
+          value={68}
+          target={135}
+          kind="protein"
+          layout="compact"
+          valueText="68 de 135 g"
+        />
+        <MacroBar
+          name="Carboidrato"
+          value={222.2}
+          target={222}
+          kind="carb"
+          layout="compact"
+          valueText="222,2 de 222 g"
+        />
+        <MacroBar
+          name="Gordura"
+          value={30}
+          target={53}
+          kind="fat"
+          layout="compact"
+          valueText="30 de 53 g"
+        />
+      </Grid>
+    </div>
+  ),
+};

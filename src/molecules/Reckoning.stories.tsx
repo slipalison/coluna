@@ -88,3 +88,22 @@ export const OArredondamentoAparece: Story = {
     </Surface>
   ),
 };
+
+/** A conta que se segue passo a passo, na letra de corpo. */
+export const PassoAPasso: Story = {
+  name: "Passo a passo, com a letra de corpo",
+  args: {
+    numbered: true,
+    size: "body",
+    lines: [
+      { label: "O que o corpo gasta parado", expression: "10 × 83,1 + 6,25 × 178 − 5 × 38 + 5", value: "1.759 kcal" },
+      { label: "Com a atividade leve", expression: "1.759 × 1,375", value: "2.419 kcal" },
+      { label: "A sua meta do dia", expression: "2.419 − 419", value: "2.000 kcal", total: true },
+    ],
+  },
+  render: (args) => (
+    <div style={{ maxWidth: "390px" }}>
+      <Reckoning {...args} />
+    </div>
+  ),
+};
