@@ -21,6 +21,14 @@ describe("Activity: a espera que passa de 1 s", () => {
     );
   });
 
+  it("nas cores do sistema, a máscara abre o quarto que a borda transparente perdeu", () => {
+    const forcadas = dentroDe("@media (forced-colors: active)").filter((r) => r.seletores.includes(".co-root .co-activity"));
+    expect(forcadas.flatMap((r) => r.declaracoes)).toEqual([
+      ["-webkit-mask-image", "conic-gradient(from 45deg, transparent 90deg, #000 0)"],
+      ["mask-image", "conic-gradient(from 45deg, transparent 90deg, #000 0)"],
+    ]);
+  });
+
   it("com menos movimento não gira, e não para: esmaece e volta", () => {
     const regra = dentroDe("@media (prefers-reduced-motion: reduce)").find((r) =>
       r.seletores.includes(".co-root .co-activity"),

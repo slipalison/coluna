@@ -4598,6 +4598,15 @@ fieldset.co-nav-list {
   border-width: 3px;
 }
 
+/* Nas cores do sistema a borda transparente ganha cor, e o anel fechado não
+ * parece girar: a máscara abre o mesmo quarto. */
+@media (forced-colors: active) {
+  .co-root .co-activity {
+    -webkit-mask-image: conic-gradient(from 45deg, transparent 90deg, #000 0);
+    mask-image: conic-gradient(from 45deg, transparent 90deg, #000 0);
+  }
+}
+
 @keyframes co-girar {
   to {
     transform: rotate(1turn);
