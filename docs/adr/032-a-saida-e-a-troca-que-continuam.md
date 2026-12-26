@@ -1,0 +1,58 @@
+# ADR-032 — A saída e a troca que continuam de onde estão
+
+**Data:** 2026-12-26
+**Status:** aceito
+**Emenda:** o [ADR-020](020-a-folha-de-altura-cheia.md) (`Deck`) e o [ADR-025](025-o-prato-o-cartao-o-aviso-e-o-esqueleto.md) (`Toast`), só no movimento
+
+## Contexto
+
+O dono pediu, em 2026-12-26, movimento fluido. A medida da 2.8.1, com o relógio das animações parado no meio do
+caminho (Chromium e WebKit, 390 e 1440 px), achou quatro cortes:
+
+| Gesto | O que a 2.8.1 fazia |
+|---|---|
+| fechar a folha, ou o véu dela | sumia no mesmo quadro, também no meio da entrada |
+| fechar o aviso passageiro | sumia no mesmo quadro |
+| trocar o card do `Deck` | corte seco entre um card e o outro |
+| soltar o card além do limiar | o card sumia de onde o dedo o deixou, e o outro aparecia no centro |
+
+A causa é uma só: quem consome desmonta a peça, e o React tira o nó na hora. A entrada da folha também não era o
+caminho da saída: subia 16 px esmaecendo, e não do rodapé.
+
+## Decisão
+
+1. **A API não muda.** `open` continua dizendo se a peça está aberta. Fechada, ela sai da árvore do React na hora: o
+   foco volta a quem abriu, as barras de baixo se rearmam (ADR-013) e o leitor de tela já não a acha.
+2. **O que anda até fora é um fantasma**, só para o olho. Na folha é o próprio nó, devolvido ao lugar antes da
+   pintura seguinte; no aviso é uma cópia, porque a região viva fica. O fantasma é `inert` e `aria-hidden`, perde o
+   papel de diálogo, não recebe toque e se remove no fim.
+3. **As duas pontas são a mesma.** A folha sobe do rodapé e desce até ele. O aviso sobe 16 px e desce 16 px. O véu
+   clareia e escurece com a folha.
+4. **Interrompida, a peça parte de onde a tela a mostra.** O estilo computado é lido antes de a animação velha ser
+   desfeita. Fechada no meio da entrada, a folha desce dali; reaberta no meio da saída, sobe dali.
+5. **No `Deck`, os dois cards andam juntos**, com 12 px de vão. O que sai continua `hidden` e só volta à vista pelo
+   caminho. Solto além do limiar, segue de onde o dedo o deixou, com o giro; pego no meio da troca, segue o dedo.
+6. **Só `transform` e `opacity`, com os tokens da casa**: `slow` com `settle` ao entrar, `base` com `exit` ao sair.
+7. **Com menos movimento ninguém anda**: a peça esmaece em 120 ms (`--co-duration-reduced`).
+8. **Nenhum estilo injetado** (ADR-024): `element.animate()`, atributo e classe.
+
+O aviso `position="static"` não tem saída: ele está no fluxo, e a cópia empurraria a página.
+
+## Consequências
+
+- Durante a saída (260 ms) o texto da folha ou do aviso ainda está no documento, fora do alcance do leitor de tela. Um
+  teste de navegador que procure por texto, e não por papel, pode achar os dois: procure por papel, ou espere a saída.
+- Sem layout (happy-dom, jsdom) não há fantasma: os testes de quem consome veem a peça sair na hora, como antes.
+- Quem mede a tela parada espera as animações acabarem, como já fazia com a entrada.
+
+## Como se prova
+
+`src/movimento-continuo.test.tsx`, com layout e relógio simulados (`src/test/relogio.ts`): o fantasma sem papel, sem
+foco e sem toque, que some no fim; a retomada de onde está; o modo estrito; o movimento reduzido; a troca e a volta do
+`Deck`. O salto em pixel, medido no Chromium e no WebKit a 390 e 1440 px, é 0 em cada gesto da tabela acima (no
+máximo 0,1 px na folha do WebKit), com nenhum resto no documento e nenhum erro de console sob a CSP estrita.
+
+## O que não cobre
+
+- O WebKit do Playwright não é o Safari do iPhone. A fluidez no aparelho é conferida nele.
+- A `Sheet` `inline` e a troca de painel das `Tabs` continuam sem movimento.

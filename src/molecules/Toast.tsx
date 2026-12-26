@@ -4,6 +4,7 @@ import { Icon } from "../atoms/Icon";
 import { IconButton } from "../atoms/IconButton";
 import { Text } from "../atoms/Text";
 import { VisuallyHidden } from "../atoms/VisuallyHidden";
+import { AoSair, calar, levarEmbora, poseDe, retomar, temSaida, type Pose } from "./saida";
 
 /** Por que o aviso fechou: o tempo acabou, a ação foi escolhida, ou a pessoa o dispensou (× ou Esc). */
 export type ToastCloseReason = "timeout" | "action" | "dismiss";
@@ -72,6 +73,43 @@ export interface ToastProps {
   className?: string | undefined;
 }
 
+interface AvisoDeSaida {
+  pose: () => Pose;
+  tirar: () => void;
+}
+
+/** Quanto o aviso desce ao sair, o mesmo que subiu ao entrar. */
+const DESCIDA = "translateY(var(--co-space-16))";
+
+/**
+ * O aviso vai esvaziar, e a caixa dele FICA (a região viva existe antes da
+ * mensagem). Quem sai é uma cópia do que está na tela, sem papel e sem toque.
+ * O que está no fluxo (`static`) não tem saída: a cópia empurraria a página.
+ */
+function despedir(caixa: HTMLElement | null, guardar: (saida: AvisoDeSaida | null) => void): void {
+  if (!temSaida(caixa) || caixa.dataset["position"] === "static") return;
+  const copia = caixa.cloneNode(true) as HTMLElement;
+  const de = poseDe(caixa);
+  const [pai, seguinte] = [caixa.parentNode, caixa.nextSibling];
+  queueMicrotask(() => {
+    if (!pai?.isConnected || caixa.dataset["open"] === "true") return;
+    delete copia.dataset["open"];
+    copia.dataset["leaving"] = "true";
+    calar(copia);
+    for (const comId of copia.querySelectorAll("[id]")) comId.removeAttribute("id");
+    for (const viva of copia.querySelectorAll("[role], [aria-live]")) {
+      viva.removeAttribute("role");
+      viva.removeAttribute("aria-live");
+    }
+    pai.insertBefore(copia, seguinte?.parentNode === pai ? seguinte : null);
+    const tirar = levarEmbora([{ alvo: copia, de, para: DESCIDA, esmaece: true }], () => {
+      copia.remove();
+      guardar(null);
+    });
+    guardar({ pose: () => poseDe(copia), tirar });
+  });
+}
+
 /**
  * O aviso passageiro, com uma ação: "Desfazer".
  *
@@ -124,6 +162,11 @@ export function Toast({
   }, [tetoInvalido, maxDuration, duration]);
   const idMensagem = useId();
   const caixa = useRef<HTMLDivElement>(null);
+  /** A mesma caixa: o React zera a `ref` antes de o aviso inteiro sair. */
+  const caixaAberta = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    caixaAberta.current = caixa.current;
+  }, []);
   const origem = useRef<HTMLElement | null>(null);
   /** De onde o foco veio quando `focusOnOpen` o levou ao aviso (o `relatedTarget` pode vir vazio). */
   const origemFixada = useRef<HTMLElement | null>(null);
@@ -140,6 +183,16 @@ export function Toast({
   const relogio = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const fecharRef = useRef(onClose);
   fecharRef.current = onClose;
+
+  const saindo = useRef<AvisoDeSaida | null>(null);
+  // Reaberto no meio da saída, ele volta de onde estava.
+  useLayoutEffect(() => {
+    const antes = saindo.current;
+    if (!open || antes === null) return;
+    const pose = antes.pose();
+    antes.tirar();
+    retomar(caixa.current, pose, "--co-duration-base");
+  }, [open]);
 
   const devolverFoco = useCallback(() => {
     if (!focoDentro.current) return;
@@ -281,6 +334,15 @@ export function Toast({
         }
       }}
     >
+      {open ? (
+        <AoSair
+          fazer={() =>
+            despedir(caixaAberta.current, (saida) => {
+              saindo.current = saida;
+            })
+          }
+        />
+      ) : null}
       {open && tone === "warn" ? (
         <span className="co-toast__icon">
           <Icon name="alert" size={20} />

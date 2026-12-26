@@ -897,13 +897,18 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     // O desenho das colunas do número que rola (ADR-028).
     ".co-roll__art: none",
     // O aviso de que há mais abas (ADR-019, adendo): desenho, o toque atravessa.
+    // O card que sai do carrossel e a folha e o aviso que saem (ADR-032): já não
+    // são de ninguém, e o toque passa por eles.
+    '.co-deck__card[hidden][data-leaving="true"]: none',
     ".co-tabs__more: none",
     ".co-input__unit: none",
     ".co-search__icon: none",
     ".co-search__end: none",
+    ".co-sheet-ghost, .co-sheet-ghost *: none",
     // E o separador de setor do prato (ADR-025, adendo): desenho, nunca alvo.
     ".co-plate__divider-edge: none",
     ".co-plate__divider: none",
+    '.co-toast[data-leaving="true"]: none',
     ".co-grain::after: none",
     // A camada de vidro (ADR-030): o vão entre as peças e a pintura delas deixam
     // o toque passar, e a camada inteira, só enquanto dura a amostra do fundo.
@@ -925,7 +930,9 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
         ? ATALHO_DA_FOLHA
         : nome === "painel"
           ? expect.stringMatching(/^co-sheet-subir \d/)
-          : "",
+          : nome === "véu"
+            ? expect.stringMatching(/^co-esmaecer \d/)
+            : "",
     ]),
   );
 
@@ -1003,7 +1010,9 @@ it("o que entra na folha já aberta não ganha janela própria: só a camada ani
         ? ATALHO_DA_FOLHA
         : nome === "painel"
           ? expect.stringMatching(/^co-sheet-subir \d/)
-          : "",
+          : nome === "véu"
+            ? expect.stringMatching(/^co-esmaecer \d/)
+            : "",
     ]);
   expect(antes).toEqual(soACamada(NA_FOLHA));
   expect(depois).toEqual(
@@ -1071,6 +1080,8 @@ it("as abas e a barra de ação se rearmam quando a folha overlay fecha, e só p
   ).map(lugar);
   expect(tiramAAnimacao, "regras que tiram a animação").toEqual([
     TRAVA_DE_TOQUE.rearma,
+    // O que sai não recomeça a entrada de ninguém (ADR-032).
+    '.co-root .co-sheet-ghost *, .co-root .co-toast[data-leaving="true"] *',
     '.co-sheet[data-mode="inline"]',
     // As células do prato no esqueleto (que pulsa inteiro, sem a onda) e o
     // esqueleto parado com menos movimento (ADR-025): nenhuma é trava.
@@ -1172,7 +1183,7 @@ it("o movimento reduzido não zera a trava da barra, das abas nem da folha", () 
     // O prato e o aviso passageiro esmaecem, e o esqueleto fica parado
     // (slipalison/basalto#182, ADR-025): nenhum dos dois toca na trava.
     [
-      '.co-root .co-plate__cell, .co-root .co-toast[data-open="true"]',
+      '.co-root .co-plate__cell, .co-root .co-sheet-overlay__veil, .co-root .co-toast[data-open="true"]',
       [
         ["animation-name", "co-esmaecer !important"],
         ["animation-duration", "var(--co-duration-reduced) !important"],
@@ -1225,7 +1236,7 @@ it("o movimento reduzido não zera a trava da barra, das abas nem da folha", () 
     ["Fora da tela", "0.01ms"],
   ]);
   expect(folha).toEqual(
-    NA_FOLHA.map((nome) => [nome, nome === "camada" ? "400ms" : nome === "painel" ? "120ms" : "0.01ms"]),
+    NA_FOLHA.map((nome) => [nome, { camada: "400ms", painel: "120ms", véu: "120ms" }[nome] ?? "0.01ms"]),
   );
   expect(inline).toEqual(
     NA_FOLHA.filter((nome) => !["camada", "véu"].includes(nome)).map((nome) => [nome, "0.01ms"]),

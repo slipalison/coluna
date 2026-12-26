@@ -1935,6 +1935,41 @@ div.co-sheet-overlay {
 
 .co-deck__card[hidden] { display: none; }
 
+/*
+ * A troca (ADR-032): o card que sai já está `hidden`, e volta à vista só pelo
+ * caminho, por cima do lugar que o outro ocupa. A janela corta também embaixo
+ * enquanto dura, no vão das setas: o que sai pode ser mais alto que o que entra,
+ * e as cobriria. Em cima há folga, para a quina do card solto com giro. Quem
+ * põe e tira os dois atributos é o `deck-troca.ts`.
+ */
+.co-deck__viewport[data-moving="true"] {
+  position: relative;
+  clip-path: inset(calc(var(--co-space-24) * -2) 0 calc(var(--co-space-12) * -1));
+}
+
+.co-deck__card[hidden][data-leaving="true"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.co-deck__card[hidden][data-leaving="true"][data-framed="true"] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: var(--co-border-width);
+  border: var(--co-border-width) solid var(--co-line);
+  background: var(--co-surface);
+}
+
+.co-deck__card[hidden][data-leaving="true"][data-today="true"] {
+  padding: 0;
+  border: calc(var(--co-border-width) * 2) solid var(--co-ink);
+}
+
 /* O painel das abas é um contêiner de rolagem, e o `touch-action` de quem está
  * dentro dele só se soma até ele: sem esta regra, o dedo que anda de lado sobre
  * o conteúdo da aba é do navegador (que não acha o que rolar e cancela o
@@ -3258,10 +3293,40 @@ button.co-chip {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  /* A folha entra e sai por baixo da borda: na moldura (`absolute`) também. */
+  overflow: clip;
 }
 
-.co-sheet-overlay[data-position="absolute"] {
+.co-sheet-overlay[data-position="absolute"],
+.co-sheet-ghost[data-position="absolute"] {
   position: absolute;
+}
+
+/*
+ * A folha que sai (ADR-032): o nó de uma folha que já fechou, no caminho até
+ * fora da tela. Ele não se chama `co-sheet-overlay`: para as barras de baixo,
+ * que perguntam por ela no `:has()`, não há mais folha nenhuma.
+ */
+.co-sheet-ghost {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: clip;
+}
+
+/* Nada nele recebe o toque nem recomeça a animação de entrada ao voltar. */
+.co-sheet-ghost,
+.co-sheet-ghost * {
+  pointer-events: none;
+}
+
+.co-root .co-sheet-ghost *,
+.co-root .co-toast[data-leaving="true"] * {
+  animation: none;
+  transition: none;
 }
 
 .co-sheet-overlay__veil {
@@ -3271,6 +3336,7 @@ button.co-chip {
   border: 0;
   background: var(--co-scrim);
   cursor: pointer;
+  animation: co-esmaecer var(--co-duration-base) var(--co-ease-settle);
 }
 
 .co-sheet {
@@ -3349,8 +3415,7 @@ button.co-chip {
 
 @keyframes co-sheet-subir {
   from {
-    transform: translateY(var(--co-space-16));
-    opacity: 0;
+    transform: translateY(100%);
   }
 }
 
@@ -4047,16 +4112,24 @@ fieldset.co-nav-list {
   padding-bottom: calc(var(--co-toast-reserve) - 15px);
 }
 
-.co-toast[data-open="true"] {
+.co-toast[data-open="true"],
+.co-toast[data-leaving="true"] {
   padding: var(--co-space-4) var(--co-space-4) var(--co-space-4) var(--co-space-16);
   background: var(--co-surface);
   border: var(--co-border-width) solid var(--co-line);
   border-radius: var(--co-radius-container);
   box-shadow: var(--co-shadow-float);
+}
+
+.co-toast[data-open="true"] {
   animation: co-toast-entrar var(--co-duration-base) var(--co-ease-settle);
 }
 
-.co-toast[data-open="true"][data-tone="warn"] { background: var(--co-warn-soft); }
+/* O aviso que sai (ADR-032) é uma cópia, por cima da caixa vazia. */
+.co-toast[data-leaving="true"] { pointer-events: none; }
+
+.co-toast[data-open="true"][data-tone="warn"],
+.co-toast[data-leaving="true"][data-tone="warn"] { background: var(--co-warn-soft); }
 
 .co-toast__icon {
   display: flex;
@@ -4070,7 +4143,8 @@ fieldset.co-nav-list {
   overflow-wrap: anywhere;
 }
 
-.co-toast[data-open="true"] .co-toast__message { padding-block: var(--co-space-8); }
+.co-toast[data-open="true"] .co-toast__message,
+.co-toast[data-leaving="true"] .co-toast__message { padding-block: var(--co-space-8); }
 
 /* As ações do aviso não trazem a pastilha da superfície: sobre o lavado de
  * atenção ela viraria uma mancha que parece foco. */
@@ -5543,8 +5617,10 @@ fieldset.co-nav-list {
   }
 
   /* O prato troca as cores de uma vez, com um esmaecer, sem a onda nem a
-   * mola; o aviso esmaece em vez de subir (a identidade, ADR-025). */
+   * mola; o aviso esmaece em vez de subir (a identidade, ADR-025), e o véu da
+   * folha acompanha o esmaecer dela. */
   .co-root .co-plate__cell,
+  .co-root .co-sheet-overlay__veil,
   .co-root .co-toast[data-open="true"] {
     animation-name: co-esmaecer !important;
     animation-duration: var(--co-duration-reduced) !important;

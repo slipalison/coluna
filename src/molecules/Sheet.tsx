@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
+import { AoSair, calar, levarEmbora, poseDe, retomar, temSaida, type Pose } from "./saida";
 
 export interface SheetProps {
   open: boolean;
@@ -92,6 +93,51 @@ const FOCALIZAVEIS = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
+/** A folha que está saindo: onde ela está agora, e como tirá-la do caminho. */
+interface FolhaDeSaida {
+  pose: () => { painel: Pose; veu: Pose };
+  tirar: () => void;
+}
+
+const pecasDe = (camada: HTMLElement) => ({
+  painel: camada.querySelector<HTMLElement>(":scope > .co-sheet"),
+  veu: camada.querySelector<HTMLElement>(":scope > button"),
+  corpo: camada.querySelector<HTMLElement>(":scope > .co-sheet > .co-sheet__body"),
+});
+
+/**
+ * O React vai tirar a camada do documento agora. Lê onde ela está, e, na mesma
+ * tarefa, antes de qualquer pintura, devolve o PRÓPRIO nó ao lugar como
+ * fantasma: outra classe (as barras de baixo já se rearmam, ADR-013), sem papel,
+ * sem foco e sem toque. Desce até fora e se remove.
+ */
+function despedir(camada: HTMLElement | null, guardar: (saida: FolhaDeSaida | null) => void): void {
+  if (!temSaida(camada)) return;
+  const { painel, veu, corpo } = pecasDe(camada);
+  const [pai, seguinte] = [camada.parentNode, camada.nextSibling];
+  if (!painel || !veu || !pai) return;
+  const [doPainel, doVeu, rolagem] = [poseDe(painel), poseDe(veu), corpo?.scrollTop ?? 0];
+  queueMicrotask(() => {
+    // Ainda no documento: o React só refez o efeito, e a folha não saiu.
+    if (camada.isConnected || !pai.isConnected) return;
+    camada.className = "co-sheet-ghost";
+    calar(camada);
+    pai.insertBefore(camada, seguinte?.parentNode === pai ? seguinte : null);
+    if (corpo) corpo.scrollTop = rolagem;
+    const tirar = levarEmbora(
+      [
+        { alvo: painel, de: doPainel, para: "translateY(100%)" },
+        { alvo: veu, de: doVeu },
+      ],
+      () => {
+        camada.remove();
+        guardar(null);
+      },
+    );
+    guardar({ pose: () => ({ painel: poseDe(painel), veu: poseDe(veu) }), tirar });
+  });
+}
+
 /**
  * O painel que abre por cima (telefone) ou por dentro (desktop).
  *
@@ -140,10 +186,27 @@ export function Sheet({
 }: SheetProps) {
   const painel = useRef<HTMLDivElement>(null);
   const corpo = useRef<HTMLDivElement>(null);
+  const camada = useRef<HTMLDivElement>(null);
+  /** A camada desta abertura: o React zera a `ref` antes de a folha sair. */
+  const aberta = useRef<HTMLDivElement | null>(null);
+  const saindo = useRef<FolhaDeSaida | null>(null);
   const quemAbriu = useRef<HTMLElement | null>(null);
   const idTitulo = useId();
   const idCorpo = useId();
   const sobreposto = mode === "overlay";
+
+  // Reaberta no meio da saída, ela volta de onde estava, e não do rodapé.
+  useLayoutEffect(() => {
+    if (!open || camada.current === null) return;
+    aberta.current = camada.current;
+    const antes = saindo.current;
+    if (antes === null) return;
+    const pose = antes.pose();
+    antes.tirar();
+    const { veu } = pecasDe(camada.current);
+    retomar(painel.current, pose.painel, "--co-duration-slow");
+    retomar(veu, pose.veu, "--co-duration-base");
+  }, [open]);
 
   // Só `open` dispara: o alvo é lido na hora de abrir. Reabrir o efeito
   // porque o `initialFocus` mudou de identidade devolveria o foco a quem abriu
@@ -245,7 +308,14 @@ export function Sheet({
   if (!sobreposto) return painelJsx;
 
   return (
-    <div className="co-sheet-overlay" data-position={position === "fixed" ? undefined : position}>
+    <div ref={camada} className="co-sheet-overlay" data-position={position === "fixed" ? undefined : position}>
+      <AoSair
+        fazer={() =>
+          despedir(aberta.current, (saida) => {
+            saindo.current = saida;
+          })
+        }
+      />
       {/*
         O véu fecha ao ser tocado, e ele é um `<button>` para que isso não seja
         um `<div>` com `onClick` — mas ele fica FORA da ordem do Tab e sem nome

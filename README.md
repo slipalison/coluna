@@ -653,3 +653,4 @@ a esteira reprova o que estiver fora.
 - [ADR-029 — o centro do relógio do dia com o texto ampliado](docs/adr/029-o-centro-do-relogio-com-texto-ampliado.md)
 - [ADR-030 — o vidro da camada da base](docs/adr/030-o-vidro-da-camada-da-base.md)
 - [ADR-031 — o aviso de atenção e o de falha](docs/adr/031-o-aviso-de-falha.md)
+- [ADR-032 — a saída e a troca que continuam de onde estão](docs/adr/032-a-saida-e-a-troca-que-continuam.md)

@@ -11,6 +11,7 @@ import {
   type RefObject,
 } from "react";
 import { Icon } from "../atoms/Icon";
+import { pegarCard, trocarCard } from "./deck-troca";
 
 /** O card que vem depois do último e não conta: não muda o `index`, nem o "2 de 3", nem o indicador. */
 export interface DeckAction {
@@ -260,7 +261,11 @@ export function Deck({
   const ladoALado = useLadoALado(raiz, sideBySideFrom, focoAntes);
 
   const refs = useRef<(HTMLDivElement | null)[]>([]);
-  const arrasto = useRef<{ id: number; x0: number; dx: number; ativo: boolean } | null>(null);
+  /** `base` é onde o card estava quando o dedo o pegou, no meio de uma volta. */
+  const arrasto = useRef<{ id: number; x0: number; dx: number; base: number; ativo: boolean } | null>(null);
+  const janela = useRef<HTMLDivElement>(null);
+  /** Onde o dedo soltou o card que vai sair. */
+  const solto = useRef<{ dx: number; giro: number } | null>(null);
   const arrastou = useRef(false);
   const [dx, definirDx] = useState(0);
 
@@ -276,6 +281,18 @@ export function Deck({
     // `hidden` dele, no próximo quadro, porque um elemento escondido não foca.
     requestAnimationFrame(() => ((foco as HTMLElement | undefined) ?? refs.current[destino])?.focus());
   }
+
+  // A troca é dos dois cards: o que sai segue de onde está, e o outro vem do
+  // lado. Vale também para a posição que quem consome trocou.
+  const estava = useRef(lugar);
+  useLayoutEffect(() => {
+    const [antes, largou] = [estava.current, solto.current];
+    estava.current = lugar;
+    solto.current = null;
+    const [sai, entra] = [refs.current[antes], refs.current[lugar]];
+    if (antes === lugar || ladoALado || !janela.current || !sai || !entra) return;
+    trocarCard({ janela: janela.current, sai, entra, sentido: Math.sign(lugar - antes), solto: largou });
+  }, [lugar, ladoALado]);
 
   // A largura mudou o modo com o foco aqui dentro: ele não cai fora da página.
   // Ao alargar, as setas somem, e o foco delas vai para o card atual; ao
@@ -324,7 +341,7 @@ export function Deck({
 
   function aoDescer(evento: PointerEvent<HTMLDivElement>) {
     if (evento.button !== 0 || ultimo < 1) return;
-    arrasto.current = { id: evento.pointerId, x0: evento.clientX, dx: 0, ativo: false };
+    arrasto.current = { id: evento.pointerId, x0: evento.clientX, dx: 0, base: 0, ativo: false };
     arrastou.current = false;
   }
 
@@ -336,10 +353,11 @@ export function Deck({
       // Só agora o card captura o ponteiro: capturar na descida faria o toque
       // num botão dentro do card cair no card.
       estado.ativo = true;
+      estado.base = pegarCard(evento.currentTarget);
       arrastou.current = true;
       evento.currentTarget.setPointerCapture?.(evento.pointerId);
     }
-    if (estado.ativo) definirDx(estado.dx);
+    if (estado.ativo) definirDx(estado.base + estado.dx);
   }
 
   function aoSoltar(evento: PointerEvent<HTMLDivElement>) {
@@ -353,8 +371,11 @@ export function Deck({
     setTimeout(() => {
       arrastou.current = false;
     });
+    const visto = estado.base + estado.dx;
+    solto.current = { dx: visto, giro: giroDoDeck(visto) };
     if (estado.dx <= -DECK_LIMIAR) ir(lugar + 1);
     else if (estado.dx >= DECK_LIMIAR) ir(lugar - 1);
+    else solto.current = null;
   }
 
   function aoCancelar() {
@@ -410,6 +431,7 @@ export function Deck({
       aria-label={label}
     >
       <div
+        ref={janela}
         className="co-deck__viewport"
         style={ladoALado ? ({ "--co-deck-count": ultimo + 1 } as CSSProperties) : undefined}
       >
