@@ -18,6 +18,11 @@ export interface SwitchProps {
    * pelo `aria-checked`, e o nome do interruptor não muda quando ele vira.
    */
   stateLabels?: { on: string; off: string };
+  /**
+   * O `id` de outro texto que também explica o interruptor (o estado da
+   * gravação, um aviso ao lado). Soma com o `hint`, que vem antes.
+   */
+  describedBy?: string | undefined;
   id?: string;
   className?: string | undefined;
 }
@@ -33,7 +38,11 @@ export interface SwitchProps {
  *
  * O desenho não fala só por cor: desligado, o trilho é o contorno de controle
  * e o botão fica à esquerda, na tinta 2; ligado, o trilho enche de tinta, o
- * botão vai à direita e ganha o visto. E o estado está escrito ao lado.
+ * botão vai à direita e ganha o visto. E o estado está escrito ao lado, num
+ * lugar da largura do maior dos dois textos: virar não mexe na linha (ADR-033).
+ *
+ * Com a letra ampliada numa tela estreita, o estado e o trilho descem juntos
+ * para baixo do texto, em vez de o rótulo quebrar no meio da palavra.
  */
 export function Switch({
   label,
@@ -43,6 +52,7 @@ export function Switch({
   onChange,
   disabled = false,
   stateLabels = { on: "Ligado", off: "Desligado" },
+  describedBy,
   id,
   className,
 }: Readonly<SwitchProps>) {
@@ -50,6 +60,8 @@ export function Switch({
   const base = id ?? `co-switch-${gerado}`;
   const [interno, setInterno] = useState(defaultChecked);
   const ligado = checked ?? interno;
+  const [escrito, outro] = ligado ? [stateLabels.on, stateLabels.off] : [stateLabels.off, stateLabels.on];
+  const descricao = [hint === undefined ? undefined : `${base}-nota`, describedBy].filter(Boolean).join(" ");
   const classe = className ? `co-switch ${className}` : "co-switch";
   return (
     <label className={classe} htmlFor={base} data-disabled={disabled ? "true" : undefined}>
@@ -63,28 +75,30 @@ export function Switch({
           </span>
         )}
       </span>
-      <span className="co-switch__state" aria-hidden="true">
-        {ligado ? stateLabels.on : stateLabels.off}
-      </span>
-      <input
-        id={base}
-        className="co-switch__input"
-        type="checkbox"
-        role="switch"
-        aria-checked={ligado}
-        checked={ligado}
-        disabled={disabled}
-        aria-labelledby={`${base}-rotulo`}
-        aria-describedby={hint === undefined ? undefined : `${base}-nota`}
-        onChange={(evento) => {
-          const novo = evento.currentTarget.checked;
-          if (checked === undefined) setInterno(novo);
-          onChange?.(novo);
-        }}
-      />
-      <span className="co-switch__track" aria-hidden="true">
-        <span className="co-switch__thumb">
-          <Icon name="check" size={14} />
+      <span className="co-switch__control">
+        <span className="co-switch__state" aria-hidden="true" data-other={outro}>
+          {escrito}
+        </span>
+        <input
+          id={base}
+          className="co-switch__input"
+          type="checkbox"
+          role="switch"
+          aria-checked={ligado}
+          checked={ligado}
+          disabled={disabled}
+          aria-labelledby={`${base}-rotulo`}
+          aria-describedby={descricao || undefined}
+          onChange={(evento) => {
+            const novo = evento.currentTarget.checked;
+            if (checked === undefined) setInterno(novo);
+            onChange?.(novo);
+          }}
+        />
+        <span className="co-switch__track" aria-hidden="true">
+          <span className="co-switch__thumb">
+            <Icon name="check" size={14} />
+          </span>
         </span>
       </span>
     </label>

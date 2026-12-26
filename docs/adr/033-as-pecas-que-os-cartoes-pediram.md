@@ -19,3 +19,8 @@ em nada vê o mesmo desenho.
 2. **A linha de estado reserva o lugar.** `StatusLine` recebe em `reserve` cada frase que pode dizer. Elas ocupam a mesma
    célula, invisíveis e fora do leitor de tela, e a mais alta dá a altura na largura que houver. Medir o DOM daria o mesmo
    resultado um quadro depois.
+3. **A linha ocupada guarda o foco.** `busy` na `ListRow` põe o giro, sai `aria-busy` e ignora o segundo toque, sem
+   `disabled`, que derrubaria o foco. O texto ("Saindo…") é de quem usa.
+4. **O interruptor não se mexe ao virar.** O lugar do estado tem a largura do maior dos dois textos. Era a única mudança de
+   largura numa linha que se toca. Apertado (letra no dobro a 320 px), o estado e o trilho descem juntos; antes o rótulo
+   quebrava em sílabas. `describedBy` soma um texto de fora à nota.

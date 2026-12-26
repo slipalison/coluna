@@ -313,3 +313,15 @@ export const OpçãoIndisponívelEscuro: Story = {
   globals: { tema: "dark" },
   render: () => <Indisponivel />,
 };
+
+/** A ação em curso: o giro, o texto que diz o que acontece e o toque que não repete. */
+export const Ocupada: Story = {
+  render: () => (
+    <Group label="Conta">
+      <ListRow onClick={() => {}} busy>
+        Saindo…
+      </ListRow>
+      <ListRow onClick={() => {}}>Exportar meus dados</ListRow>
+    </Group>
+  ),
+};

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 import { Group } from "../molecules/Group";
 import { Stack } from "./Stack";
 import { Switch } from "./Switch";
@@ -45,5 +46,19 @@ export const NoGrupo: Story = {
         <Switch label="Ajuste automático" hint="Ajustar as quantidades sozinho quando o peso parar" defaultChecked />
       </div>
     </Group>
+  ),
+};
+
+/** A 288px e com a letra no dobro: o estado e o trilho descem juntos, e nada quebra no meio da palavra. */
+export const LetraAmpliada: Story = {
+  name: "Estreito, com a letra no dobro",
+  render: () => (
+    <div
+      style={
+        { maxWidth: "288px", "--co-text-14": "28px", "--co-text-17": "34px" } as CSSProperties
+      }
+    >
+      <Switch label="Ajuste automático" hint="Ajustar as quantidades quando o peso parar" defaultChecked />
+    </div>
   ),
 };
