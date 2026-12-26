@@ -136,6 +136,25 @@ describe("o que fica preso no topo", () => {
   });
 });
 
+describe("ScreenHeader preso e tingido pela hora", () => {
+  const PRESO = '.co-screen-header[data-sticky="true"][data-tint="hora"]';
+
+  it("o fundo é opaco até a quina, e o lavado da hora fica por cima com o canto dele", async () => {
+    const { container } = render(<ScreenHeader title="Objetivo" sticky hour="12:30" />);
+    expect(container.querySelector("header")?.matches(PRESO)).toBe(true);
+    // Com o canto redondo no próprio fundo, o que rola aparecia nas quinas.
+    expect(estilo(PRESO)).toEqual({ "border-radius": "0", background: "var(--co-bg)" });
+    const lavado = estilo(`${PRESO}::before`);
+    expect(lavado).toMatchObject({ inset: "0", "z-index": "-1", "border-radius": "var(--co-radius-container)" });
+    expect(lavado["background"], "o mesmo lavado do solto").toBe(estilo('.co-screen-header[data-tint="hora"]')["background"]);
+    await semFalha(container);
+  });
+
+  it('"Descartar" fica à distância da `TaskBar` do "Guardar", nos dois eixos', () => {
+    expect(estilo(".co-screen-header__screen-action")["gap"]).toBe("var(--co-space-16)");
+  });
+});
+
 describe("Reckoning: a letra e os passos", () => {
   const LINHAS = [
     { label: "Gasto basal", expression: "10 × 83,1 + 6,25 × 178", value: "1.759 kcal" },

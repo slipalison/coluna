@@ -2591,9 +2591,6 @@ div.co-sheet-overlay {
   height: var(--co-target-min);
 }
 
-/* A ação da tela desce para a linha dela quando falta largura, e ali encolhe
- * até a largura da linha: com a letra ampliada, o rótulo quebra dentro do botão
- * em vez de passar do cabeçalho (adendo do ADR-027). */
 /* O título e a seta na mesma linha, também quando o título quebra. */
 .co-screen-header > .co-screen-header__back + .co-screen-header__body:not(:has(> .co-screen-header__eyebrow)) {
   align-self: flex-start;
@@ -2626,6 +2623,21 @@ div.co-sheet-overlay {
   background: var(--co-bg);
 }
 
+/* Preso e tingido: o fundo opaco é um retângulo inteiro, e o lavado da hora, com
+ * o canto redondo dele, vai por cima. O canto recortado deixaria ver o que rola. */
+.co-screen-header[data-sticky="true"][data-tint="hora"] {
+  border-radius: 0;
+  background: var(--co-bg);
+}
+.co-screen-header[data-sticky="true"][data-tint="hora"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--co-radius-container);
+  background: linear-gradient(135deg, var(--co-hora-soft), transparent 75%);
+}
+
 .co-screen-header[data-sticky="true"]::after {
   content: "";
   position: absolute;
@@ -2638,11 +2650,15 @@ div.co-sheet-overlay {
 .co-screen-header__screen-action {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--co-space-8);
+  /* A distância da `TaskBar`: é aqui que o "Descartar" fica ao lado do "Guardar". */
+  gap: var(--co-space-16);
   flex-shrink: 1;
   min-width: 0;
 }
 
+/* A ação da tela desce para a linha dela quando falta largura, e ali encolhe
+ * até a largura da linha: com a letra ampliada, o rótulo quebra dentro do botão
+ * em vez de passar do cabeçalho (adendo do ADR-027). */
 .co-screen-header__screen-action > .co-button {
   min-width: 0;
   padding-block: var(--co-space-2);

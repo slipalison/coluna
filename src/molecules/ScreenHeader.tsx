@@ -80,9 +80,9 @@ export interface ScreenHeaderProps {
  * O título é grande porque ele diz ONDE a pessoa está, e num aplicativo que
  * abre sempre na mesma tela isso some rápido se o nome do lugar tiver o mesmo
  * tamanho do resto: 26px no toque e 40px com ponteiro fino, o título de tela do
- * protótipo (ADR-027). Ele não é `position: sticky`: encolher o título durante
- * a rolagem é bonito na demonstração e custa um reflow por quadro num aparelho
- * lento.
+ * protótipo (ADR-027). Com `sticky`, o cabeçalho fica preso no topo, e o título
+ * tem sempre o mesmo tamanho: encolhê-lo durante a rolagem é bonito na
+ * demonstração e custa um reflow por quadro num aparelho lento.
  *
  * A ordem do foco é a da leitura: o voltar, depois a ação de ícone, depois a
  * ação da tela. A ação de ícone carrega `aria-label` obrigatório porque ela é
