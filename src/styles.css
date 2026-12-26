@@ -4927,7 +4927,9 @@ fieldset.co-nav-list {
   flex: 0 0 auto;
   min-width: 60px;
   min-height: 60px;
-  padding: 0 var(--co-space-14);
+  /* Em cima e embaixo, o respiro da cápsula mais o do item dela: com a letra
+   * ampliada a ação sobe uma linha, e continua com a altura da cápsula. */
+  padding: var(--co-space-8) var(--co-space-14);
   overflow: hidden;
 }
 

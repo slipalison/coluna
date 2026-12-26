@@ -570,6 +570,10 @@ describe("o vidro", () => {
   it("a cápsula e a ação têm a mesma altura, a da maior, também quando só uma cresce com a letra", () => {
     expect(daRegra(".co-glass-layer")["align-items"]).toBe("stretch");
     expect(REGRAS.filter((r) => r.seletores.includes(".co-glass-action")).flatMap((r) => r.declaracoes).map(([p]) => p)).not.toContain("align-self");
+    // Em outra fileira o `stretch` não age: o respiro da ação é o da cápsula somado ao do item.
+    expect(daRegra(".co-capsule")["padding"]).toBe("var(--co-space-4)");
+    expect(daRegra(".co-capsule__item")["padding"]).toBe("var(--co-space-4) 0");
+    expect(daRegra(".co-glass-action")["padding"]).toBe("var(--co-space-8) var(--co-space-14)");
   });
 
   it("o véu é UM na peça inteira: nenhum item tem fundo próprio, e nada liga nem desliga por cima dele", () => {
