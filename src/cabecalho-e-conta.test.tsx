@@ -126,8 +126,15 @@ describe("o que fica preso no topo", () => {
 
   it("passou de 35% da janela, desiste de prender; e o foco de baixo para depois do que está preso", () => {
     expect(estilo(".co-summary-band")["top"]).toContain("(35svh - var(--co-band-height, 0px)) * 1000");
-    // O texto que rola não aparece cortado entre o cabeçalho e a faixa.
-    expect(estilo(".co-summary-band::after")).toMatchObject({ inset: "calc(-1 * var(--co-space-8)) 0 100%", background: "var(--co-bg)" });
+    // O texto que rola não aparece cortado entre o cabeçalho e a faixa, e some
+    // aos poucos embaixo dela. Um fundo na própria faixa taparia o esfumado.
+    expect(estilo(".co-summary-band::after")).toMatchObject({
+      inset: "calc(-1 * var(--co-space-8)) 0",
+      "z-index": "-2",
+      background: "linear-gradient(to top, transparent, var(--co-bg) var(--co-space-8))",
+      "pointer-events": "none",
+    });
+    expect(estilo(".co-summary-band")).not.toHaveProperty("background");
     // O cabeçalho grande demais rola embora, e a faixa não guarda o lugar dele.
     expect(estilo(".co-summary-band")["--co-band-under"]).toContain("clamp(0px, calc((35svh - var(--co-header-height, 0px)) * 1000)");
     expect(estilo('.co-screen-header[data-sticky="true"]')["top"]).toContain("(35svh - var(--co-header-height, 0px)) * 1000");

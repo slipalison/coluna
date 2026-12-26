@@ -896,6 +896,8 @@ it("a folha overlay se arma pelo relógio da camada, com o véu e o painel, e a 
     ".co-group > * + *::before: none",
     // O desenho das colunas do número que rola (ADR-028).
     ".co-roll__art: none",
+    // O fundo esfumado em volta da faixa presa (ADR-033): desenho.
+    ".co-summary-band::after: none",
     // O aviso de que há mais abas (ADR-019, adendo): desenho, o toque atravessa.
     // O card que sai do carrossel e a folha e o aviso que saem (ADR-032): já não
     // são de ninguém. O toque passa pelo card e pelo aviso, e o que passa pela

@@ -1761,16 +1761,17 @@ div.co-sheet-overlay {
   z-index: 1;
   min-width: 0;
   padding: var(--co-space-12) var(--co-space-16);
-  /* O fundo da página tapa os cantos e, no `::after`, a fresta de cima: sem ele,
-   * o texto que rola aparece cortado entre o cabeçalho e a faixa. */
-  background: var(--co-bg);
 }
 
+/* O fundo da página atrás da faixa: tapa a fresta de cima e os cantos, onde o
+ * texto que rola apareceria cortado, e embaixo se esfuma, como o do cabeçalho. */
 .co-summary-band::after {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--co-space-8)) 0 100%;
-  background: var(--co-bg);
+  inset: calc(-1 * var(--co-space-8)) 0;
+  z-index: -2;
+  background: linear-gradient(to top, transparent, var(--co-bg) var(--co-space-8));
+  pointer-events: none;
 }
 
 .co-summary-band::before {
