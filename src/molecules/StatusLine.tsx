@@ -16,7 +16,13 @@ export interface StatusLineProps {
    * falha. Sem tom, a linha é só o texto.
    */
   tone?: "busy" | "done" | "error" | undefined;
-  /** O que fazer com a falha: um `Button`. Fica fora da região viva. */
+  /**
+   * O que fazer com a falha: um `Button`. Fica fora da região viva, embaixo da
+   * frase, e o lugar dele NÃO é reservado: quando ele chega, o que vem depois
+   * desce uns 50px. Guardado o tempo inteiro, o lugar seria um buraco debaixo de
+   * uma frase que quase nunca falha. Onde nada pode descer, deixe a linha por
+   * último, ou ponha a ação na barra da tela.
+   */
   action?: ReactNode;
   className?: string | undefined;
 }

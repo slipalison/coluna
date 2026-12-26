@@ -72,6 +72,10 @@ describe("StatusLine: a frase que troca no mesmo lugar", () => {
     expect(screen.getByRole("status").querySelector(sinal)).not.toBeNull();
   });
 
+  it("a linha para antes dos 80 caracteres", () => {
+    expect(Object.fromEntries(bloco(".co-status-line__place"))["max-width"]).toBe("52ch");
+  });
+
   it("a ação fica fora da região viva, e a peça passa no axe", async () => {
     const { container } = render(
       <StatusLine tone="error" reserve={FRASES} action={<Button variant="secondary">Tentar de novo</Button>}>

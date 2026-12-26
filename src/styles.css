@@ -4655,7 +4655,8 @@ fieldset.co-nav-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  max-width: 64ch;
+  /* Menos de 80 caracteres: o `ch` é a largura do "0", maior que a média. */
+  max-width: 52ch;
 }
 
 .co-status-line__now,
