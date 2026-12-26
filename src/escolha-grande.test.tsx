@@ -124,6 +124,15 @@ describe('SegmentedControl size="lg"', () => {
     expect(conta?.declaracoes).toEqual([["--co-seg-text", "var(--co-text-17)"]]);
   });
 
+  it("a última fileira se enche: a opção que sobra não deixa um buraco ao lado", () => {
+    const grande = '.co-segmented[data-size="lg"]';
+    expect(estilo(grande)).toEqual({ display: "inline-flex", "flex-wrap": "wrap" });
+    expect(estilo(`${grande}[data-full="true"]`)["display"]).toBe("flex");
+    // A célula é a mesma conta da grade, num lugar só.
+    expect(estilo(`${grande} .co-segmented__option`)["flex"]).toBe("1 1 var(--co-seg-track)");
+    expect(estilo(".co-segmented")["grid-template-columns"]).toBe("repeat(auto-fit, minmax(var(--co-seg-track), 1fr))");
+  });
+
   it("sem `size`, o controle é o de antes", () => {
     const { container } = render(<SegmentedControl label="Ritmo" options={OPCOES} value="a" onChange={() => {}} />);
     expect(container.querySelector(".co-segmented")).not.toHaveAttribute("data-size");

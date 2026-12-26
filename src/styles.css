@@ -1581,6 +1581,11 @@ div.co-sheet-overlay {
   --co-seg-fit2: calc(var(--co-seg-k2) * var(--co-seg-cell) + (var(--co-seg-k2) - 1) * var(--co-seg-gap));
   --co-seg-m2: calc((100% - (var(--co-seg-k2) - 1) * var(--co-seg-gap)) / var(--co-seg-k2) - 0.5px);
   --co-seg-m3: calc((100% - (var(--co-seg-k3) - 1) * var(--co-seg-gap)) / var(--co-seg-k3) - 0.5px);
+  --co-seg-track: max(
+    var(--co-seg-cell),
+    min(var(--co-seg-m2), calc(10000 * (var(--co-seg-fit1) - 100%))),
+    min(var(--co-seg-m3), calc(10000 * (var(--co-seg-fit2) - 100%)))
+  );
   --co-seg-outer: calc(var(--co-seg-fit1) + 2 * (var(--co-space-2) + var(--co-control-width)));
 }
 
@@ -1591,17 +1596,7 @@ div.co-sheet-overlay {
 
 .co-segmented {
   display: inline-grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(
-      max(
-        var(--co-seg-cell),
-        min(var(--co-seg-m2), calc(10000 * (var(--co-seg-fit1) - 100%))),
-        min(var(--co-seg-m3), calc(10000 * (var(--co-seg-fit2) - 100%)))
-      ),
-      1fr
-    )
-  );
+  grid-template-columns: repeat(auto-fit, minmax(var(--co-seg-track), 1fr));
   width: min(100%, var(--co-seg-outer));
   max-width: 100%;
   gap: var(--co-seg-gap);
@@ -1612,6 +1607,11 @@ div.co-sheet-overlay {
 }
 
 .co-segmented[data-full="true"] { display: grid; width: 100%; }
+
+/* Na letra grande, a última fileira se enche: a opção que sobra tem a largura
+ * inteira, e não um buraco ao lado. */
+.co-segmented[data-size="lg"] { display: inline-flex; flex-wrap: wrap; }
+.co-segmented[data-size="lg"][data-full="true"] { display: flex; }
 
 /* Com a legenda visível (`legend`): o rótulo em cima, com o mesmo respiro do
  * rótulo do `Field` até o controle. O embrulho tem a largura do grupo, que lê
@@ -1647,7 +1647,10 @@ div.co-sheet-overlay {
   text-align: center;
 }
 
-.co-segmented[data-size="lg"] .co-segmented__option { font-size: var(--co-text-17); }
+.co-segmented[data-size="lg"] .co-segmented__option {
+  flex: 1 1 var(--co-seg-track);
+  font-size: var(--co-text-17);
+}
 
 .co-segmented__option[aria-checked="true"] {
   background: var(--co-ink);
