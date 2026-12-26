@@ -168,15 +168,37 @@ describe("a regra de rolagem", () => {
     expect(borda).not.toHaveAttribute("data-scrolled");
   });
 
-  it("o primeiro toque na encolhida SÓ a abre; o segundo navega", async () => {
+  it("o primeiro toque na encolhida SÓ a abre; o segundo, com ela aberta, navega", async () => {
     const usuario = userEvent.setup();
+    const relogio = vi.spyOn(performance, "now").mockReturnValue(10_000);
     render(<App />);
     encolher();
     await usuario.click(aba("Livro"));
     expect(camada()).not.toHaveAttribute("data-compact");
     expect(atual()).toBe("Hoje");
+    relogio.mockReturnValue(10_420);
     await usuario.click(aba("Livro"));
     expect(atual()).toBe("Livro");
+  });
+
+  it("o toque duplo na encolhida abre e não troca de aba: o segundo toque caiu na que chegava ali", async () => {
+    const usuario = userEvent.setup();
+    const relogio = vi.spyOn(performance, "now").mockReturnValue(10_000);
+    render(<App />);
+    encolher();
+    await usuario.click(aba("Hoje"));
+    for (const depois of [90, 419]) {
+      relogio.mockReturnValue(10_000 + depois);
+      await usuario.click(aba("Livro"));
+      expect(atual(), `${depois} ms`).toBe("Hoje");
+      expect(camada()).not.toHaveAttribute("data-compact");
+    }
+    // Aberta sem toque, pela rolagem, o primeiro toque já navega.
+    relogio.mockReturnValue(20_000);
+    encolher();
+    rolarAte(300);
+    await usuario.click(aba("Rotina"));
+    expect(atual()).toBe("Rotina");
   });
 
   it("a ação ao lado continua valendo no primeiro toque, com a cápsula encolhida", async () => {

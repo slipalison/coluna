@@ -39,6 +39,11 @@ interface GlassLayerProps {
 
 /** Quanto um toque pode demorar até virar clique, em ms (o toque emula o mouse depois). */
 const DO_TOQUE_AO_CLIQUE = 700;
+/**
+ * Depois do toque que abre, quanto dura o toque duplo, em ms: a abertura leva
+ * 420, e um segundo toque dentro dela cai na aba que acabou de chegar ali.
+ */
+const DO_TOQUE_DUPLO = 420;
 
 /** A aba atual, encolhida, é a única que se toca: quem a toca quer ver as outras. */
 const naAbaAtual = (alvo: EventTarget) =>
@@ -68,6 +73,8 @@ export function GlassLayer({
   const [rolada, sairDoTopo] = useState(false);
   /** O toque em curso, e se ele começou com a cápsula encolhida. */
   const toque = useRef<{ encolhida: boolean } | null>(null);
+  /** Quando um toque abriu a encolhida. */
+  const abriuEm = useRef(Number.NEGATIVE_INFINITY);
   const comTeclado = useRef(false);
 
   // O que está escrito mudou, ou a camada virou sólida: a MESMA vigia mede e
@@ -120,8 +127,8 @@ export function GlassLayer({
   };
 
   /**
-   * O primeiro toque na encolhida SÓ a abre. Barrado na captura, antes do
-   * clique da aba. Sem ponteiro (o leitor de tela), só a aba atual abre: quem
+   * O primeiro toque na encolhida SÓ a abre, e o segundo de um toque duplo não
+   * faz nada. Barrados na captura, antes do clique da aba. Sem ponteiro (o leitor de tela), só a aba atual abre: quem
    * escolheu outra pela lista do leitor quer ir até ela.
    */
   const barrarOPrimeiroToque = (evento: MouseEvent) => {
@@ -129,9 +136,13 @@ export function GlassLayer({
     toque.current = null;
     const estava = doPonteiro === null ? encolhida : doPonteiro.encolhida;
     const naCapsula = evento.target instanceof Element && evento.target.closest(".co-capsule") !== null;
-    if (!estava || !naCapsula || (doPonteiro === null && !naAbaAtual(evento.target))) return;
+    if (!naCapsula || (doPonteiro === null && !naAbaAtual(evento.target))) return;
+    const repetido = doPonteiro !== null && performance.now() - abriuEm.current < DO_TOQUE_DUPLO;
+    if (!estava && !repetido) return;
     evento.preventDefault();
     evento.stopPropagation();
+    if (!estava) return;
+    abriuEm.current = performance.now();
     abrir();
   };
 
