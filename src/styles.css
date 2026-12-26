@@ -4303,6 +4303,8 @@ fieldset.co-nav-list {
 }
 
 .co-recipe-card__action {
+  /* Em `inline`, o que o link é, a altura mínima não vale: o alvo media 43px. */
+  display: inline-block;
   margin: 0;
   padding: 0;
   border: 0;
