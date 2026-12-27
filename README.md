@@ -521,6 +521,10 @@ Alguns que merecem nota:
   Quem mede o contraste na captura liga por `classList`, na `.co-glass-layer`,
   as classes `co-glass-layer--probe-ink` e `co-glass-layer--probe-icon`: elas
   apagam a tinta e deixam o véu.
+
+  No Chromium (Chrome, Edge, Android), o fundo se curva junto do contorno do vidro, com a barra de até 448 px (o celular
+  em pé) ([ADR-034](docs/adr/034-a-lente-na-beira-do-vidro.md)). Não há nada a ligar: basta a CSP aceitar
+  `img-src data:`. No Safari, no Firefox e na barra larga o vidro é o mesmo, sem a curva.
 - **As peças da cara do protótipo** ([ADR-027](docs/adr/027-as-pecas-da-cara-do-prototipo.md)):
   a marca (`Brand`, o hexágono da roda do sol e o nome), a malha (`co-hexmesh`,
   só classe), o ícone em hexágono (`HexIcon`, decorativo), os ícones do trilho
@@ -658,3 +662,4 @@ a esteira reprova o que estiver fora.
 - [ADR-031 — o aviso de atenção e o de falha](docs/adr/031-o-aviso-de-falha.md)
 - [ADR-032 — a saída e a troca que continuam de onde estão](docs/adr/032-a-saida-e-a-troca-que-continuam.md)
 - [ADR-033 — as peças que os cartões da F4 pediram](docs/adr/033-as-pecas-que-os-cartoes-pediram.md)
+- [ADR-034 — a lente na beira do vidro](docs/adr/034-a-lente-na-beira-do-vidro.md)

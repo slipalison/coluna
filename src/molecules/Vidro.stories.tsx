@@ -35,8 +35,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+interface Faixa {
+  nome: string;
+  fundo: string;
+  tinta: string;
+}
+
 /** Os fundos difíceis: claro, escuro, um tom médio e listras. */
-const FAIXAS = [
+const FAIXAS: readonly Faixa[] = [
   { nome: "Fundo claro", fundo: "var(--co-branco)", tinta: "var(--co-preto)" },
   { nome: "Fundo escuro", fundo: "var(--co-preto)", tinta: "var(--co-branco)" },
   { nome: "Tom médio", fundo: "var(--co-role-protein)", tinta: "var(--co-preto)" },
@@ -45,15 +51,23 @@ const FAIXAS = [
     fundo: "repeating-linear-gradient(90deg, var(--co-preto) 0 18px, var(--co-branco) 18px 36px)",
     tinta: "transparent",
   },
-] as const;
+];
+
+/** Fundos com desenho fino, em que a curva da beira se vê: letras e linhas nos dois sentidos. */
+const COM_DESENHO: readonly Faixa[] = [
+  { nome: "As letras se curvam junto da beira do vidro, e no meio ficam retas. ".repeat(4), fundo: "var(--co-branco)", tinta: "var(--co-preto)" },
+  { nome: "Linhas de pé", fundo: "repeating-linear-gradient(90deg, var(--co-role-protein) 0 8px, var(--co-branco) 8px 16px)", tinta: "transparent" },
+  { nome: "Linhas deitadas", fundo: "repeating-linear-gradient(0deg, var(--co-preto) 0 8px, var(--co-branco) 8px 16px)", tinta: "transparent" },
+];
 
 function Moldura({
   altura = 420,
   largura = 390,
   rolagem = 0,
+  faixas = FAIXAS,
   style,
   children,
-}: Readonly<{ altura?: number; largura?: number; rolagem?: number; style?: CSSProperties; children: ReactNode }>) {
+}: Readonly<{ altura?: number; largura?: number; rolagem?: number; faixas?: readonly Faixa[]; style?: CSSProperties; children: ReactNode }>) {
   const caixa = useRef<HTMLElement>(null);
   // Em dois passos: a regra lê a DIREÇÃO, e o primeiro só diz onde a caixa está.
   useEffect(() => {
@@ -80,7 +94,7 @@ function Moldura({
         <div style={{ position: "relative", height: `${altura}px`, pointerEvents: "none" }}>{children}</div>
       </div>
       {[0, 1, 2].map((volta) =>
-        FAIXAS.map((faixa) => (
+        faixas.map((faixa) => (
           <div key={`${volta}${faixa.nome}`} style={{ height: "150px", padding: "20px", background: faixa.fundo, color: faixa.tinta }}>
             {faixa.nome}
           </div>
@@ -126,6 +140,17 @@ export const Encolhida: Story = {
 export const FundoMisto: Story = {
   name: "Cápsula · fundo misto",
   render: () => <Moldura altura={600}><Capsula /></Moldura>,
+};
+
+/**
+ * A lente (ADR-034): junto do contorno, o fundo se curva para dentro. Só no
+ * Chrome, no Edge e no Android; no Safari e no Firefox o vidro é o mesmo, sem a
+ * curva. Role para ver as faixas entortarem na beira. Ela só sai quando a
+ * cápsula encolhe ou abre, e volta com a página parada.
+ */
+export const ALente: Story = {
+  name: "Cápsula · a lente na beira",
+  render: () => <Moldura altura={600} faixas={COM_DESENHO}><Capsula /></Moldura>,
 };
 
 /** A 320px, com a ação ao lado. */

@@ -75,7 +75,12 @@ const PADROES = [
  * de um texto (aspas, crase ou `url(` antes das barras) e o que vem depois é
  * nome de servidor seguido de ponto, `/` ou `:`; uma divisão ou uma expressão
  * regular (`a//b`, `/\/\//`) não começa por aspas.
+ *
+ * Uma exceção, e só ela: o texto que é EXATAMENTE o nome do espaço do SVG, que o
+ * `createElementNS` exige (a lente do vidro, ADR-034). É um nome, e não um
+ * endereço: o navegador não o busca.
  */
+const NOME_DO_SVG = /(["'`])http:\/\/www\.w3\.org\/2000\/svg\1/g;
 const PADROES_DO_PACOTE = [
   ["URL absoluta", /\bhttps?:\/\//i],
   ["URL sem esquema", /(?:["'`]|\burl\(\s*["']?)\s*\/\/[\w-]+[./:]/i],
@@ -147,7 +152,8 @@ export function achadosNoTexto(codigo, arquivo = "codigo.tsx") {
   const linhas = semComentarios(codigo, arquivo).split("\n");
   const padroes = DO_PACOTE.test(arquivo) ? [...PADROES, ...PADROES_DO_PACOTE] : PADROES;
   const achados = [];
-  linhas.forEach((linha, indice) => {
+  linhas.forEach((texto, indice) => {
+    const linha = texto.replace(NOME_DO_SVG, '""');
     for (const [nome, padrao] of padroes) if (padrao.test(linha)) achados.push([indice + 1, nome]);
   });
   return achados;
