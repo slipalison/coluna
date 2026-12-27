@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import folha from "../styles.css?raw";
 import { mensagemDaVigia, vigiarCsp } from "../test/csp";
 import { curvaOFundo, desenharMapa, porLente, type Forma, type Lente } from "./vidro-lente";
+import { vigiarVidro } from "./vidro-vigia";
 
 /**
  * A lente do vidro (ADR-034). O happy-dom não pinta, não mede e não carrega o
@@ -44,16 +45,6 @@ describe("o mapa da lente", () => {
     expect(desce.slice(0, 2).every((d) => d <= 1), String(desce)).toBe(true);
     expect(desce.every((d, i) => i === 0 || d >= (desce[i - 1] ?? 0)), String(desce)).toBe(true);
   });
-
-  it.each<Forma>([capsula, { largura: 68, altura: 60, raio: 30 }, { largura: 60, altura: 40, raio: 6 }])(
-    "nunca dobra: o fundo aparece na ordem em que está, da beira ao miolo (%o)",
-    (forma) => {
-      const inteiro = desenharMapa(forma);
-      // O deslocamento em px: a força cheia é 2 × 7, e o canal vai de 0 a 1.
-      const deOnde = Array.from({ length: forma.altura / 2 }, (_, y) => y + (14 * (desvio(inteiro, forma, forma.largura / 2, y)[1] ?? 0)) / 255);
-      expect(deOnde.every((y, i) => i === 0 || y > (deOnde[i - 1] ?? 0)), String(deOnde)).toBe(true);
-    },
-  );
 
   it("com o canto menor que a faixa, a faixa cabe nele", () => {
     const barra: Forma = { largura: 60, altura: 40, raio: 6 };
@@ -99,6 +90,9 @@ it("sem `CSS` (no servidor), não", () => {
 
 // ---------------------------------------------------------------- a lente --
 
+/** O `scale` com a força cheia: o dobro do desvio no contorno. */
+const CHEIA = 8;
+
 describe("a lente na camada", () => {
   let tamanhoMudou: () => void = () => undefined;
   let observados = new Set<Element>();
@@ -106,6 +100,7 @@ describe("a lente na camada", () => {
   let semTela = false;
   let quebrada = false;
   let lentes: Lente[] = [];
+  let ouvintes = new Map<string, Set<() => void>>();
   let pendentes: (() => void)[] = [];
 
   beforeEach(() => {
@@ -115,6 +110,7 @@ describe("a lente na camada", () => {
     lentes = [];
     pendentes = [];
     observados = new Set();
+    ouvintes = new Map();
     vi.useFakeTimers({
       toFake: ["setTimeout", "clearTimeout", "performance", "requestAnimationFrame", "cancelAnimationFrame"],
     });
@@ -130,6 +126,11 @@ describe("a lente na camada", () => {
         disconnect = () => observados.clear();
       },
     );
+    vi.stubGlobal("matchMedia", (consulta: string) => ({
+      matches: false,
+      addEventListener: (_: string, ouvinte: () => void) => ouvintes.set(consulta, (ouvintes.get(consulta) ?? new Set()).add(ouvinte)),
+      removeEventListener: (_: string, ouvinte: () => void) => ouvintes.get(consulta)?.delete(ouvinte),
+    }));
     vi.stubGlobal("ImageData", class {});
     vi.stubGlobal(
       "Image",
@@ -160,6 +161,7 @@ describe("a lente na camada", () => {
   }
   function montar(...larguras: number[]) {
     const camada = document.createElement("div");
+    medir(camada, 361);
     camada.append(...larguras.map(vidroDe));
     document.body.append(camada);
     const estado = { dispensada: false };
@@ -199,7 +201,6 @@ describe("a lente na camada", () => {
     navegador(SAFARI);
     const antes = document.body.innerHTML;
     const { lente, vidros } = montar(290);
-    lente.rolou(500);
     lente.conferir();
     vi.advanceTimersByTime(1000);
     expect(document.querySelector("svg")).toBeNull();
@@ -217,9 +218,28 @@ describe("a lente na camada", () => {
     const lidas = forcas(capsula, 500);
     expect(capsula).toHaveAttribute("data-lens");
     expect(lidas[0]).toBe(0);
+    expect(lidas.at(-1)).toBe(CHEIA);
     expect(lidas.every((f, i) => i === 0 || f >= (lidas[i - 1] ?? 0))).toBe(true);
     expect(maiorSalto(lidas)).toBeLessThan((lidas.at(-1) ?? 0) / 5);
   });
+
+  it.each<Forma>([{ largura: 290, altura: 60, raio: 30 }, { largura: 68, altura: 60, raio: 30 }, { largura: 60, altura: 40, raio: 6 }])(
+    "o texto que passa na beira não suja: nada estica mais que 1,7 vez, nem dobra, e a curva se percebe (%o)",
+    async (forma) => {
+      const { vidros, lente } = montar(forma.largura);
+      const [vidro] = vidros as [HTMLElement];
+      medir(vidro, forma.largura, forma.altura, forma.raio);
+      lente.conferir();
+      await assentar();
+      const mapa = desenharMapa(forma);
+      // De onde vem cada ponto, em px, do contorno ao meio.
+      const deOnde = Array.from({ length: forma.altura / 2 }, (_, y) => y + (escala(vidro) * (desvio(mapa, forma, forma.largura / 2, y)[1] ?? 0)) / 255);
+      const passos = deOnde.slice(1).map((y, i) => y - (deOnde[i] ?? 0));
+      expect(Math.min(...passos), "dobra").toBeGreaterThan(0);
+      expect(1 / Math.min(...passos), String(passos)).toBeLessThanOrEqual(1.7);
+      expect(1 / Math.min(...passos)).toBeGreaterThan(1.3);
+    },
+  );
 
   it("cada peça tem um filtro e um id só dela, também entre duas camadas", () => {
     const { vidros } = montar(290, 60);
@@ -298,60 +318,127 @@ describe("a lente na camada", () => {
     expect(capsula).toHaveAttribute("data-lens");
   });
 
-  it("na rolagem rápida sai, e volta aos poucos; devagar, ou num salto só, fica", async () => {
-    const { vidros, lente } = montar(290);
-    const [capsula] = vidros as [HTMLElement];
+  it.each([
+    ["constante, a 1,2 px por ms", () => 19.2],
+    ["cinco empurrões de leitura, a 1,8 px por ms", (quadro: number) => 28.8 * Math.exp(-((quadro * 16) % 900) / 200)],
+    ["voando", () => 60],
+  ])("rolar não mexe na lente: %s", async (_, passo) => {
+    const camada = document.createElement("div");
+    medir(camada, 361);
+    const vidros = [vidroDe(290), vidroDe(60)];
+    camada.append(...vidros);
+    document.body.append(camada);
+    const vigia = vigiarVidro(camada, { aoEncolher: () => undefined, aoSairDoTopo: () => undefined });
     await assentar();
-    const cheia = escala(capsula);
     let y = 0;
-    const rolar = (passo: number, vezes: number) => {
-      for (let i = 0; i < vezes; i += 1) {
-        y += passo;
-        lente.rolou(y);
-        vi.advanceTimersByTime(16);
-      }
-    };
-    rolar(10, 20);
-    expect(escala(capsula), "devagar").toBe(cheia);
-    rolar(3000, 1);
-    rolar(1, 5);
-    expect(escala(capsula), "um salto").toBe(cheia);
-    rolar(60, 12);
-    expect(escala(capsula), "rápida").toBe(0);
-    expect(capsula, "sem força, nem o filtro fica").not.toHaveAttribute("data-lens");
-    const volta = forcas(capsula, 600);
-    expect(volta.at(-1)).toBe(cheia);
-    expect(maiorSalto(volta)).toBeLessThan(cheia / 5);
+    const lidas = Array.from({ length: 280 }, (__, quadro) => {
+      y += passo(quadro);
+      document.documentElement.scrollTop = y;
+      document.dispatchEvent(new Event("scroll"));
+      vi.advanceTimersByTime(16);
+      return vidros.map(escala);
+    });
+    vigia.parar();
+    document.documentElement.scrollTop = 0;
+    expect(lidas.flat().every((forca) => forca === CHEIA)).toBe(true);
   });
 
-  it("em barra larga a camada inteira fica sem lente, e estreita ela vem", async () => {
-    const { vidros } = montar(1200, 68);
-    const [barra] = vidros as [HTMLElement];
+  /** A camada e a cápsula, que muda com ela. */
+  const alargar = (camada: HTMLElement, capsula: HTMLElement, largura: number) => {
+    medir(camada, largura);
+    medir(capsula, largura);
+    tamanhoMudou();
+  };
+  const comLente = (vidros: readonly HTMLElement[]) => vidros.map((vidro) => vidro.hasAttribute("data-lens"));
+
+  it.each([[401], [449], [820]])("girar e voltar, 398 → %i → 398, devolve a lente sem redesenhar", async (largo) => {
+    const { camada, vidros } = montar(398);
+    const [capsula] = vidros as [HTMLElement];
+    alargar(camada, capsula, 398);
     await assentar();
+    expect(comLente(vidros)).toEqual([true]);
+    alargar(camada, capsula, largo);
+    await assentar();
+    expect(comLente(vidros), String(largo)).toEqual([largo <= 448]);
+    const antes = desenhos;
+    alargar(camada, capsula, 398);
+    await assentar();
+    expect(comLente(vidros)).toEqual([true]);
+    expect(desenhos).toBe(antes);
+  });
+
+  it("em camada larga não há lente, nem com a cápsula encolhida", async () => {
+    const { camada, vidros } = montar(500, 60);
+    const [capsula] = vidros as [HTMLElement];
+    medir(camada, 568);
+    tamanhoMudou();
+    await assentar();
+    expect(comLente(vidros), "aberta").toEqual([false, false]);
+    medir(capsula, 68);
+    tamanhoMudou();
+    await assentar();
+    expect(comLente(vidros), "encolhida").toEqual([false, false]);
     expect(desenhos).toBe(0);
-    expect(vidros.map((vidro) => vidro.hasAttribute("data-lens"))).toEqual([false, false]);
-    medir(barra, 398);
-    tamanhoMudou();
+  });
+
+  it("a cápsula e a ação têm a mesma força, quadro a quadro, ao encolher e ao abrir", async () => {
+    const { vidros } = montar(290, 60);
+    const [capsula, acao] = vidros as [HTMLElement, HTMLElement];
     await assentar();
-    expect(vidros.map((vidro) => vidro.hasAttribute("data-lens"))).toEqual([true, true]);
-    medir(barra, 401);
-    tamanhoMudou();
-    await assentar();
-    expect(vidros.map((vidro) => vidro.hasAttribute("data-lens")), "a ação, que não mudou, também apaga").toEqual([false, false]);
+    for (const largura of [68, 290]) {
+      medir(capsula, largura);
+      tamanhoMudou();
+      let menor = CHEIA;
+      const quadro = () => {
+        vi.advanceTimersByTime(16);
+        expect(escala(acao)).toBe(escala(capsula));
+        menor = Math.min(menor, escala(capsula));
+      };
+      for (let i = 0; i < 15; i += 1) quadro();
+      await carregar();
+      for (let i = 0; i < 30; i += 1) quadro();
+      expect(menor).toBe(0);
+      expect(escala(acao)).toBe(CHEIA);
+    }
   });
 
   it("interrompida na saída, volta de onde está", async () => {
-    const { vidros, lente } = montar(290);
+    const { vidros } = montar(290);
     const [capsula] = vidros as [HTMLElement];
     await assentar();
-    const cheia = escala(capsula);
-    for (const y of [0, 100, 200, 300]) {
-      lente.rolou(y);
-      vi.advanceTimersByTime(16);
-    }
+    medir(capsula, 280);
+    tamanhoMudou();
+    vi.advanceTimersByTime(48);
+    medir(capsula, 290);
+    tamanhoMudou();
     const lidas = forcas(capsula, 700);
-    expect(Math.min(...lidas)).toBeLessThan(cheia);
-    expect(maiorSalto(lidas)).toBeLessThan(cheia / 3);
+    expect(lidas.at(-1)).toBe(CHEIA);
+    expect(maiorSalto(lidas)).toBeLessThan(CHEIA / 3);
+  });
+
+  it.each([
+    "(prefers-reduced-motion: reduce)",
+    "(prefers-reduced-transparency: reduce)",
+    "(prefers-contrast: more)",
+    "(forced-colors: active)",
+  ])("%s ligada na carga e desligada depois: a lente vem na hora, e sai se ela volta", async (consulta) => {
+    const { vidros, estado, lente } = montar(290);
+    estado.dispensada = true;
+    lente.conferir();
+    await assentar();
+    expect(comLente(vidros)).toEqual([false]);
+    expect(desenhos).toBe(0);
+    const trocar = async (dispensada: boolean) => {
+      estado.dispensada = dispensada;
+      for (const ouvinte of ouvintes.get(consulta) ?? []) ouvinte();
+      await assentar();
+    };
+    await trocar(false);
+    expect(comLente(vidros)).toEqual([true]);
+    await trocar(true);
+    expect(comLente(vidros)).toEqual([false]);
+    lente.parar();
+    expect([...ouvintes.values()].every((quem) => quem.size === 0), "ouvinte esquecido").toBe(true);
   });
 
   it("sólida ou com menos movimento, não desenha nada; de volta ao vidro, a lente vem", async () => {
@@ -380,7 +467,7 @@ describe("a lente na camada", () => {
     acao.replaceWith(nova);
     lente.conferir();
     expect(daAcao.isConnected).toBe(false);
-    expect(observados).toEqual(new Set([capsula, nova]));
+    expect(observados).toEqual(new Set([camada, capsula, nova]));
     await assentar();
     expect(nova).toHaveAttribute("data-lens");
 

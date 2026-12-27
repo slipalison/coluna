@@ -145,8 +145,8 @@ export const FundoMisto: Story = {
 /**
  * A lente (ADR-034): junto do contorno, o fundo se curva para dentro. Só no
  * Chrome, no Edge e no Android; no Safari e no Firefox o vidro é o mesmo, sem a
- * curva. Role devagar para vê-la, e depressa: ela sai, e volta quando a rolagem
- * para.
+ * curva. Role para ver as faixas entortarem na beira. Ela só sai enquanto a
+ * cápsula encolhe ou abre.
  */
 export const ALente: Story = {
   name: "Cápsula · a lente na beira",

@@ -19,21 +19,23 @@ desenham nada diferente.
    `.co-glass[data-lens]::before`, põe o filtro na frente do mesmo desfoque. O script só escreve `data-lens` no Chromium,
    então no Safari e no Firefox nem o documento muda.
 2. **Só a beira curva.** O mapa tem o tamanho e o canto da peça. Numa faixa de 20 px junto do contorno, cada ponto mostra o
-   fundo de um pouco mais para dentro: 7 px no próprio contorno, caindo com o quadrado da distância até zero. Dali para
-   dentro o mapa é neutro. O desvio fica abaixo de metade da faixa de propósito: a partir daí a curva dobra sobre si, e o
-   fundo aparece espelhado, em manchas soltas na beira e com o texto virando barras. Foi o que se viu com 14 px em 16.
+   fundo de um pouco mais para dentro: 4 px no próprio contorno, caindo com o quadrado da distância até zero. Dali para
+   dentro o mapa é neutro. O que limita o desvio é o texto que passa por baixo: no contorno ele estica
+   `1 / (1 − 2 × desvio ÷ faixa)` vez, que com 4 em 20 dá 1,67. O teto é 1,7. Acima de metade da faixa a curva dobra sobre
+   si, e o fundo aparece espelhado.
    Vale para a cápsula, para a ação ao lado e para a `TaskBar`. A pílula não tem lente: ela é quase opaca.
-   **Camada com peça de mais de 400 px fica sem lente**: o vidro ali é o de antes. O custo do filtro cresce com a largura,
-   e na barra larga tirava quadros da rolagem (os números estão abaixo). As barras de um celular em pé cabem no limite. A
-   regra vale para a camada inteira, porque uma peça com lente ao lado de outra sem ela pareceria defeito.
+   **Camada de mais de 448 px fica sem lente**: o vidro ali é o de antes. O custo do filtro cresce com a largura, e na barra
+   larga tirava quadros da rolagem (os números estão abaixo). O maior celular em pé, de 480 px, cabe no limite. A medida é a
+   da camada, e não a da peça: a barra larga que encolhe continua sem lente.
 3. **A lente vem antes do desfoque.** O filtro do Chromium copia o fundo ponto a ponto, sem suavizar, e a curva sai em
    degraus. Os 2 px de desfoque que o vidro já tem os alisam. O protótipo fazia ao contrário.
-4. **Ela entra e sai pela força, nunca de uma vez.** A força é o atributo `scale` do filtro, de zero ao total. Com ela em
-   zero o quadro é igual, pixel a pixel, ao do vidro sem filtro, e só ali o `data-lens` liga ou desliga.
-   - Na rolagem acima de 1,2 px por ms, sai em 120 ms. Volta em 280 ms, depois de 160 ms sem rolagem rápida. Um salto só,
-     como a tela nova que volta ao topo, não conta.
-   - Enquanto a peça muda de tamanho (a cápsula que encolhe e abre, a letra que cresce), sai do mesmo jeito. As medidas do
-     filtro são frações da peça, e por isso a lente que sai se estica com ela, em vez de ficar para trás.
+4. **Ela entra e sai pela força, nunca de uma vez.** A força é o atributo `scale` do filtro, de zero ao total, e é **uma só
+   para a camada**: a cápsula e a ação entram e saem juntas. Com ela em zero o quadro é igual, pixel a pixel, ao do vidro
+   sem filtro, e só ali o `data-lens` liga ou desliga.
+   - Enquanto uma peça muda de tamanho (a cápsula que encolhe e abre, a letra que cresce, a tela que gira), sai em 120 ms.
+     Volta em 280 ms, depois de 160 ms com a camada parada. As medidas do filtro são frações da peça, e por isso a lente que
+     sai se estica com ela, em vez de ficar para trás.
+   - **A rolagem não mexe nela.** A primeira versão a tirava na rolagem rápida, e ela piscava; está na revisão, abaixo.
 5. **O mapa se refaz só quando o tamanho ou o canto muda**, com a peça parada e a força em zero. Os oito últimos ficam
    guardados: a cápsula vai e volta entre dois tamanhos, e desenhar o mapa a cada ida custava quadros longos.
 6. **O motor se detecta pelo nome.** Procuramos uma prova de capacidade, e não há: `CSS.supports` diz sim nos três
@@ -42,7 +44,8 @@ desenham nada diferente.
    `Chromium/` no agente. O Chrome do iPhone se apresenta como `CriOS`, é WebKit, e fica fora. No dia em que outro motor
    pintar o filtro, muda uma função, `curvaOFundo`.
 7. **Dispensam a lente** os cinco casos do sólido e quem pediu menos movimento: um fundo que se curva ao passar é movimento
-   acrescentado. A folha decide na hora; o script, além disso, nem desenha o mapa.
+   acrescentado. A folha decide na hora; o script, além disso, nem desenha o mapa. Ele escuta as quatro preferências do
+   sistema: desligada uma delas, a lente vem sem esperar a peça mudar de tamanho.
 8. **Cabe na CSP de quem usa** (`style-src 'self'`, `img-src 'self' data:`). O mapa é um PNG em `data:`, sem `blob:`. O
    endereço do filtro vai numa variável pelo CSSOM. Nenhum `<style>` e nenhum atributo `style`.
 9. **O `<svg>` dos filtros mora no `body`, fora da camada**: a guarda de contraste do Basalto conta cada `svg` de dentro da
@@ -55,28 +58,65 @@ desenham nada diferente.
   disso a lente não acende.
 - O filtro com medidas em fração da peça e o com medidas em px dão o mesmo quadro, a 1x, 2x e 3x.
 
+## A revisão, antes de publicar
+
+A primeira versão (faixa 20, desvio 7) passou por uma revisão de UX independente. Os seis achados se reproduziram:
+
+| O que se via | Medida | O que mudou |
+| --- | --- | --- |
+| O texto que cruza o contorno vira meia letra | esticava 3,3 vezes; sobrava 17 % da tinta das letras na beira | desvio 4: 1,67 vez, e sobra 67 % |
+| A lente piscava ao rolar perto de 1,2 px por ms | apagava 4 vezes em 2 s de velocidade constante, e 4 em cinco empurrões de leitura | a rolagem não a tira mais: zero |
+| Girar a tela e voltar a deixava apagada | 393 → 852 → 393: sem lente até a peça mudar de tamanho | o estado é "a camada está parada", conferido a cada mudança |
+| A barra larga ganhava a lente ao encolher | **de 501 px em diante, 1440 px incluído**: aberta sem, encolhida com | decide a largura da camada |
+| A cápsula e a ação se descasavam ao encolher | uma no total com a outra em zero | uma força só |
+| Preferência ligada na carga e desligada depois: a lente não vinha | nos quatro casos | os ouvintes das preferências |
+
+O texto anterior deste ADR dizia que o 1440 px não tinha lente. **Estava errado**: não tinha com a cápsula aberta, e tinha
+com ela encolhida. As linhas de 1440 px medidas naquela versão misturavam os dois estados.
+
+Os desvios comparados, com texto de receita passando na beira, nos dois temas, a 3x:
+
+| Faixa, desvio | estica no contorno | tinta das letras que sobra | a curva se vê? |
+| --- | --- | --- | --- |
+| 20, 7 | 3,33 | 17 % | muito |
+| 20, 5 | 2,00 | 55 % | sim |
+| **20, 4** | **1,67** | **67 %** | **sim** |
+| 20, 3 | 1,43 | 79 % | pouco, na ponta redonda |
+| 14, 3 | 1,75 | 88 % | pouco, e só rente ao fio |
+| 12, 2,5 | 1,71 | 94 % | quase nada na faixa larga de cor; um pouco na risca fina |
+
+Tirar a lente na rolagem também não compensava. Com ela sempre acesa, a rolagem rápida dá os mesmos 60 quadros por segundo
+do vidro sem lente, até com um núcleo só. Entrando e saindo, ela ainda obrigava o compositor a apresentar um quarto a mais
+de quadros (72 contra 58 por segundo). Por isso essa parte saiu inteira, em vez de ganhar uma histerese.
+
 ## O que se mediu
 
-Chromium 153 sem tela e **sem GPU**: tudo pintado pela CPU (SwiftShader), com o compositor por software e com o de GPU
-emulado. Antes e depois intercalados, seis voltas de cada, medianas. Quadros por segundo, antes → depois:
+Chromium 153 sem tela e **sem GPU**: tudo pintado pela CPU (SwiftShader), com o compositor de GPU emulado, a 3x, tela de
+393 px. As versões se intercalam, cinco voltas de cada, medianas. O "antes" entra duas vezes, como duas versões: a distância
+entre as duas é o ruído. Quadros por segundo:
 
-| Tela, CPU, compositor | rolagem lenta | rolagem rápida | cápsula encolhe | troca de aba |
-| --- | --- | --- | --- | --- |
-| 393 px, 4x mais lenta, software | 59,2 → 57,7 | 60 → 60 | 60 → 59,3 | 57,2 → 60 |
-| 393 px, normal, GPU emulada | 57,6 → 56,8 | 60 → 57,9 | 59,3 → 58,6 | 60 → 60 |
-| 393 px, 4x mais lenta, GPU emulada | 48,8 → 46,6 | 60 → 60 | 47,3 → 45,7 | 56,4 → 56,5 |
-| 1440 px, 4x mais lenta, software | 60 → 57,6 | 60 → 60 | 58,5 → 58,6 | 57,2 → 58,1 |
-| 1440 px, normal, GPU emulada | 38,4 → 40 | 60 → 60 | 57,8 → 58,5 | 60 → 60 |
+| Rolagem | CPU | antes | antes, de novo | desvio 7 | agora |
+| --- | --- | --- | --- | --- | --- |
+| lenta, cápsula parada (aberta ou encolhida) | normal, 4x mais lenta, 2 núcleos, 1 núcleo | 60 | 60 | 60 | 60 |
+| rápida | as quatro | 60 | 60 | 60 | 60 |
+| lenta, a cápsula encolhe no caminho | normal | 58,4 | 58,4 | 59,2 | 58,4 |
+| lenta, a cápsula abre no caminho | normal | 59,2 | 57,6 | 58,4 | 57,6 |
+| lenta, a cápsula encolhe no caminho | 4x mais lenta | 52,8 | 51,4 | 48,2 | **49,0** |
+| lenta, a cápsula abre no caminho | 4x mais lenta | 52,6 | 51,1 | 50,1 | **48,0** |
 
-- **No celular a lente custa um pouco.** Na pior linha, a rolagem lenta perde de 1 a 5 quadros por segundo, conforme a
-  bateria, e os quadros longos vão de 12 para 14. O 1440 px não tem lente: a diferença dele é o ruído da medida.
-- **A largura é o que pesa.** Com a lente em qualquer largura, a rolagem lenta em 1440 px caía de 33 para 9 quadros por
-  segundo. Por largura da cápsula, sem → com lente: 222 px, 58 → 51; 412 px, 56 → 48; 572 px, 58 → 38; 1222 px, 58 → 10.
-  Tirar a lente só durante a rolagem não resolveu: com quadros tão longos, ela saía e voltava entre um e outro.
+- **A lente acesa não custa quadro na rolagem.** O que custa é a cápsula mudar de tamanho, com a lente saindo e voltando:
+  com a CPU 4x mais lenta são de 2 a 5 quadros por segundo a menos naquele segundo, acima do ruído de 1,5. O desvio menor
+  não muda isso. Com a CPU normal, a diferença fica dentro do ruído.
+- **A perda que a primeira medida pôs na rolagem lenta era essa.** O gesto dela começava no topo e fazia a cápsula encolher.
+- **A largura é o que pesa.** Medido na primeira versão, com a lente em qualquer largura: em 1440 px a rolagem lenta caía de
+  33 para 9 quadros por segundo. Por largura da cápsula, sem → com lente: 222 px, 58 → 51; 412 px, 56 → 48; 572 px,
+  58 → 38; 1222 px, 58 → 10. Na tela de 480 px, a mais larga com lente, a rolagem fica em 60 com a CPU 4x mais lenta.
 - **Contraste**, pixel a pixel, nos dois temas, com a letra a 100 % e a 200 %: o pior rótulo tem 4,96:1 e o pior ícone
-  4,57:1, antes e depois. Nada abaixo do piso.
-- **O miolo não anda.** A mais de 20 px do contorno, a maior diferença é de 1 em 255; fora da peça, zero. Na beira, até 107.
-- **No WebKit e na barra larga**, a captura de antes e a de depois são iguais.
+  4,61:1, antes e depois. Nada abaixo
+  do piso.
+- **O miolo não anda.** A mais de 20 px do contorno, a captura é igual, pixel a pixel; fora da peça também. Na beira, a
+  maior diferença é de 80 em 255 (era 103 com desvio 7).
+- **No WebKit e na tela de 1440 px**, a captura de antes e a de depois são iguais.
 
 ## Consequências
 
@@ -93,8 +133,8 @@ navegadores, a entrada e a saída sem salto, o mapa refeito só quando a forma m
 
 ## O que não cobre
 
-- **Um aparelho de verdade.** Não havia GPU nem telefone na medição. Num aparelho o filtro roda na GPU, e o custo pode ser menor ou maior que o
-  da tabela. Falta rolar a tela num Android modesto.
+- **Um aparelho de verdade.** Não havia GPU nem telefone na medição. Num aparelho o filtro roda na GPU, e o custo pode ser
+  menor ou maior que o da tabela. Falta rolar a tela num Android modesto.
 - **O iPhone.** O WebKit só aplica esse filtro ao próprio conteúdo de um elemento, e não ao que está atrás dele. Curvar o
   fundo ali pede uma cópia viva da página por baixo da barra, que o protótipo ensaiou. Ela ficou fora da biblioteca até ser
   testada num iPhone.

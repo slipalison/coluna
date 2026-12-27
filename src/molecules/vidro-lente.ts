@@ -18,22 +18,28 @@ const FAIXA = 20;
  * abaixo de metade da faixa: a partir daí a curva dobraria sobre si, e o fundo
  * apareceria espelhado, em manchas soltas na beira (ADR-034).
  */
-const DESVIO = 7;
+const DESVIO = 4;
 
-/** Acima disto, em px por ms, o fundo passa voando: a lente sai, e alivia o quadro. */
-const ROLAGEM_RAPIDA = 1.2;
 /**
- * Acima desta largura, em px, não há lente: o custo dela cresce com a peça, e na
- * barra larga tira quadros da rolagem (medido, ADR-034). As barras de um celular
- * em pé cabem aqui. Vale para a camada inteira: uma peça com lente ao lado de
- * outra sem ela pareceria defeito.
+ * Acima desta largura da CAMADA, em px, não há lente: o custo dela cresce com a
+ * peça, e na barra larga tira quadros da rolagem (medido, ADR-034). O maior
+ * celular em pé, de 480px, cabe aqui. É a da camada, e não a da peça: a barra
+ * larga que encolhe continua sendo uma barra larga.
  */
-const LARGA = 400;
-/** Quanto a peça espera parada para a lente voltar, em ms. Mais que a saída, para o mapa só trocar com a força em zero. */
+const LARGA = 448;
+/** Quanto a camada espera parada para a lente voltar, em ms. Mais que a saída, para o mapa só trocar com a força em zero. */
 const REPOUSO = 160;
 /** A saída e a volta, em ms. */
 const SAIDA = 120;
 const VOLTA = 280;
+
+/** As preferências do sistema que dispensam a lente. Quem diz se dispensam é a folha; aqui só se sabe quando perguntar de novo. */
+const PREFERENCIAS = [
+  "(prefers-reduced-motion: reduce)",
+  "(prefers-reduced-transparency: reduce)",
+  "(prefers-contrast: more)",
+  "(forced-colors: active)",
+];
 
 /** O tamanho e o canto de uma peça de vidro, em px. */
 export interface Forma {
@@ -151,8 +157,8 @@ class Peca {
   private feita = "";
   /** O mapa está decodificado: antes disso, o filtro deslocaria a peça inteira. */
   private pronta = false;
-  parada = false;
-  private forca = 0;
+  /** O mapa está a caminho. */
+  carregando = false;
 
   constructor(
     readonly vidro: HTMLElement,
@@ -191,40 +197,34 @@ class Peca {
   refazer(): void {
     const forma = this.forma();
     const feita = Object.values(forma).join(" ");
-    if (feita === this.feita || forma.raio < 1) return;
-    const imagem = this.mapaDe(forma);
-    if (imagem === null) return;
-    this.pronta = false;
+    if (feita === this.feita) return;
     this.feita = feita;
+    this.pronta = false;
+    const imagem = forma.raio < 1 ? null : this.mapaDe(forma);
+    this.carregando = imagem !== null;
+    // Sem o mapa esta peça não tem lente, e o vidro dela fica como é.
+    if (imagem === null) return;
     this.mapa.setAttribute("href", imagem);
+    const chegou = (pronta: boolean) => {
+      if (this.feita !== feita) return;
+      this.pronta = pronta;
+      this.carregando = false;
+      this.aoCarregar();
+    };
     // O `feImage` do Chromium não avisa quando carrega (medido, ADR-034). Quem
     // avisa é uma imagem com o mesmo endereço, que os dois buscam no mesmo lugar.
     const espelho = new Image();
     espelho.src = imagem;
     espelho.decode().then(
-      () => {
-        if (this.feita !== feita) return;
-        this.pronta = true;
-        this.aoCarregar();
-      },
-      // Sem o mapa não há lente, e o vidro fica como é.
-      () => undefined,
+      () => chegou(true),
+      () => chegou(false),
     );
   }
 
-  apagada(): boolean {
-    return this.forca === 0;
-  }
-
-  /** Anda a força por `ms`, e diz se ainda falta. */
-  andar(ms: number, sai: boolean): boolean {
-    const alvo = this.pronta && this.parada && !sai ? 1 : 0;
-    if (this.forca === alvo) return false;
-    this.forca = alvo === 1 ? Math.min(this.forca + ms / VOLTA, 1) : Math.max(this.forca - ms / SAIDA, 0);
-    const suave = this.forca * this.forca * (3 - 2 * this.forca);
+  curvar(forca: number): void {
+    const suave = forca * forca * (3 - 2 * forca);
     this.curva.setAttribute("scale", (2 * DESVIO * suave).toFixed(2));
-    this.vidro.toggleAttribute("data-lens", this.forca > 0);
-    return this.forca !== alvo;
+    this.vidro.toggleAttribute("data-lens", this.pronta && forca > 0);
   }
 
   soltar(): void {
@@ -237,12 +237,10 @@ class Peca {
 export interface Lente {
   /** O que há na camada, ou a forma de uma peça, pode ter mudado. */
   conferir: () => void;
-  /** A tela rolou até `y`. */
-  rolou: (y: number) => void;
   parar: () => void;
 }
 
-const NENHUMA: Lente = { conferir: () => undefined, rolou: () => undefined, parar: () => undefined };
+const NENHUMA: Lente = { conferir: () => undefined, parar: () => undefined };
 
 /** Põe a lente nas peças de vidro da camada. `dispensada` diz se, agora, ela não deve existir. */
 export function porLente(camada: HTMLElement, dispensada: () => boolean): Lente {
@@ -253,45 +251,44 @@ export function porLente(camada: HTMLElement, dispensada: () => boolean): Lente 
   document.body.append(oficina);
   const pecas = new Map<Element, Peca>();
   const mapaDe = guardarMapas();
-  let rapida = false;
+  /** Uma força só para a camada: a cápsula e a ação entram e saem juntas. */
+  let forca = 0;
+  /** A camada está parada e pode ter lente. */
+  let assentada = false;
   let quadro = 0;
   let antes = 0;
   let repouso: ReturnType<typeof setTimeout> | undefined;
-  let freada: ReturnType<typeof setTimeout> | undefined;
 
   const passo = (agora: number) => {
     // Um quadro perdido não vira um salto da lente: o passo tem teto. E tem piso:
     // o quadro pode ter começado antes de alguém o pedir.
     const ms = Math.min(Math.max(agora - antes, 0), 34);
     antes = agora;
-    const faltam = [...pecas.values()].filter((peca) => peca.andar(ms, rapida));
-    quadro = faltam.length > 0 ? requestAnimationFrame(passo) : 0;
+    const alvo = assentada && [...pecas.values()].every((peca) => !peca.carregando) ? 1 : 0;
+    if (forca !== alvo) {
+      forca = alvo === 1 ? Math.min(forca + ms / VOLTA, 1) : Math.max(forca - ms / SAIDA, 0);
+      for (const peca of pecas.values()) peca.curvar(forca);
+    }
+    quadro = forca === alvo ? 0 : requestAnimationFrame(passo);
   };
   const andar = () => {
     if (quadro !== 0) return;
     antes = performance.now();
     quadro = requestAnimationFrame(passo);
   };
+  const podeTer = () => camada.offsetWidth <= LARGA && !dispensada();
+  const emDia = () => [...pecas.values()].every((peca) => peca.emDia());
 
   /** A camada parou: os mapas que mudaram se refazem, e a lente volta. */
   const assentar = () => {
-    repouso = undefined;
-    if (dispensada()) return;
-    // A peça que não mudou de tamanho (a ação ao lado) também apaga.
-    if ([...pecas.values()].some(({ vidro }) => vidro.offsetWidth > LARGA)) {
-      for (const peca of pecas.values()) peca.parada = false;
-      andar();
-      return;
-    }
+    if (!podeTer()) return;
     // Numa máquina lenta a saída pode não ter acabado: o mapa espera por ela.
-    if ([...pecas.values()].some((peca) => !peca.emDia() && !peca.apagada())) {
+    if (forca > 0 && !emDia()) {
       esperar();
       return;
     }
-    for (const peca of pecas.values()) {
-      peca.refazer();
-      peca.parada = true;
-    }
+    for (const peca of pecas.values()) peca.refazer();
+    assentada = true;
     andar();
   };
   const esperar = () => {
@@ -314,40 +311,24 @@ export function porLente(camada: HTMLElement, dispensada: () => boolean): Lente 
       pecas.set(vidro, peca);
       tamanho.observe(vidro);
     }
-    const mudaram = [...pecas.values()].filter((peca) => !peca.emDia());
-    for (const peca of mudaram) peca.parada = false;
-    if (mudaram.length > 0) andar();
-    // Também sem mudança: a peça que foi e voltou ao mesmo tamanho espera o repouso.
-    if (mudaram.length > 0 || repouso !== undefined) esperar();
+    // A forma primeiro: enquanto a peça anima, a preferência não é relida a cada quadro.
+    if (assentada && emDia() && podeTer()) return;
+    assentada = false;
+    andar();
+    esperar();
   };
   const tamanho = new ResizeObserver(conferir);
-
-  let ultima = { y: 0, quando: Number.NEGATIVE_INFINITY };
-  let seguidas = 0;
-  const rolou = (y: number) => {
-    const quando = performance.now();
-    const velocidade = Math.abs(y - ultima.y) / Math.max(quando - ultima.quando, 1);
-    ultima = { y, quando };
-    seguidas = velocidade > ROLAGEM_RAPIDA ? seguidas + 1 : 0;
-    // Um salto só (a tela nova que volta ao topo) não é rolagem.
-    if (seguidas < 2) return;
-    rapida = true;
-    andar();
-    clearTimeout(freada);
-    freada = setTimeout(() => {
-      rapida = false;
-      andar();
-    }, REPOUSO);
-  };
+  tamanho.observe(camada);
+  const preferencias = PREFERENCIAS.map((consulta) => window.matchMedia(consulta));
+  for (const preferencia of preferencias) preferencia.addEventListener("change", conferir);
 
   return {
     conferir,
-    rolou,
     parar: () => {
       tamanho.disconnect();
+      for (const preferencia of preferencias) preferencia.removeEventListener("change", conferir);
       cancelAnimationFrame(quadro);
       clearTimeout(repouso);
-      clearTimeout(freada);
       for (const peca of pecas.values()) peca.soltar();
       pecas.clear();
       oficina.remove();
