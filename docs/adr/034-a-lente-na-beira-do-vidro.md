@@ -19,8 +19,8 @@ desenham nada diferente.
    `.co-glass[data-lens]::before`, põe o filtro na frente do mesmo desfoque. O script só escreve `data-lens` no Chromium,
    então no Safari e no Firefox nem o documento muda.
 2. **Só a beira curva.** O mapa tem o tamanho e o canto da peça. Numa faixa de 20 px junto do contorno, cada ponto mostra o
-   fundo de um pouco mais para dentro: 4 px no próprio contorno, caindo com o quadrado da distância até zero. Dali para
-   dentro o mapa é neutro. O que limita o desvio é o texto que passa por baixo: no contorno ele estica
+   fundo de um pouco mais para dentro: até 4 px perto do contorno, caindo com o quadrado da distância até zero. Dali para
+   dentro o mapa é neutro. No próprio fio do contorno também: o desvio sobe de zero a inteiro entre 0,5 e 2 px dele. O que limita o desvio é o texto que passa por baixo: no contorno ele estica
    `1 / (1 − 2 × desvio ÷ faixa)` vez, que com 4 em 20 dá 1,67. O teto é 1,7. Acima de metade da faixa a curva dobra sobre
    si, e o fundo aparece espelhado.
    Vale para a cápsula, para a ação ao lado e para a `TaskBar`. A pílula não tem lente: ela é quase opaca.
@@ -33,9 +33,10 @@ desenham nada diferente.
    para a camada**: a cápsula e a ação entram e saem juntas. Com ela em zero o quadro é igual, pixel a pixel, ao do vidro
    sem filtro, e só ali o `data-lens` liga ou desliga.
    - Enquanto uma peça muda de tamanho (a cápsula que encolhe e abre, a letra que cresce, a tela que gira), sai em 120 ms.
-     Volta em 280 ms, depois de 160 ms com a camada parada. As medidas do filtro são frações da peça, e por isso a lente que
+     Volta em 280 ms, depois de 160 ms com a camada **e a página** paradas. As medidas do filtro são frações da peça, e por isso a lente que
      sai se estica com ela, em vez de ficar para trás.
-   - **A rolagem não mexe nela.** A primeira versão a tirava na rolagem rápida, e ela piscava; está na revisão, abaixo.
+   - **A rolagem não mexe na lente acesa.** A primeira versão a tirava na rolagem rápida, e ela piscava; está na revisão,
+     abaixo. A que saiu porque a cápsula mudou de tamanho é que espera a rolagem acabar para voltar.
 5. **O mapa se refaz só quando o tamanho ou o canto muda**, com a peça parada e a força em zero. Os oito últimos ficam
    guardados: a cápsula vai e volta entre dois tamanhos, e desenhar o mapa a cada ida custava quadros longos.
 6. **O motor se detecta pelo nome.** Procuramos uma prova de capacidade, e não há: `CSS.supports` diz sim nos três
@@ -89,33 +90,44 @@ Tirar a lente na rolagem também não compensava. Com ela sempre acesa, a rolage
 do vidro sem lente, até com um núcleo só. Entrando e saindo, ela ainda obrigava o compositor a apresentar um quarto a mais
 de quadros (72 contra 58 por segundo). Por isso essa parte saiu inteira, em vez de ganhar uma histerese.
 
+### A segunda volta
+
+- **O contorno saía pontilhado** na ponta redonda, sobre risca fina de preto e branco. O pixel do recorte é meio peça e meio
+  página, e misturava um fundo que vinha de 4 px para dentro: até 77 em 255 de diferença para o vidro sem lente. Com o
+  desvio em zero no fio e inteiro a 2 px, cai para 24 (de 67 para 24 a 2x), sem linha nem halo novo, e o texto na beira fica
+  igual (68 % da tinta, contra 67 %). O que sobra é um cotovelo de 1,5 px na faixa de cor, junto do fio, que só se acha
+  com a imagem ampliada. Zerar só o primeiro pixel deixava 29; subir em 3 px deixava os mesmos 24, com o cotovelo maior.
+- **A volta da lente durante a rolagem custava quadros** com a CPU 4x mais lenta. Agora ela espera a página parar, e entra
+  sem perder nenhum (60 por segundo). Sair em quatro degraus, em vez de um valor por quadro, não ganhou nada; não sair, e
+  trocar o mapa no fim, também não.
+
 ## O que se mediu
 
 Chromium 153 sem tela e **sem GPU**: tudo pintado pela CPU (SwiftShader), com o compositor de GPU emulado, a 3x, tela de
-393 px. As versões se intercalam, cinco voltas de cada, medianas. O "antes" entra duas vezes, como duas versões: a distância
-entre as duas é o ruído. Quadros por segundo:
+393 px. As versões se intercalam, medianas. O "antes" entra duas vezes, como duas versões: a distância entre as duas é o
+ruído, de até 1,6. Quadros por segundo:
 
-| Rolagem | CPU | antes | antes, de novo | desvio 7 | agora |
+| Rolagem | CPU | antes | antes, de novo | 1ª revisão | agora |
 | --- | --- | --- | --- | --- | --- |
-| lenta, cápsula parada (aberta ou encolhida) | normal, 4x mais lenta, 2 núcleos, 1 núcleo | 60 | 60 | 60 | 60 |
-| rápida | as quatro | 60 | 60 | 60 | 60 |
-| lenta, a cápsula encolhe no caminho | normal | 58,4 | 58,4 | 59,2 | 58,4 |
-| lenta, a cápsula abre no caminho | normal | 59,2 | 57,6 | 58,4 | 57,6 |
-| lenta, a cápsula encolhe no caminho | 4x mais lenta | 52,8 | 51,4 | 48,2 | **49,0** |
-| lenta, a cápsula abre no caminho | 4x mais lenta | 52,6 | 51,1 | 50,1 | **48,0** |
+| lenta, cápsula parada (aberta ou encolhida) | normal, 4x mais lenta, 2 núcleos, 1 núcleo | 60 | 60 | 60 | não refeita |
+| rápida | as quatro | 60 | 60 | 60 | não refeita |
+| lenta, a cápsula encolhe no caminho (4 voltas) | normal | 59,6 | 59,2 | 57,7 | 59,2 |
+| lenta, a cápsula abre no caminho (4 voltas) | normal | 59,2 | 57,6 | 58,4 | 58,4 |
+| lenta, a cápsula encolhe no caminho (14 voltas) | 4x mais lenta | 52,8 | 52,9 | 52,5 | **52,8** |
+| lenta, a cápsula abre no caminho (14 voltas) | 4x mais lenta | 53,0 | 53,5 | 51,5 | **52,3** |
 
-- **A lente acesa não custa quadro na rolagem.** O que custa é a cápsula mudar de tamanho, com a lente saindo e voltando:
-  com a CPU 4x mais lenta são de 2 a 5 quadros por segundo a menos naquele segundo, acima do ruído de 1,5. O desvio menor
-  não muda isso. Com a CPU normal, a diferença fica dentro do ruído.
-- **A perda que a primeira medida pôs na rolagem lenta era essa.** O gesto dela começava no topo e fazia a cápsula encolher.
+- **A lente acesa não custa quadro na rolagem**, e isso não mudou: nada roda por quadro com ela parada. Por isso as duas
+  primeiras linhas não foram refeitas.
+- **Com a cápsula mudando de tamanho, a diferença fica no ruído.** Uma volta varia de 45 a 58 quadros por segundo com a CPU
+  4x mais lenta, e por isso são 14, de duas rodadas (a primeira ainda sem o conserto do contorno, que só muda o mapa). As
+  duas não concordam na abertura da cápsula: 53,5 contra 53,0 na primeira, e 51,2 contra 53,5 na segunda.
 - **A largura é o que pesa.** Medido na primeira versão, com a lente em qualquer largura: em 1440 px a rolagem lenta caía de
   33 para 9 quadros por segundo. Por largura da cápsula, sem → com lente: 222 px, 58 → 51; 412 px, 56 → 48; 572 px,
   58 → 38; 1222 px, 58 → 10. Na tela de 480 px, a mais larga com lente, a rolagem fica em 60 com a CPU 4x mais lenta.
 - **Contraste**, pixel a pixel, nos dois temas, com a letra a 100 % e a 200 %: o pior rótulo tem 4,96:1 e o pior ícone
-  4,61:1, antes e depois. Nada abaixo
-  do piso.
+  4,61:1, antes e depois. Nada abaixo do piso.
 - **O miolo não anda.** A mais de 20 px do contorno, a captura é igual, pixel a pixel; fora da peça também. Na beira, a
-  maior diferença é de 80 em 255 (era 103 com desvio 7).
+  maior diferença é de 60 em 255 (era 103 com desvio 7).
 - **No WebKit e na tela de 1440 px**, a captura de antes e a de depois são iguais.
 
 ## Consequências

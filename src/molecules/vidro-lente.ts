@@ -19,6 +19,12 @@ const FAIXA = 20;
  * apareceria espelhado, em manchas soltas na beira (ADR-034).
  */
 const DESVIO = 4;
+/**
+ * O desvio some no próprio fio do contorno, e está inteiro a esta distância, em
+ * px. Sem isso, o pixel do recorte, que é meio peça e meio página, mistura um
+ * fundo que veio de longe, e o contorno sai pontilhado (medido, ADR-034).
+ */
+const FIO = 2;
 
 /**
  * Acima desta largura da CAMADA, em px, não há lente: o custo dela cresce com a
@@ -27,7 +33,7 @@ const DESVIO = 4;
  * larga que encolhe continua sendo uma barra larga.
  */
 const LARGA = 448;
-/** Quanto a camada espera parada para a lente voltar, em ms. Mais que a saída, para o mapa só trocar com a força em zero. */
+/** Quanto a camada e a rolagem ficam paradas até a lente voltar, em ms. Mais que a saída, para o mapa só trocar com a força em zero. */
 const REPOUSO = 160;
 /** A saída e a volta, em ms. */
 const SAIDA = 120;
@@ -84,6 +90,9 @@ function ateOContorno(x: number, y: number, { largura, altura, raio }: Forma) {
 /** Quanto a lente curva, de 0 (fim da faixa) a 1 (contorno). Começa sem quina: o quadrado tem inclinação zero no fim da faixa. */
 const perfil = (t: number) => t * t;
 
+/** Zero no pixel de fora, inteiro a `FIO` px do contorno. */
+const doFio = (dentro: number) => Math.min(Math.max((dentro - 0.5) / (FIO - 0.5), 0), 1);
+
 /**
  * O mapa, um pixel por px da peça, em RGBA: o vermelho é o desvio em x e o
  * verde, em y, com 128 parado.
@@ -97,7 +106,7 @@ export function desenharMapa(forma: Forma): Uint8ClampedArray<ArrayBuffer> {
     const { dentro, nx, ny } = ateOContorno((i % largura) + 0.5, Math.floor(i / largura) + 0.5, forma);
     if (dentro >= faixa) continue;
     // Faixa mais estreita, desvio menor na mesma conta: a curva também não dobra ali.
-    const quanto = (faixa / FAIXA) * perfil(Math.min(1 - dentro / faixa, 1));
+    const quanto = (faixa / FAIXA) * perfil(1 - dentro / faixa) * doFio(dentro);
     pontos[i * 4] = 128 - 127 * nx * quanto;
     pontos[i * 4 + 1] = 128 - 127 * ny * quanto;
   }
@@ -237,10 +246,12 @@ class Peca {
 export interface Lente {
   /** O que há na camada, ou a forma de uma peça, pode ter mudado. */
   conferir: () => void;
+  /** A página rolou. */
+  rolou: () => void;
   parar: () => void;
 }
 
-const NENHUMA: Lente = { conferir: () => undefined, parar: () => undefined };
+const NENHUMA: Lente = { conferir: () => undefined, rolou: () => undefined, parar: () => undefined };
 
 /** Põe a lente nas peças de vidro da camada. `dispensada` diz se, agora, ela não deve existir. */
 export function porLente(camada: HTMLElement, dispensada: () => boolean): Lente {
@@ -279,7 +290,7 @@ export function porLente(camada: HTMLElement, dispensada: () => boolean): Lente 
   const podeTer = () => camada.offsetWidth <= LARGA && !dispensada();
   const emDia = () => [...pecas.values()].every((peca) => peca.emDia());
 
-  /** A camada parou: os mapas que mudaram se refazem, e a lente volta. */
+  /** A camada e a página pararam: os mapas que mudaram se refazem, e a lente volta. */
   const assentar = () => {
     if (!podeTer()) return;
     // Numa máquina lenta a saída pode não ter acabado: o mapa espera por ela.
@@ -324,6 +335,12 @@ export function porLente(camada: HTMLElement, dispensada: () => boolean): Lente 
 
   return {
     conferir,
+    // A lente acesa não custa quadro, e a rolagem não a toca. A que saiu, porque
+    // a cápsula mudou de tamanho, só volta com a página parada: entrar durante a
+    // rolagem perdia quadros (medido, ADR-034).
+    rolou: () => {
+      if (!assentada) esperar();
+    },
     parar: () => {
       tamanho.disconnect();
       for (const preferencia of preferencias) preferencia.removeEventListener("change", conferir);

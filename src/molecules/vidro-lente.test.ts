@@ -29,19 +29,33 @@ describe("o mapa da lente", () => {
   });
 
   it("na beira o fundo vem de dentro, no rumo do contorno: em cima, embaixo, nas pontas e na curva", () => {
-    const [cimaX, cimaY] = desvio(mapa, capsula, 145, 0) as [number, number];
+    const [cimaX, cimaY] = desvio(mapa, capsula, 145, 2) as [number, number];
     expect(cimaX).toBe(0);
-    expect(cimaY).toBeGreaterThan(100);
-    expect(desvio(mapa, capsula, 145, 59)[1]).toBeLessThan(-100);
-    expect(desvio(mapa, capsula, 0, 30)[0]).toBeGreaterThan(100);
-    expect(desvio(mapa, capsula, 289, 30)[0]).toBeLessThan(-100);
-    const [curvaX, curvaY] = desvio(mapa, capsula, 9, 9) as [number, number];
+    expect(cimaY).toBeGreaterThan(90);
+    expect(desvio(mapa, capsula, 145, 57)[1]).toBeLessThan(-90);
+    expect(desvio(mapa, capsula, 2, 30)[0]).toBeGreaterThan(90);
+    expect(desvio(mapa, capsula, 287, 30)[0]).toBeLessThan(-90);
+    const [curvaX, curvaY] = desvio(mapa, capsula, 10, 10) as [number, number];
     expect(curvaX).toBeGreaterThan(60);
     expect(Math.abs(curvaX - curvaY)).toBeLessThanOrEqual(1);
   });
 
-  it("começa sem quina e só cresce até o contorno", () => {
-    const desce = Array.from({ length: 21 }, (_, i) => desvio(mapa, capsula, 145, 20 - i)[1] ?? 0);
+  it("no pixel do recorte, e fora dele, o fundo não anda: é o que deixava o contorno pontilhado", () => {
+    let vistos = 0;
+    for (let y = 0; y < 60; y += 1) {
+      for (let x = 0; x < 290; x += 1) {
+        const ate = Math.hypot(Math.max(30 - (x + 0.5), x + 0.5 - 260, 0), y + 0.5 - 30);
+        const dentro = Math.min(30 - ate, 30 - Math.abs(y + 0.5 - 30));
+        if (dentro > 0.5) continue;
+        vistos += 1;
+        expect(desvio(mapa, capsula, x, y), `${x},${y}`).toEqual([0, 0]);
+      }
+    }
+    expect(vistos).toBeGreaterThan(400);
+  });
+
+  it("começa sem quina e só cresce até 2 px do contorno", () => {
+    const desce = Array.from({ length: 19 }, (_, i) => desvio(mapa, capsula, 145, 20 - i)[1] ?? 0);
     expect(desce.slice(0, 2).every((d) => d <= 1), String(desce)).toBe(true);
     expect(desce.every((d, i) => i === 0 || d >= (desce[i - 1] ?? 0)), String(desce)).toBe(true);
   });
@@ -49,7 +63,7 @@ describe("o mapa da lente", () => {
   it("com o canto menor que a faixa, a faixa cabe nele", () => {
     const barra: Forma = { largura: 60, altura: 40, raio: 6 };
     expect(desvio(desenharMapa(barra), barra, 30, 7)).toEqual([0, 0]);
-    expect(desvio(desenharMapa(barra), barra, 30, 0)[1]).toBeGreaterThan(20);
+    expect(desvio(desenharMapa(barra), barra, 30, 2)[1]).toBeGreaterThan(10);
   });
 });
 
@@ -237,7 +251,7 @@ describe("a lente na camada", () => {
       const passos = deOnde.slice(1).map((y, i) => y - (deOnde[i] ?? 0));
       expect(Math.min(...passos), "dobra").toBeGreaterThan(0);
       expect(1 / Math.min(...passos), String(passos)).toBeLessThanOrEqual(1.7);
-      expect(1 / Math.min(...passos)).toBeGreaterThan(1.3);
+      expect(1 / Math.min(...passos)).toBeGreaterThan(1.2);
     },
   );
 
@@ -341,6 +355,32 @@ describe("a lente na camada", () => {
     vigia.parar();
     document.documentElement.scrollTop = 0;
     expect(lidas.flat().every((forca) => forca === CHEIA)).toBe(true);
+  });
+
+  it("a cápsula que encolhe durante a rolagem só recebe a lente de volta com a página parada", async () => {
+    const camada = document.createElement("div");
+    medir(camada, 361);
+    const capsula = vidroDe(290);
+    camada.append(capsula);
+    document.body.append(camada);
+    const vigia = vigiarVidro(camada, { aoEncolher: () => undefined, aoSairDoTopo: () => undefined });
+    await assentar();
+    medir(capsula, 68);
+    tamanhoMudou();
+    const rolando: number[] = [];
+    for (let quadro = 0; quadro < 80; quadro += 1) {
+      document.documentElement.scrollTop = quadro * 10;
+      document.dispatchEvent(new Event("scroll"));
+      vi.advanceTimersByTime(16);
+      await carregar();
+      rolando.push(escala(capsula));
+    }
+    // Saiu, e nenhum quadro da rolagem a mexeu de novo.
+    expect(rolando.slice(10).every((forca) => forca === 0), String(rolando)).toBe(true);
+    await assentar();
+    expect(escala(capsula)).toBe(CHEIA);
+    vigia.parar();
+    document.documentElement.scrollTop = 0;
   });
 
   /** A camada e a cápsula, que muda com ela. */

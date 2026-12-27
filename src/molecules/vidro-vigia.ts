@@ -213,6 +213,7 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
     const y = quem.scrollTop;
     if (quem !== antes) rolagem = { ...rolagem, y };
     antes = quem;
+    lente.rolou();
     avisos.aoSairDoTopo(y > 2);
     const fim = quem.scrollHeight - quem.clientHeight;
     const puxada = aoEncurtar(rolagem, fim);
