@@ -768,6 +768,22 @@ describe("a guarda da CSP, no texto", () => {
     ]);
   });
 
+  it("o nome do espaço do SVG não é endereço; qualquer coisa a mais nele é (ADR-034)", () => {
+    const pacote = mkdtempSync(join(iscas, "svg-"));
+    writeFileSync(
+      join(pacote, "coluna.js"),
+      [
+        'const a="http://www.w3.org/2000/svg";',
+        'const b="http://www.w3.org/2000/svg/filtro.svg";',
+        "const c='http://www.w3.org/2000/svg?x';",
+        'const d="http://www.w3.org/2000/svg",e="https://exemplo.com";',
+      ].join("\n"),
+    );
+    const { codigo, saida } = varrer(pacote);
+    expect(codigo).toBe(1);
+    expect(saida.match(/coluna\.js:\d+/g)).toEqual(["coluna.js:2", "coluna.js:3", "coluna.js:4"]);
+  });
+
   it("o build varre o pacote: o npm run build chama a varredura sobre dist/", async () => {
     const pacote = (await import("../package.json")).default as { scripts: Record<string, string> };
     expect(pacote.scripts["build"]).toMatch(/node scripts\/varrer-csp\.mjs dist$/);

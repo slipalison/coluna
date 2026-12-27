@@ -3,6 +3,7 @@
 **Data:** 2026-12-22
 **Status:** aceito
 **Cartão:** [slipalison/basalto#210](https://github.com/slipalison/basalto/issues/210), parte (b)
+**Emendado por:** o [ADR-034](034-a-lente-na-beira-do-vidro.md), que curva o fundo na beira do vidro, só no Chromium
 
 ## Contexto
 

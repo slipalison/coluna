@@ -5267,6 +5267,27 @@ fieldset.co-nav-list {
   box-shadow: var(--co-glass-solid-shadow, var(--co-glass-shade));
 }
 
+/*
+ * A lente (ADR-034), só no Chromium: numa faixa junto do contorno o fundo se
+ * curva. Ela vem ANTES do desfoque: o filtro copia o fundo ponto a ponto, sem
+ * suavizar, e é o desfoque que alisa os degraus da curva. O script põe
+ * `data-lens` só enquanto ela tem força; sem ele, vale a regra de cima, que é o
+ * vidro inteiro no Safari e no Firefox. O sólido e quem pediu menos movimento a
+ * dispensam aqui também, para a troca da preferência valer na hora.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .co-glass[data-lens]::before {
+    backdrop-filter: var(--co-glass-solid-filter, var(--co-glass-lens,) var(--co-glass-filter));
+  }
+}
+
+/* A oficina dos filtros: não se vê, e não pode ser `display: none`. */
+.co-glass-lens {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
 /* O fio especular de 1px: a máscara deixa só a borda do degradê. O `#000` dela
  * não é cor que chega à tela, só alfa. */
 .co-glass::after {

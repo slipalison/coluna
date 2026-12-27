@@ -4,7 +4,9 @@
  * o fim nas mãos do `GlassLayer`. Só escreve atributo `data-*` e, no `:root`,
  * a altura medida pelo CSSOM — nunca um estilo injetado.
  */
+import { movimentoReduzido } from "./movimento";
 import { assentarCapsula } from "./vidro-capsula";
+import { porLente } from "./vidro-lente";
 
 /** A altura da camada em repouso (`--co-glass-height`, na folha), em px. */
 const ALTURA_DE_REPOUSO = 60;
@@ -143,8 +145,11 @@ function medir(camada: HTMLElement) {
  *
  * A CAMADA muda de tamanho pelo próprio arranjo, e a resposta espera o quadro
  * seguinte.
+ *
+ * `aoArrumar` avisa a lente: o canto da peça muda com a letra, e às vezes sem o
+ * tamanho dela mudar.
  */
-function observarTamanho(camada: HTMLElement): { observar: () => void; parar: () => void } {
+function observarTamanho(camada: HTMLElement, aoArrumar: () => void): { observar: () => void; parar: () => void } {
   if (typeof ResizeObserver === "undefined") return { observar: () => undefined, parar: () => undefined };
   let quadro = 0;
   let volta = 0;
@@ -155,6 +160,7 @@ function observarTamanho(camada: HTMLElement): { observar: () => void; parar: ()
   const daLetra = new ResizeObserver(() => {
     daCamada.unobserve(camada);
     arrumar(camada);
+    aoArrumar();
     cancelAnimationFrame(volta);
     volta = requestAnimationFrame(() => {
       reservar(camada);
@@ -199,6 +205,7 @@ export interface Vigia {
 export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
   let rolagem: Rolagem = { y: document.scrollingElement?.scrollTop ?? 0, encolhida: false };
   let antes: Element | null = document.scrollingElement;
+  const lente = porLente(camada, () => camadaSolida(camada) || movimentoReduzido());
 
   const rolou = (evento: Event) => {
     const quem = quemRolou(evento.target, camada);
@@ -206,6 +213,7 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
     const y = quem.scrollTop;
     if (quem !== antes) rolagem = { ...rolagem, y };
     antes = quem;
+    lente.rolou(y);
     avisos.aoSairDoTopo(y > 2);
     const fim = quem.scrollHeight - quem.clientHeight;
     const puxada = aoEncurtar(rolagem, fim);
@@ -225,20 +233,23 @@ export function vigiarVidro(camada: HTMLElement, avisos: Avisos): Vigia {
     arrumar(camada);
   };
   window.addEventListener("resize", redimensionou);
-  const tamanho = observarTamanho(camada);
+  const tamanho = observarTamanho(camada, lente.conferir);
 
   medir(camada);
+  lente.conferir();
 
   return {
     trocou: () => {
       tamanho.observar();
       medir(camada);
+      lente.conferir();
     },
     parar: () => {
       assentarCapsula(camada);
       document.removeEventListener("scroll", rolou, { capture: true });
       window.removeEventListener("resize", redimensionou);
       tamanho.parar();
+      lente.parar();
       document.documentElement.style.removeProperty("--co-glass-height");
     },
   };
